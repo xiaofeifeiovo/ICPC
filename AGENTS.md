@@ -3,7 +3,7 @@
 本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。线上基线为 v12，[线上预评测 #402707027](https://codeforces.com/contest/2291/submission/402707027) 得分 **900.283**，比 v11（`d4160a0`，[#402687822](https://codeforces.com/contest/2291/submission/402687822)，900.106）高 0.177。当前源码为 v13，只改了 `run_sa` 的预算罚项和锚点实例的移动权重，[线上 #402731767](https://codeforces.com/contest/2291/submission/402731767) 得 900.224，比 v12 低 0.059，属噪声范围，但第 23 组明显下降，见第 7 节。v12、v13 在 2026-12-19 的检查点中分别提交 Git。终测只取最后一次正分提交，目前线上最后一次正分提交是 v13。具体成绩、复现条件和已知回退见第 7 节。
 
 - 只在 `solution_readable.cpp` 改算法。用 `python3 bench/compress.py` 生成 `solution.cpp`，不要手改提交版。
-- 所有中间文件、缓存和临时目录放在项目的 `tmp/` 下。保留已有内容，只清理本次创建的文件。任务要求不明确时先向用户澄清。
+- 所有中间文件、缓存和临时目录放在项目的 `tmp/` 下。保留已有内容，只清理本次创建的文件。`tmp/` 中按 `.gitignore` 白名单入库的脚本、报告和结果（见第 2 节）不得随意删除或覆盖。任务要求不明确时先向用户澄清。
 - 线上提交按用户授权的版本、语言和次数执行。目前由用户手动提交。遇到 Cloudflare 按页面正常流程处理，禁止绕过。
 - 通过用户已登录的浏览器读取 Codeforces 时，只取必要的一两页（自己的提交列表或单次提交的 `/data/submitSource`），轮询间隔至少 1 分钟。2026-12-19 一次连续抓取约 120 页状态页后，Codeforces 对用户整站返回 nginx 403。遇到 403 立即停止所有请求并等待解除，不得设法绕过。
 
@@ -28,7 +28,14 @@
 | `bench/run.py`、`bench/*.json` | 评测程序与已保留的基线。试验日志写入 `tmp/`，新基线用新文件名 |
 | `samples/`、`files/local_scorer.cpp`、`problem-a-local_scorer.zip` | 官方样例和评分器原件，只读，严禁修改或删除 |
 | `Problem - A - Codeforces.html`、`Problem - A - Codeforces_files/` | 本地题面和资源，只读，严禁修改或删除 |
-| `tmp/`（Git 忽略，仅本机） | 试验工具与数据：`tmp/v12_tools/ab.py` 交错 A/B（`--cfg NAME=BIN`、`--seeds`、`--sets bench,hold,mixed,<目录>`，配合在 `Rng` 行接入 `SEED` 环境变量的可设种子构建），`tmp/v13/rgen.py` 域随机生成器，`tmp/v13/feat/features.py` 实例特征，`tmp/v13/protocols.json` 历次线上逐点成绩，`tmp/v13/sub/` 线上诊断用变体，`tmp/neon2/` Neon 独立求解器与定向压力集 |
+| `tmp/`（部分入库，见下） | 试验工具与数据：`tmp/v12_tools/ab.py` 交错 A/B（`--cfg NAME=BIN`、`--seeds`、`--sets bench,hold,mixed,<目录>`，配合在 `Rng` 行接入 `SEED` 环境变量的可设种子构建），`tmp/v13/rgen.py` 域随机生成器，`tmp/v13/feat/features.py` 实例特征，`tmp/v13/protocols.json` 历次线上逐点成绩，`tmp/v13/sub/` 线上诊断用变体，`tmp/neon2/` Neon 独立求解器与定向压力集 |
+
+`tmp/` 的入库范围由 `.gitignore` 白名单决定（自 `3391822` 起），以该文件为准：
+
+- 只跟踪三个目录中的指定类型：`tmp/v12_tools/` 的 `.md`、`.py`、`.cpp`；`tmp/neon2/` 的 `.md`、`.py`、`.cpp`、`.json`；`tmp/v13/` 的 `.py`、`.sh`、`.json` 和 `local_features.txt`、`anchored.txt`、`anchored_list.txt`，其子目录只放行 `feat/` 的 `.py`、`.json`，`sub/` 与 `subsrc/` 的 `.cpp`，`probe/` 的 `.py`、`.cpp`。
+- 其余内容一律忽略，包括 `tmp/check.*` 等任务目录、二进制、生成的输入集（如 `tmp/v12_tools/hold`、`mixed`，`tmp/neon2/targeted`）。新建的顶层子目录或子目录默认不入库，需要保留时同步修改 `.gitignore`。
+- 输入集需要时重新生成：`python3 tmp/v12_tools/mksets.py tmp/v12_tools`（hold/mixed）、`python3 tmp/v12_tools/mkfresh.py OUTDIR SEED`、`python3 tmp/v13/rgen.py OUTDIR COUNT SEED`、`tmp/neon2/gen_targeted.py`（Neon 定向压力集）。
+- 部分脚本写死了原 macOS 路径 `/Users/feifeixiao/Desktop/ICPC`：`tmp/neon2/gen_targeted.py`、`decompose.py`、`eval.py`，`tmp/v13/csize.py`、`probe/decode.py`、`probe/decode2.py`。在其他机器上使用前先改为本机项目路径。
 
 ## 3. 构建与评测命令
 
@@ -196,7 +203,7 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 
 ### v13（2026-12-19）
 
-- 改动见第 5 节“退火参数”，来自 Neon 子代理的独立冷启动求解器对照（报告在本机未跟踪的 `tmp/neon2/REPORT.md`）。`solution.cpp` SHA-256 为 `e114c48738ea47103aae3b0c84f10d747fdaaae23a6f5972b6c7f59a9c0b702c`，与 `bench/macos_v13_validation.json` 的 `v13_submission_sha256` 一致。
+- 改动见第 5 节“退火参数”，来自 Neon 子代理的独立冷启动求解器对照（报告见 `tmp/neon2/REPORT.md`）。`solution.cpp` SHA-256 为 `e114c48738ea47103aae3b0c84f10d747fdaaae23a6f5972b6c7f59a9c0b702c`，与 `bench/macos_v13_validation.json` 的 `v13_submission_sha256` 一致。
 - 环境同 v12。提交版单轮结果见 `bench/macos_v13_full.json`，34/34 合法，总分 1225.7034，较 `bench/macos_v12_full.json` +0.0365（4 胜、27 平、3 负），最长 4.344 s。第 6 节清单 1–3 全部通过，另在 `TIME_LIMIT_SEC=1.5` 下用 UBSan 跑了 `tC_anchors_d0.02`、`tA1_roles_d0.01`、`24`、`29`、`m22`。可行性相关代码未改，第 4 项未复测。
 - 交错 A/B（3 种子，`--skip_fast`，148 组 × 2 配置，444/444 合法，最长 4.41 s）汇总于 `bench/macos_v13_validation.json`。胜平负以 0.005 为平局带。
 
@@ -268,7 +275,7 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 - **判定第 23 组。** 提交 `tmp/v13/sub/v13_seed2.cpp`。若第 23 组回到约 34.8，说明 v13 的下降是偶然，保留 v13；若仍约 34.45，再提交 `tmp/v13/sub/v12_seed2.cpp` 作为最后一次正分提交。两次 v13 的逐点差还给出每个测试点的线上噪声水平，是后续诊断的标尺。
 - **用诊断变体缩小与榜首约 15 分的差距。** 本地集已饱和，差距应来自线上实例族。先在本地多种分布上预测各变体的逐点响应模式，再与线上响应对照，每次只交差异足够大的变体，例如把余时全给大退火或全给 ILS、加强束搜索。
 - **v12 的聚类角色族**。考虑在大退火前半段无改进时提前结束，把时间还给 ILS 循环。`m15` 的首次改进出现在退火进度约 44% 处，阈值过早会丢收益。
-- **y8_holdout 的剩余差距**。AP 上界 91.30，v11 和 v12 都约 88.2，27 s 单次退火可到 88.99。Neon 子代理的模因算法原型以 v11 输出为起点在 17 个实例上续跑，60 s 合计 +2.47，其中 62% 来自路径重连。续跑 2 s 只有 +0.28，移植进 4.35 s 预算后在交错 A/B 中没有收益。原型、报告和交错 A/B 脚本保存在本机未跟踪的 `tmp/v12_tools/`，用法见其中的 `README.md`。
+- **y8_holdout 的剩余差距**。AP 上界 91.30，v11 和 v12 都约 88.2，27 s 单次退火可到 88.99。Neon 子代理的模因算法原型以 v11 输出为起点在 17 个实例上续跑，60 s 合计 +2.47，其中 62% 来自路径重连。续跑 2 s 只有 +0.28，移植进 4.35 s 预算后在交错 A/B 中没有收益。原型、报告和交错 A/B 脚本保存在 `tmp/v12_tools/`，用法见其中的 `README.md`。
 - **v11 相对 v10 的回退**（以下三项未在 v12 上逐一复核）。
 - **默认集**。`21_cost_vs_all_unif`（−0.0802）和 `24_win_fixed_anchors`（−0.0258）回退较多。第 21 组建议与有改善的 `20_cost_vs_gain_conflict`（+0.0333）一起测试。
 - **额外验证集**。20 组换种子，10 组改变分布。`y8_holdout`（+0.9156）与 `y5_holdout`（+0.3938）合计超过整套净增量。两组长链变体 `h4283c27_alt`（−0.0893）和 `h2017c27_alt`（−0.0571）都回退。
@@ -283,5 +290,6 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 ## 8. 本文档维护约定
 
 - 源码、压缩器或工具发生变化时，同步核对第 2–6 节的字节数、行数、命令、依赖、关键不变量与验证要求。
+- 调整 `.gitignore` 中 `tmp/` 的白名单时，同步更新第 2 节的入库范围说明。
 - 新主基线按版本保留 JSON。同步更新文首与第 7 节，记录源码标识、环境、轮次、合法数、得分、`maxT`、`vsPlant` 和主要逐例回退。区分单轮结果与多轮均值。
 - 有新线上结果时，记录提交链接、编译器、评测阶段、分数、耗时与内存。仅复跑文档命令时，保留原有正式基线。

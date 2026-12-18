@@ -1,4 +1,4 @@
-# v12 实验工具（本地，未纳入 Git）
+# v12 实验工具（脚本与报告已入库，生成的输入集不入库）
 
 - `ab.py`：交错 A/B。每个 (用例, 种子) 的所有配置放进同一个打乱队列，抵消机器负载。
   `python3 tmp/v12_tools/ab.py --cfg v11=/abs/bin_a --cfg v12=/abs/bin_b:ENV=V --seeds 1,2,3 --sets bench,hold,mixed --workers 5 --out tmp/v12_tools/ab.json`
