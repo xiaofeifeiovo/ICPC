@@ -17,8 +17,8 @@
 
 | 路径 | 角色 | 修改规则 |
 |---|---|---|
-| `solution_readable.cpp` | **唯一可读源码真源**（149,372 B，2,796 行） | 所有算法/Bug 修改必须在此进行 |
-| `solution.cpp` | **直接提交版**（64,884 B LF / 65,471 B CRLF，587 行） | 禁止手工编辑；必须由 `python3 bench/compress.py` 从 `solution_readable.cpp` 无损生成并验证等价性 |
+| `solution_readable.cpp` | **唯一可读源码真源**（142,131 B，2,742 行） | 所有算法/Bug 修改必须在此进行 |
+| `solution.cpp` | **直接提交版**（64,828 B LF / 65,372 B CRLF，544 行） | 禁止手工编辑；必须由 `python3 bench/compress.py` 从 `solution_readable.cpp` 无损生成并验证等价性 |
 | `solution` | `solution.cpp` 编译产物（默认 `TIME_LIMIT_SEC = 4.35`） | 修改源码后重编 |
 | `local_scorer` | 官方评分器二进制 | 如需重编，从 `files/local_scorer.cpp` 编译 |
 | `samples/` | 官方样例 `sample{1,2}.{in,out}` | 只读 |
@@ -104,7 +104,8 @@ g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
     - 在遍历 `inits` 时调用 `add_c`（迭代器失效）；或在 `cand_3opt` 中遗漏 `p < a` 分支。
     - 写法 `(cond ? arr1 : arr2)[expr]`（对固定大小数组做三元下标会触发 GCC 13 `-fsanitize=undefined` 误报/寄存器破坏，改用先取指针再下标）。
     - 在 `supernode_lns` `BW > 0` 的 `oke`/`rw` 循环中遗漏 `j != W` 守卫（会越界读取 `en[W]`）。
-    - 重引入已验证低收益/拖慢 ILS 的模块：`build_multi_fragment`、`hungarian_indep`/`lns_indep_hung`、停滞期 `Corridor-RW`、`ruin_recreate`、`phase_ap_cutplane`、`small_dp`。
+    - 重引入已验证低收益/拖慢 ILS 的模块：`build_multi_fragment`、`hungarian_indep`/`lns_indep_hung`、停滞期 `Corridor-RW`、`ruin_recreate`、`phase_ap_cutplane`、`small_dp`、`dag_closure_move`、`repair_ap_cand` 中的盲目 `try_rot` 旋转。
+    - `frontier_beam` 中 `use_pav` 分支依赖 `cu`/`nu`（必须保证 `nu = wd || us || up`）；`phase_beam_p0` 必须保留 `bwm` 内存硬顶（`~96 MB`）防 `pnd`/`ppr` MLE；宽前沿 `max_br` 保持 `12`、`hall_tight <= 14`。
 
 ## 6. 修改后的最小验证清单
 
@@ -116,16 +117,20 @@ g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
 
 ## 7. 当前基线与已知差距
 
-- **基线记录**（2026-12-18，`bench/linux_v8_full.json`，Linux x86_64 GCC 13.3.0 / i3-4170 `--workers 2`，`TIME_LIMIT_SEC = 4.35`，`solution.cpp` 64,884 B LF / 65,471 B CRLF，587 行，`max_depth = 3`）：
-  - `ALL-34`：`34/34` 合法，`sum = 1224.5151`，`mean = 36.0151`，`maxT = 4.344s`，`meanT = 2.949s`（较 `bench/linux_v7_full.json` `1221.6604` **`+2.8547`**，较 `bench/linux_v6_full.json` `1218.4290` **`+6.0861`**）。
-  - `BENCH-32`：`32/32` 合法，`sum = 1210.2599`，`vsPlant = +376.4120`（`25W/6T/1L`，planted `833.8479`，`UB = 1488.78`）。
-  - 确定性/精确用例：`sample1, sample2, 01–05, 16, 19, 22, 30`（`0.002–0.250s`，其中 `19_cost_dense_dag_tight` 在 `0.250s` 证全局最优 `23.6078`），以及达精确 UB 的 `18_cost_sidney_trap_dag`（`18.5042`）。
-  - v8 核心改进：统一 `u64`/`Bits` 理想分组 `frontier_beam` + 平衡代价感知 `AP50(mc)` 对偶缓存 + `q80` 重尾稀疏搁浅势能 + `PAV-Sidney` 保序平滑代价与 `ratio_repair` + `Dual-EM`（含 `sg<=16` 平衡对偶/自由节点去偏与 `K=2` 低代价分带）+ 解除 `cost_matters` 下 `apw` 对 SA 的压制 + 对称双反转 3-opt / Double-Bridge + DAG 限域 SA/`perturb` + `merge_dp_smart` 几何二分 `mu` + `get_worst_cuts` 过滤冻结边 + 修复 `supernode_lns` `en[W]` 越界 Bug + 剔除低效 `build_multi_fragment` / `hungarian_indep` 释放 ILS 时间与体积。
-  - 编译耗时与峰值内存（Linux GCC 13.3.0 `-O2 -std=c++20`）：编译 `9.93s`（RSS `341 MB`）；`32_all3_balanced_n500_b.in` 运行峰值 RSS `24.0 MB`（`<< 256 MB`）。
-  - 历史进度（Linux `4.35s` `ALL-34`）：`v6 1218.4290` -> `v7 1221.6604` -> **`v8 1224.5151`**（前序 macOS `1.8s` `BENCH-32`：`v1 1197.0199` -> `v6 1203.8743`）。
+- **基线记录**（2026-12-18，`bench/linux_v9_full.json`，Linux x86_64 GCC 13.3.0 / i3-4170 `--workers 2`，`TIME_LIMIT_SEC = 4.35`，`solution.cpp` 64,828 B LF / 65,372 B CRLF，544 行，`max_depth = 3`）：
+  - `ALL-34`：`34/34` 合法，`sum = 1224.8201`，`mean = 36.0241`，`maxT = 4.344s`，`meanT = 2.950s`（较 `bench/linux_v8_full.json` `1224.5151` **`+0.3050`**，较 `bench/linux_v7_full.json` `1221.6604` **`+3.1597`**，较 `bench/linux_v6_full.json` `1218.4290` **`+6.3911`**）。
+  - `BENCH-32`：`32/32` 合法，`sum = 1210.5650`，`vsPlant = +376.7170`（`25W/6T/1L`，planted `833.8479`，`UB = 1488.78`）；在 21 组真实/对抗压测集（`S1–S21`）上 `21/21` 合法、`698.3576`（较 v8 `694.5867` **`+3.7709`**，`11W/8T/2L`），55 组总计 **`+4.0759`**。
+  - 确定性/精确用例：`sample1, sample2, 01–05, 16, 19, 22, 30`（`0.002–0.258s`，其中 `19_cost_dense_dag_tight` 在 `0.258s` 证全局最优 `23.6078`），以及达精确 UB 的 `18_cost_sidney_trap_dag`（`18.5042`）。
+  - v9 核心改进：
+    - 关键修复：修复 `frontier_beam` `use_pav` 未初始化 `rem` UB（`nu = wd || us || up`）、`phase_beam_p0` `bwm` `96 MB` MLE 硬顶、精确 `rev_smith_cost` 的 `cost_matters` 判定、翻转不变 `build_pav_from_sid()`（`C0 + P[u]*rO` 与 `sid_cost`），以及 `compute_meet_cost()` 统一基于 `sid_ord` 与窗口截断 `base[u]`。
+    - 束搜索提速与扩展：`Bits::hit` 早退 + 增量位图 `ci_str`/`ci_rdy`/`ci_rsm`/`ci_rsd` 消除扫描开销 + 稀疏 Hall 检查 + 自适应 PAV `pm` + 启用无约束 `edge_matters && cost_matters` 束搜索快探（`bw1=180` + `0.992L` 早退）与受约束纯代价 `ma<=64` 精确/宽束搜索 + `26_dag_layered_pipeline` `0.975L` 早退。
+    - 分段 AP 与稀疏 DAG 修复：`O(N)` Hall 块（`tag=50`）与 DAG 分层（`tag=56`）内置 `K=2` Smith 二分（`tag+2`）+ `repair_ap_cand`（`O(1)/步` 边权+代价最优拓扑前/后移修复 + `ratio_repair` + `edf_ap_guide`）+ 稀疏 DAG（`M<=N && no_win && !has_pav_diff`）`phase_ap_bands` + 受约束 `lns_band_ap` 多 `mm` 轮换。
+    - ILS/VND/SA 精进：SA 后近预算 `ratio_repair`（`B < C <= 1.04B`）、对称 TSP 专项（`sym_ratio > 0.70` 解除 `apw`、VND 候选 2-opt、`perturb` 2/3 Double-Bridge）、`soft_feas_sa` 违规节点靶向交换，剔除被 `lns_merge_dp` 严格覆盖的 `dag_closure_move` 与负收益 `try_rot`，并通过无损类型别名/内联辅助函数将体积压缩至 `65,372` B CRLF（`164 B` 余量）。
+  - 编译耗时与峰值内存（Linux GCC 13.3.0 `-O2 -std=c++20`）：编译 `10.23s`（RSS `344 MB`）；`32_all3_balanced_n500_b.in` 运行峰值 RSS `24.1 MB`（`<< 256 MB`）。
+  - 历史进度（Linux `4.35s` `ALL-34`）：`v6 1218.4290` -> `v7 1221.6604` -> `v8 1224.5151` -> **`v9 1224.8201`**（前序 macOS `1.8s` `BENCH-32`：`v1 1197.0199` -> `v6 1203.8743`）。
 - **已知差距 / 潜在改进点**：
-  - `14_risk_planted_safe`：双并发下 `65.6855`（`Risk = 8.93`，单核独享时可达 `65.9961` / `66.0430` 反超 planted `66.0422`），仍是唯一在默认双并发下略低于植入解的用例（`-0.3567`）；若进一步加速宽前沿 `use_strand` 内层循环使双向束搜索 + `PX` 在 `bm_cap` 内稳定完成，有望稳定超过 `66.1+`。
-  - `26_dag_layered_pipeline`：移除 `build_multi_fragment` 后为 `34.2804`（略低于 v7 `34.3517`，`-0.0713`），可评估在 `tag=56` 领先较多时缩短宽前沿 `frontier_beam` 耗时以留给分层 `lns_band_ap`。
+  - `14_risk_planted_safe`：双并发下 `65.6170`（`Risk = 9.96`，单核独享时可达 `65.99+` / `66.0430` 反超 planted `66.0422`），仍是唯一在默认双并发下略低于植入解的用例（`-0.4252`）；进一步压缩宽前沿 `use_strand` 内存/分支开销以稳定完成双向束搜索 + `PX` 是潜在突破口。
+  - `26_dag_layered_pipeline`：v9 已凭借 `0.975L` 早退回升至 `34.3213`（`+0.0408` vs v8），逼近 v7 `34.3517`。
   - 极端手工构造的 200 点 Sidney 原子环匹配陷阱且严格 `B = C_planted` 时，修复前压测启发式可能仍超预算约 2%（已保证不会在 `build_edf` 超时）。
 
 ## 8. 本文档维护约定
