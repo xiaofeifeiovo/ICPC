@@ -1,0 +1,11 @@
+24_win_fixed_anchors pinned=50 thr=20
+29_feasible_razor_b pinned=404 thr=20
+h2017c24_alt pinned=50 thr=20
+h4283c24_alt pinned=50 thr=20
+r101_03_n500_plantc_corr_sparse_anchors_s0.02_m1 pinned=50 thr=20
+r101_10_n500_clust_zero_chains_anchors_s5_m0.05 pinned=62 thr=20
+r101_26_n100_lowrank_unif_none_anchors_s0_m0.05 pinned=10 thr=4
+r101_37_n500_plant_anti_chains_anchors_s1_m0.05 pinned=152 thr=20
+tC_anchors_d0.005 pinned=50 thr=14
+tC_anchors_d0.02 pinned=50 thr=14
+tC_anchors_d0.1 pinned=50 thr=14

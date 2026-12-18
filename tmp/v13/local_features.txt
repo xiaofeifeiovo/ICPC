@@ -1,0 +1,189 @@
+01_edge_n1_q0 0 180 100 180
+02_edge_n2 1 142
+0 91 48
+03_small_n10_tight 3 7
+1 1 89 175
+1 1
+04_small_n16_tradeoff 4 39
+1 1 92 144
+05_small_n30_hard 8 8 87 167
+1 1
+06_med_n100_balanced 25 14
+0 98 157
+x
+07_med_n200_balanced 50 16 99 157
+x
+08_gain_dense_unif 125 180 100 0
+09_gain_sparse_planted 125 180 97 0
+10_gain_clustered_roles 125 149
+x 94 19
+1 1
+11_gain_sym_metric 125 180 98 0
+12_gain_q0_tiny_s 125 180 0 0
+13_risk_pure_unif 125 180 38 0
+14_risk_planted_safe 125 180 67 0
+15_gain_vs_risk_anti 125 180 100 0
+16_cost_pure_unif 125 5
+x 38 171
+1 1
+17_cost_bimodal_extreme 125 1
+x 100 176
+18_cost_sidney_trap_dag 125 9
+x 38 18
+0
+19_cost_dense_dag_tight 125 1
+x 100 178
+0
+20_cost_vs_gain_conflict 125 1
+x 98 157
+x
+21_cost_vs_all_unif 125 7
+1 1 100 167
+1 1
+22_win_tight_w6 125 5
+x 100 171
+1 1
+23_win_tight_w20_dag 125 5
+x 100 171
+1 1
+24_win_fixed_anchors 125 9
+x 100 164
+25_win_hall_partition 125 5
+x 100 171
+1 1
+26_dag_layered_pipeline 125 8 97 167
+1 1
+27_dag_long_chains 125 47
+1 1 100 109
+x
+28_dag_max_m5000_sparse_s 125 3
+1 1 93 175
+1 1
+29_feasible_razor_b 125 0 100 180
+30_feasible_exact_smith_chain 125 0 100 180
+31_all3_balanced_n500_a 125 1
+x 100 167
+1 1
+32_all3_balanced_n500_b 125 15
+1 1 99 171
+1 1
+h2017c10_alt 125 147
+1 1 94 17
+x
+h2017c14_alt 125 180 67 0
+h2017c20_alt 125 1
+x 98 157
+x
+h2017c21_alt 125 8 100 167
+1 1
+h2017c24_alt 125 10
+0 100 164
+h2017c26_alt 125 7
+1 1 97 167
+1 1
+h2017c27_alt 125 45
+x 100 115
+1 1
+h2017c28_alt 125 3
+1 1 93 175
+1 1
+h2017c31_alt 125 1
+x 100 167
+1 1
+h2017c7_alt 50 12 99 157
+x
+h4283c10_alt 125 147
+1 1 94 18
+0
+h4283c14_alt 125 180 67 0
+h4283c20_alt 125 1
+x 98 157
+x
+h4283c21_alt 125 8 100 167
+1 1
+h4283c24_alt 125 9
+x 100 164
+h4283c26_alt 125 8 97 167
+1 1
+h4283c27_alt 125 45
+x 100 111
+1 1
+h4283c28_alt 125 3
+1 1 93 175
+1 1
+h4283c31_alt 125 1
+x 100 167
+1 1
+h4283c7_alt 50 13
+x 99 157
+x
+y0_holdout 80 179
+1 1 93 1
+x
+y1_holdout 95 179
+1 1 93 1
+x
+y2_holdout 110 14
+0 98 157
+x
+y3_holdout 125 5
+x 98 171
+1 1
+y4_holdout 80 63
+1 1 93 91
+1 1
+y5_holdout 95 67
+1 1 93 91
+1 1
+y6_holdout 110 12 99 161
+x
+y7_holdout 125 8 99 167
+1 1
+y8_holdout 80 179
+1 1 93 1
+x
+y9_holdout 95 64 99 89
+x
+m00 63 1
+x 99 178
+0
+m01 88 5
+x 100 171
+1 1
+m02 100 180 100 164
+m03 113 180 100 144
+m04 125 63
+1 1 100 88
+m05 63 1
+x 96 178
+0
+m06 88 61
+x 98 87
+1 1
+m07 100 10
+0 100 164
+m08 113 81
+x 98 77
+x
+m09 125 180 100 176
+m10 63 61
+x 96 100
+m11 88 61
+x 98 90
+0
+m12 100 71
+1 1 98 83
+1 1
+m13 113 21
+x 98 144
+m14 125 62
+0 95 87
+1 1
+m15 63 58
+0 96 90
+0
+m16 88 62
+0 98 91
+1 1
+m17 100 9
+x 96 164

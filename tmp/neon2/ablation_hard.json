@@ -1,0 +1,65 @@
+{
+  "tA1_roles_d0.01": {
+    "valid": true,
+    "points": 10.8038182975,
+    "cost": 2171212527878,
+    "budget": 2171215420134,
+    "gain": 9373.622,
+    "risk": 19.185,
+    "name": "tA1_roles_d0.01"
+  },
+  "tA1_roles_d0.05": {
+    "valid": true,
+    "points": 16.2913287744,
+    "cost": 2221561844807,
+    "budget": 2221575806735,
+    "gain": 16160.129,
+    "risk": 17.776,
+    "name": "tA1_roles_d0.05"
+  },
+  "tA1_roles_d0.2": {
+    "valid": true,
+    "points": 24.3842733622,
+    "cost": 2401084545129,
+    "budget": 2401476429506,
+    "gain": 26060.741,
+    "risk": 16.011,
+    "name": "tA1_roles_d0.2"
+  },
+  "tE_lowq_sparse_d0.005": {
+    "valid": true,
+    "points": 19.5176317909,
+    "cost": 1478031321891,
+    "budget": 1478034110900,
+    "gain": 24938.754,
+    "risk": 82.707,
+    "name": "tE_lowq_sparse_d0.005"
+  },
+  "tC_anchors_d0.005": {
+    "valid": true,
+    "points": 28.6887362274,
+    "cost": 555247559403,
+    "budget": 555256799837,
+    "gain": 29193.207,
+    "risk": 44.115,
+    "name": "tC_anchors_d0.005"
+  },
+  "r101_26_n100_lowrank_unif_none_anchors_s0_m0.05": {
+    "valid": true,
+    "points": 31.8661655266,
+    "cost": 5297861761,
+    "budget": 5297920704,
+    "gain": 8397.148,
+    "risk": 18.935,
+    "name": "r101_26_n100_lowrank_unif_none_anchors_s0_m0.05"
+  },
+  "r101_21_n200_clust_corr_chains_none_s0.02_m0.05": {
+    "valid": true,
+    "points": 18.4132950759,
+    "cost": 1061010900,
+    "budget": 1061059726,
+    "gain": 10831.704,
+    "risk": 79.067,
+    "name": "r101_21_n200_clust_corr_chains_none_s0.02_m0.05"
+  }
+}

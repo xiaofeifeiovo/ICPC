@@ -16,4 +16,41 @@ __pycache__/
 bench/cases/
 
 # Local experiments, caches and scratch data (see AGENTS.md section 2)
-tmp/
+# Ignore generated datasets, binaries and scratch outputs; track scripts, reports,
+# diagnostic sources and recorded results.
+tmp/*
+!tmp/v12_tools/
+tmp/v12_tools/*
+!tmp/v12_tools/*.md
+!tmp/v12_tools/*.py
+!tmp/v12_tools/*.cpp
+
+!tmp/neon2/
+tmp/neon2/*
+!tmp/neon2/*.md
+!tmp/neon2/*.py
+!tmp/neon2/*.cpp
+!tmp/neon2/*.json
+
+!tmp/v13/
+tmp/v13/*
+!tmp/v13/*.py
+!tmp/v13/*.sh
+!tmp/v13/*.json
+!tmp/v13/local_features.txt
+!tmp/v13/anchored.txt
+!tmp/v13/anchored_list.txt
+!tmp/v13/feat/
+tmp/v13/feat/*
+!tmp/v13/feat/*.py
+!tmp/v13/feat/*.json
+!tmp/v13/sub/
+tmp/v13/sub/*
+!tmp/v13/sub/*.cpp
+!tmp/v13/probe/
+tmp/v13/probe/*
+!tmp/v13/probe/*.py
+!tmp/v13/probe/*.cpp
+!tmp/v13/subsrc/
+tmp/v13/subsrc/*
+!tmp/v13/subsrc/*.cpp
