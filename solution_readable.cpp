@@ -85,12 +85,10 @@ struct Rng {
   inline int rr(int lo, int hi) { return lo + ri(hi - lo + 1); }
   inline double r01() { return (u64n() >> 11) * (1.0 / 9007199254740992.0); }
   inline double rlog() { double u = r01(); return log(u < 1e-18 ? 1e-18 : u); }
+  // One draw: the high half picks the rank band, the low half the rank.
   inline int pick_cand(int cnt) {
-    int r = ri(100);
-    if (r < 25) return ri(cnt < 3 ? cnt : 3);
-    if (r < 60) return ri(cnt < 12 ? cnt : 12);
-    if (r < 85) return ri(cnt < 30 ? cnt : 30);
-    return ri(cnt);
+    u64 x = u64n(); u32 r = (u32)(((x >> 32) * 100) >> 32);
+    return (int)(((x & 0xFFFFFFFFULL) * (u32)min(r < 25 ? 3 : (r < 60 ? 12 : (r < 85 ? 30 : cnt)), cnt)) >> 32);
   }
 };
 
@@ -2057,7 +2055,17 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
   };
   double cf = ep(st.G, st.E, st.cost), T = T0, lr = log(T1 / T0), gs = 0.0; int gc = 0;
   i64 bc = st.cost; static int ba[MAXN + 2]; if (pc) copy_pi(ba, pi);
-  auto acc = [&](i64 dg, i64 de, i64 dc) -> bool { double nf = ep(st.G + dg, st.E + de, st.cost + dc); return nf >= cf || rng.rlog() * T < nf - cf; };
+  // log(u) for the Metropolis test comes from a table with linear
+  // interpolation; moves below -12T are rejected without a draw.
+  static double lgt[1025];
+  if (lgt[1] == 0.0) for (int q = 1; q <= 1024; ++q) lgt[q] = log(q / 1024.0);
+  auto acc = [&](i64 dg, i64 de, i64 dc) -> bool {
+    double d = ep(st.G + dg, st.E + de, st.cost + dc) - cf;
+    if (d >= 0.0) return true;
+    if (d < -12.0 * T) return false;
+    u64 x = rng.u64n(); int q = (int)(x >> 54); double f = (x & 0xFFFFFFFFULL) * 2.3283064365386963e-10;
+    return (q ? lgt[q] + f * (lgt[q + 1] - lgt[q]) : log((f + 1e-12) / 1024.0)) * T < d;
+  };
   auto done = [&]() {
     if (pc) { cf = -(double)st.cost; if (st.cost < bc) { bc = st.cost; copy_pi(ba, pi); } }
     else { slg(); cf = ep(st.G, st.E, st.cost); }
@@ -2069,7 +2077,9 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     if (acc(dg, de, dc) && st.can_shift_r(x, y, z)) { st.app_shift_r(x, y, z, dg, de, dc); done(); }
   };
   bool uc = !pc && has_ew();
-  int c1 = 350, c2 = 600, c3 = 860, c4 = c3 + (sym_ratio > 0.65 ? 240 : (sym_ratio > 0.35 ? 80 : 20));
+  // Long anneals favour block shifts over swaps; reversals of asymmetric
+  // routes are almost never accepted.
+  int c1 = 350, c2 = 900, c3 = 960, c4 = c3 + (sym_ratio > 0.65 ? 240 : (sym_ratio > 0.35 ? 80 : 0));
   int wt = c4 + (uc && !dense_pins ? 330 : 0);
   i64 og = st.G; int nu = vsz(unpinned_pos);
   auto pu = [&]() { return (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N); };
@@ -2681,7 +2691,8 @@ NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   bool rzb = (dag_pair_lb >= fB(0.997)) || (pinned_cnt > N / 2);
   if (has_best && ((!apw && !dense_pins && !rzb) || sym_ratio > 0.65) && elapsed_sec() < TL * 0.72) {
     bool h = (sym_ratio > 0.65);
-    double u = h ? min(0.56, (TL - elapsed_sec()) * 0.34) : min(0.85, (TL - elapsed_sec()) * 0.37);
+    // One slow anneal beats restarts and the ILS loop on structured gains.
+    double u = h ? min(1.57, (TL - elapsed_sec()) * 0.75) : min(2.38, (TL - elapsed_sec()) * 0.81);
     if (u > 0.04) {
       State st; st.init(best_pi.data()); run_sa(st, elapsed_sec() + u, rng, h ? 0.65 : 0.55, h ? 0.15 : 0.30);
       if (st.cost > B && st.cost <= fB(1.04)) { ratio_repair(st.pi); st.rebuild_all(); }
