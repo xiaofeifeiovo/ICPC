@@ -17,8 +17,8 @@
 
 | 路径 | 角色 | 修改规则 |
 |---|---|---|
-| `solution_readable.cpp` | **唯一可读源码真源**（159,946 B，3,043 行） | 所有算法/Bug 修改必须在此进行 |
-| `solution.cpp` | **直接提交版**（63,775 B LF / 64,373 B CRLF，598 行） | 禁止手工编辑；必须由 `python3 bench/compress.py` 从 `solution_readable.cpp` 无损生成并验证等价性 |
+| `solution_readable.cpp` | **唯一可读源码真源**（149,372 B，2,796 行） | 所有算法/Bug 修改必须在此进行 |
+| `solution.cpp` | **直接提交版**（64,884 B LF / 65,471 B CRLF，587 行） | 禁止手工编辑；必须由 `python3 bench/compress.py` 从 `solution_readable.cpp` 无损生成并验证等价性 |
 | `solution` | `solution.cpp` 编译产物（默认 `TIME_LIMIT_SEC = 4.35`） | 修改源码后重编 |
 | `local_scorer` | 官方评分器二进制 | 如需重编，从 `files/local_scorer.cpp` 编译 |
 | `samples/` | 官方样例 `sample{1,2}.{in,out}` | 只读 |
@@ -98,11 +98,13 @@ g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
     - 使用命名 `namespace sol`（勿改回匿名 `namespace {}`），并在大/中层非热叶函数上保留 `NOINL`（GCC 下展开为 `__attribute__((noinline, noclone))`），避免 GCC `-O2` 将全文件跨函数 mega-inline / IPA-CP 克隆进 `main()`。
     - 保持 `build_edf`、`solve_parametric_dp` 为普通函数指针接口（勿改回函数模板），保持 `sort`/`nth_element` 统一复用 `pair<double, int>` 默认 `<`，不引入 `<queue>`，保持 `main()` / `phase_ap` / `run_lns` 分块拆函数。
     - 压缩器 `bench/compress.py` 保持宏嵌套深度 `<= 3` 与单行长度 `<= 280` 字符，且短语宏不得在函数式循环宏调用 `fn(...)` 内部起止。
-- **已验证无效或曾导致回退的做法（勿重引入）**：
-  - 用 `std(w)` 替代 `top_edge_gain`（在稀疏的 `14_risk_planted_safe` 上偏小约 10 倍）。
-  - 放大 `win_pen` 或覆盖 `ap_seed_pure`。
-  - 将双峰 `(0, 1)` 节点全部抽离插入固定空隙（弱于当前的最佳亲和分带 + 2 轮 EM）。
-  - 在遍历 `inits` 时调用 `add_c`（迭代器失效）；或在 `cand_3opt` 中遗漏 `p < a` 分支。
+  - **已验证无效或曾导致回退的做法（勿重引入）**：
+    - 用 `std(w)` 替代 `top_edge_gain`（在稀疏的 `14_risk_planted_safe` 上偏小约 10 倍）。
+    - 放大 `win_pen` 或将 `phase_ap` 7 轮无约束二分用于受约束场景（耗尽 `ap_cap`）。
+    - 在遍历 `inits` 时调用 `add_c`（迭代器失效）；或在 `cand_3opt` 中遗漏 `p < a` 分支。
+    - 写法 `(cond ? arr1 : arr2)[expr]`（对固定大小数组做三元下标会触发 GCC 13 `-fsanitize=undefined` 误报/寄存器破坏，改用先取指针再下标）。
+    - 在 `supernode_lns` `BW > 0` 的 `oke`/`rw` 循环中遗漏 `j != W` 守卫（会越界读取 `en[W]`）。
+    - 重引入已验证低收益/拖慢 ILS 的模块：`build_multi_fragment`、`hungarian_indep`/`lns_indep_hung`、停滞期 `Corridor-RW`、`ruin_recreate`、`phase_ap_cutplane`、`small_dp`。
 
 ## 6. 修改后的最小验证清单
 
@@ -114,16 +116,16 @@ g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
 
 ## 7. 当前基线与已知差距
 
-- **基线记录**（2026-12-17，`bench/sol_v6_full.json`，`TIME_LIMIT_SEC = 4.35`，`solution.cpp` 63,775 B LF / 64,373 B CRLF，编译加速版）：
-  - `ALL-34`：`34/34` 合法，`sum = 1218.8090`，`maxT = 4.346s`，`meanT = 3.195s`（前序无 `NOINL` 基线 `bench/sol_final_full.json` 为 `1219.0155`）。
-  - `BENCH-32`：`32/32` 合法，`sum = 1204.5539`，`vsPlant = +370.7059`（`25W/6T/1L`，planted `833.8479`，`UB = 1488.78`）。
-  - 确定性/精确用例：`sample1, sample2, 01–05, 22, 30`（`0.004–0.028s`），以及达精确 UB 的 `16_cost_pure_unif`（`19.3104`）与 `18_cost_sidney_trap_dag`（`18.5042`）。
-  - 编译耗时（本机 Apple Clang `-O2 -std=c++20`）：`solution.cpp` 从 `3.225s` 降至 `1.944s`（`-40%`），预处理从 `0.183s` 降至 `0.091s`，单函数峰值优化耗时从 `218 ms`（`main`）降至 `38.2 ms`（`5.7x`）。
-  - 峰值内存：`32_all3_balanced_n500_b.in` 实测 RSS `14.58 MB`。
-  - 历史快测进展（`1.8s` `BENCH-32`）：`v1 1197.0199` -> `v2 1199.3762` -> `v3 1201.5937` -> `v4 1203.2724` -> `v5 1203.5766` -> `v5.1 1202.8201` -> `v6 1203.8743`。
+- **基线记录**（2026-12-18，`bench/linux_v8_full.json`，Linux x86_64 GCC 13.3.0 / i3-4170 `--workers 2`，`TIME_LIMIT_SEC = 4.35`，`solution.cpp` 64,884 B LF / 65,471 B CRLF，587 行，`max_depth = 3`）：
+  - `ALL-34`：`34/34` 合法，`sum = 1224.5151`，`mean = 36.0151`，`maxT = 4.344s`，`meanT = 2.949s`（较 `bench/linux_v7_full.json` `1221.6604` **`+2.8547`**，较 `bench/linux_v6_full.json` `1218.4290` **`+6.0861`**）。
+  - `BENCH-32`：`32/32` 合法，`sum = 1210.2599`，`vsPlant = +376.4120`（`25W/6T/1L`，planted `833.8479`，`UB = 1488.78`）。
+  - 确定性/精确用例：`sample1, sample2, 01–05, 16, 19, 22, 30`（`0.002–0.250s`，其中 `19_cost_dense_dag_tight` 在 `0.250s` 证全局最优 `23.6078`），以及达精确 UB 的 `18_cost_sidney_trap_dag`（`18.5042`）。
+  - v8 核心改进：统一 `u64`/`Bits` 理想分组 `frontier_beam` + 平衡代价感知 `AP50(mc)` 对偶缓存 + `q80` 重尾稀疏搁浅势能 + `PAV-Sidney` 保序平滑代价与 `ratio_repair` + `Dual-EM`（含 `sg<=16` 平衡对偶/自由节点去偏与 `K=2` 低代价分带）+ 解除 `cost_matters` 下 `apw` 对 SA 的压制 + 对称双反转 3-opt / Double-Bridge + DAG 限域 SA/`perturb` + `merge_dp_smart` 几何二分 `mu` + `get_worst_cuts` 过滤冻结边 + 修复 `supernode_lns` `en[W]` 越界 Bug + 剔除低效 `build_multi_fragment` / `hungarian_indep` 释放 ILS 时间与体积。
+  - 编译耗时与峰值内存（Linux GCC 13.3.0 `-O2 -std=c++20`）：编译 `9.93s`（RSS `341 MB`）；`32_all3_balanced_n500_b.in` 运行峰值 RSS `24.0 MB`（`<< 256 MB`）。
+  - 历史进度（Linux `4.35s` `ALL-34`）：`v6 1218.4290` -> `v7 1221.6604` -> **`v8 1224.5151`**（前序 macOS `1.8s` `BENCH-32`：`v1 1197.0199` -> `v6 1203.8743`）。
 - **已知差距 / 潜在改进点**：
-  - `14_risk_planted_safe`：`65.5952` vs planted `66.0422`（`-0.4470`，`Risk = 10.89`），是唯一低于植入解的用例。
-  - `28_dag_max_m5000_sparse_s`：因 1 个固定节点触发 `has_pinned = true`，当前跳过了 gap-insertion 与 `ruin_recreate`（若继续提分可细化为按固定节点数判断，注意勿破坏 `24_win_fixed_anchors`）。
+  - `14_risk_planted_safe`：双并发下 `65.6855`（`Risk = 8.93`，单核独享时可达 `65.9961` / `66.0430` 反超 planted `66.0422`），仍是唯一在默认双并发下略低于植入解的用例（`-0.3567`）；若进一步加速宽前沿 `use_strand` 内层循环使双向束搜索 + `PX` 在 `bm_cap` 内稳定完成，有望稳定超过 `66.1+`。
+  - `26_dag_layered_pipeline`：移除 `build_multi_fragment` 后为 `34.2804`（略低于 v7 `34.3517`，`-0.0713`），可评估在 `tag=56` 领先较多时缩短宽前沿 `frontier_beam` 耗时以留给分层 `lns_band_ap`。
   - 极端手工构造的 200 点 Sidney 原子环匹配陷阱且严格 `B = C_planted` 时，修复前压测启发式可能仍超预算约 2%（已保证不会在 `build_edf` 超时）。
 
 ## 8. 本文档维护约定

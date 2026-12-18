@@ -261,20 +261,21 @@ NOINL void propagate(bool do_trans_b, double tcap) {
     for (int d = 0; d < 2; ++d) for (int v = 0; v < N; ++v) {
       int mn = N + 1, mx = 0;
       const Bits& bs = d ? desc_[v] : anc[v];
-      for (int wi = 0; wi < NW; ++wi) for (u64 m = bs.w[wi]; m; m &= m - 1) { int k = (d ? R : L)[(wi << 6) | __builtin_ctzll(m)]; ++cnt[k]; mn = min(mn, k); mx = max(mx, k); }
+      const int* lr = d ? R : L;
+      for (int wi = 0; wi < NW; ++wi) for (u64 m = bs.w[wi]; m; m &= m - 1) { int k = lr[(wi << 6) | __builtin_ctzll(m)]; ++cnt[k]; mn = min(mn, k); mx = max(mx, k); }
       if (mx >= mn) {
         if (!d) { int cur = 0; for (int k = mn; k <= mx; ++k) if (cnt[k]) { cur = max(cur, k - 1) + cnt[k]; cnt[k] = 0; } if (L[v] < cur + 1) { L[v] = cur + 1; chg = true; } }
         else { int cur = N + 1; for (int k = mx; k >= mn; --k) if (cnt[k]) { cur = min(cur, k + 1) - cnt[k]; cnt[k] = 0; } if (R[v] > cur - 1) { R[v] = cur - 1; chg = true; } }
       }
     }
     static int p2[MAXN + 2][MAXN + 2];
-    for (int a = 1; a <= N; ++a) memset(p2[a] + 1, 0, sizeof(int) * N);
+    for (int a = 1; a <= N + 1; ++a) memset(p2[a], 0, sizeof(int) * (N + 2));
     for (int i = 0; i < N; ++i) ++p2[L[i]][R[i]];
     for (int a = N; a >= 1; --a) for (int b = 1; b <= N; ++b)
-      p2[a][b] += (a < N ? p2[a + 1][b] : 0) + (b > 1 ? p2[a][b - 1] : 0) - (a < N && b > 1 ? p2[a + 1][b - 1] : 0);
+      p2[a][b] += p2[a + 1][b] + p2[a][b - 1] - p2[a + 1][b - 1];
     for (int a = 1; a <= N; ++a) for (int b = a; b <= N; ++b) {
       int in = p2[a][b];
-      if (in == b - a + 1 && in < N && (p2[1][b] - (a > 1 ? p2[1][a - 1] : 0) > in || p2[a][N] - (b < N ? p2[b + 1][N] : 0) > in))
+      if (in == b - a + 1 && in < N && (p2[1][b] - p2[1][a - 1] > in || p2[a][N] - p2[b + 1][N] > in))
         for (int j = 0; j < N; ++j) if (L[j] < a || R[j] > b) {
           if (L[j] >= a && L[j] <= b) { L[j] = b + 1; chg = true; }
           if (R[j] >= a && R[j] <= b) { R[j] = a - 1; chg = true; }
@@ -524,7 +525,7 @@ NOINL bool hungarian_rect(int nr, int nc, const vector<double>& ad, vector<int>&
 NOINL void rebuild_candidates(double alpha) {
   i64 c_ref = max(dag_pair_lb, has_best ? best_cost : dag_pair_lb);
   double cb = (double)c_ref * invB;
-  double cpen = (cb > 0.65) ? min(3.5, 0.85 * sqrt(1.0 + mu_lam)) : ((cb > 0.10) ? 0.35 : 0.02);
+  double cpen = (cb > 0.65) ? min(3.5, 0.85 * sqrt(1.0 + max(mu_lam, cb > 0.85 ? 6.0 : 0.0))) : ((cb > 0.10) ? 0.35 : 0.02);
   int k1 = min(N - 1, 40), k2 = min(N - 1, 24);
   vector<pair<double, int>> tmp; tmp.reserve(N);
   vector<double> vals; vals.reserve(N);
@@ -544,18 +545,19 @@ NOINL void rebuild_candidates(double alpha) {
         size_t mid = vals.size() / 2; nth_element(vals.begin(), vals.begin() + mid, vals.end());
         sum_tg += *max_element(vals.begin() + mid, vals.end()) - vals[mid]; ++cnt_tg;
       }
+      int* dst = od ? cand_out[u] : cand_in[u];
       int t1 = min(k1, (int)tmp.size());
       if (t1 > 0) {
         nth_element(tmp.begin(), tmp.begin() + t1, tmp.end());
         sort(tmp.begin(), tmp.begin() + t1);
-        for (int i = 0; i < t1; ++i) { mk[tmp[i].second] = st; (od ? cand_out[u] : cand_in[u])[cnt++] = tmp[i].second; }
+        for (int i = 0; i < t1; ++i) { mk[tmp[i].second] = st; dst[cnt++] = tmp[i].second; }
       }
       if (k2 > 0 && (int)tmp.size() > t1 && cpen > 0.01) {
         for (auto& kv : tmp) { int v = kv.second, a = od ? u : v, b = od ? v : u; kv.first = -(e_val(a, b, alpha)); }
         int lim = min((int)tmp.size(), t1 + k2);
         nth_element(tmp.begin(), tmp.begin() + lim, tmp.end());
         sort(tmp.begin(), tmp.begin() + lim);
-        for (int i = 0; i < lim && cnt < MAXK; ++i) if (mk[tmp[i].second] != st) { mk[tmp[i].second] = st; (od ? cand_out[u] : cand_in[u])[cnt++] = tmp[i].second; }
+        for (int i = 0; i < lim && cnt < MAXK; ++i) if (mk[tmp[i].second] != st) { mk[tmp[i].second] = st; dst[cnt++] = tmp[i].second; }
       }
       (od ? cand_out_cnt[u] : cand_in_cnt[u]) = cnt;
     }
@@ -627,14 +629,12 @@ struct State {
     return true;
   }
   NOINL bool can_rev_shift(int a, int b, int c) const {
-    int lx = b - a + 1;
+    int lx = b - a + 1, ns = c > b ? c - lx + 1 : c;
+    for (int t = 0; t < lx; ++t) { int u = pi[b - t]; if (ns + t < L[u] || ns + t > R[u]) return false; }
     if (c > b) {
-      int ns = c - lx + 1;
-      for (int t = 0; t < lx; ++t) { int u = pi[b - t]; if (ns + t < L[u] || ns + t > R[u]) return false; }
       for (int k = b + 1; k <= c; ++k) if (k - lx < L[pi[k]]) return false;
       for (int k = a; k <= b; ++k) for (int w : tout[pi[k]]) if (pos[w] <= c) return false;
     } else {
-      for (int t = 0; t < lx; ++t) { int u = pi[b - t]; if (c + t < L[u] || c + t > R[u]) return false; }
       for (int k = c; k < a; ++k) if (k + lx > R[pi[k]]) return false;
       for (int k = a; k <= b; ++k) {
         for (int w : tout[pi[k]]) if (pos[w] <= b) return false;
@@ -643,14 +643,15 @@ struct State {
     }
     return true;
   }
-  NOINL void app_swap1(int a, int b, i64 dg, i64 de, i64 dc) { swap(pi[a], pi[b]); G += dg; E += de; cost += dc; rebuild_range(a, b); }
-  NOINL void app_shift_r(int a, int b, int c, i64 dg, i64 de, i64 dc) { rotate(pi + a, pi + b + 1, pi + c + 1); G += dg; E += de; cost += dc; rebuild_range(a, c); }
-  NOINL void app_rev(int a, int b, i64 dg, i64 de, i64 dc) { reverse(pi + a, pi + b + 1); G += dg; E += de; cost += dc; rebuild_range(a, b); }
+  inline void commit(i64 dg, i64 de, i64 dc, int lo, int hi) { G += dg; E += de; cost += dc; rebuild_range(lo, hi); }
+  NOINL void app_swap1(int a, int b, i64 dg, i64 de, i64 dc) { swap(pi[a], pi[b]); commit(dg, de, dc, a, b); }
+  NOINL void app_shift_r(int a, int b, int c, i64 dg, i64 de, i64 dc) { rotate(pi + a, pi + b + 1, pi + c + 1); commit(dg, de, dc, a, c); }
+  NOINL void app_rev(int a, int b, i64 dg, i64 de, i64 dc) { reverse(pi + a, pi + b + 1); commit(dg, de, dc, a, b); }
   NOINL void app_rev_shift(int a, int b, int c, i64 dg, i64 de, i64 dc) {
     reverse(pi + a, pi + b + 1);
     if (c > b) rotate(pi + a, pi + b + 1, pi + c + 1);
     else rotate(pi + c, pi + a, pi + b + 1);
-    G += dg; E += de; cost += dc; rebuild_range(min(a, c), max(b, c));
+    commit(dg, de, dc, min(a, c), max(b, c));
   }
 };
 
@@ -687,115 +688,82 @@ inline void ev_rev_shift(const State& s, int a, int b, int c, i64& dg, i64& de, 
   }
 }
 // 2-Way Symmetric / Balanced Cost-Aware AP-Blend Reduced Edge Weights (exact constant-sum potential)
-static double rw_gl[MAXN + 1][MAXN + 1];
+static double rw_gl[MAXN + 1][MAXN + 1], ap_ru[MAXN + 1], ap_cv[MAXN + 1];
 static float drwT[MAXN + 1][MAXN + 1];
-NOINL void build_reduced_w(double alpha, double beta, double mc_w = 0.0, bool use_ap = false, double tcap = 1e9) {
+static bool ap_cached = false, ap_bwd_flag = false;
+NOINL void build_reduced_w(double alpha, double beta, double mc_w = 0.0, int ap_mode = 0, double tcap = 1e9, bool bwd = false) {
   static double r1[MAXN + 1], c1[MAXN + 1], r2[MAXN + 1], c2[MAXN + 1], ru[MAXN + 1], cv[MAXN + 1];
   for (int i = 0; i <= N; ++i) r1[i] = c1[i] = r2[i] = c2[i] = -1e18;
-  auto ew = [&](int u, int v) { return (u == N || v == N) ? 0.0 : (alpha * S_mat[u][v] - beta * R_mat[u][v]); };
-  auto ewm = [&](int u, int v) { return (u == N || v == N) ? 0.0 : (alpha * S_mat[u][v] - beta * R_mat[u][v] - mc_w * meet_cost[u][v]); };
+  auto ew = [&](int u, int v, double mw) { return (u == N || v == N) ? 0.0 : (alpha * S_mat[u][v] - beta * R_mat[u][v] - mw * meet_cost[u][v]); };
   auto ok = [&](int u, int v) { return u == N ? (v < N && L[v] <= 1) : (v == N ? (u < N && R[u] >= N) : !forbid_adj[u][v]); };
-  for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) if (ok(u, v)) { double w = ewm(u, v); r1[u] = max(r1[u], w); c2[v] = max(c2[v], w); }
+  for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) if (ok(u, v)) { double w = ew(u, v, mc_w); r1[u] = max(r1[u], w); c2[v] = max(c2[v], w); }
   for (int i = 0; i <= N; ++i) { if (r1[i] < -1e17) r1[i] = 0.0; if (c2[i] < -1e17) c2[i] = 0.0; }
-  for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) if (ok(u, v)) { double w = ewm(u, v); c1[v] = max(c1[v], w - r1[u]); r2[u] = max(r2[u], w - c2[v]); }
-  for (int i = 0; i <= N; ++i) { if (c1[i] < -1e17) c1[i] = 0.0; if (r2[i] < -1e17) r2[i] = 0.0; ru[i] = 0.5 * (r1[i] + r2[i]); cv[i] = 0.5 * (c1[i] + c2[i]); }
-  if (use_ap && N >= 6 && elapsed_sec() < tcap) {
-    int sz = N + 1; vector<double> m1((size_t)sz * sz, 1e18), m2((size_t)sz * sz, 1e18), du1, dv1, du2, dv2;
-    for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) if (ok(u, v)) { double c = -ewm(u, v); m1[(size_t)u * sz + v] = c; m2[(size_t)v * sz + u] = c; }
-    vector<int> r2c;
+  for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) if (ok(u, v)) { double w = ew(u, v, mc_w); c1[v] = max(c1[v], w - r1[u]); r2[u] = max(r2[u], w - c2[v]); }
+  for (int i = 0; i <= N; ++i) { ru[i] = 0.5 * (r1[i] + (r2[i] < -1e17 ? 0.0 : r2[i])); cv[i] = 0.5 * ((c1[i] < -1e17 ? 0.0 : c1[i]) + c2[i]); }
+  if (ap_mode == 1 && N >= 6 && elapsed_sec() < tcap) {
+    ap_cached = false;
+    int sz = N + 1; vector<double> m1((size_t)sz * sz, 1e18), m2((size_t)sz * sz, 1e18), du1, dv1, du2, dv2; vector<int> r2c;
+    for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) if (ok(u, v)) { double c = -ew(u, v, mc_w); m1[(size_t)u * sz + v] = m2[(size_t)v * sz + u] = c; }
     if (hungarian_rect(sz, sz, m1, r2c, tcap, &du1, &dv1) && hungarian_rect(sz, sz, m2, r2c, tcap, &du2, &dv2)) {
       bool sane = true;
-      for (int i = 0; i < sz; ++i) if (fabs(du1[i]) > 1e6 || fabs(dv1[i]) > 1e6 || fabs(du2[i]) > 1e6 || fabs(dv2[i]) > 1e6) { sane = false; break; }
-      if (sane) for (int i = 0; i <= N; ++i) {
-        ru[i] = 0.5 * ru[i] - 0.25 * (du1[i] + dv2[i]);
-        cv[i] = 0.5 * cv[i] - 0.25 * (dv1[i] + du2[i]);
-      }
+      for (int i = 0; i < sz; ++i) if (max({fabs(du1[i]), fabs(dv1[i]), fabs(du2[i]), fabs(dv2[i])}) > 1e6) { sane = false; break; }
+      if (sane) { ap_cached = true; ap_bwd_flag = bwd; for (int i = 0; i <= N; ++i) { ap_ru[i] = -0.5 * (du1[i] + dv2[i]); ap_cv[i] = -0.5 * (dv1[i] + du2[i]); } }
     }
   }
-  for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) {
-    double w = ew(u, v) - ru[u] - cv[v];
-    rw_gl[u][v] = w; drwT[v][u] = (float)w;
+  if (ap_mode > 0 && ap_cached) {
+    bool tr = (bwd != ap_bwd_flag);
+    for (int i = 0; i <= N; ++i) { ru[i] = 0.5 * (ru[i] + (tr ? ap_cv[i] : ap_ru[i])); cv[i] = 0.5 * (cv[i] + (tr ? ap_ru[i] : ap_cv[i])); }
   }
+  for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) { double w = ew(u, v, 0.0) - ru[u] - cv[v]; rw_gl[u][v] = w; drwT[v][u] = (float)w; }
 }
 
-static Bits s_gin[MAXN], s_gout[MAXN];
-static vector<int> s_gout_ls[MAXN], s_gin_ls[MAXN];
+static vector<int> s_gin_v[MAXN], s_gout_v[MAXN], s_gout_ls[MAXN], s_gin_ls[MAXN];
 static float spen_in[MAXN], spen_out[MAXN];
+inline bool any_in(const vector<int>& v, const Bits& b) { for (int x : v) if (b.test(x)) return true; return false; }
 
 NOINL bool build_strand_masks(double alpha, double beta) {
-  int sc = 0;
-  vector<double> vals; vals.reserve(N);
-  for (int w = 0; w < N; ++w) {
-    s_gin[w].reset(); s_gout[w].reset(); spen_in[w] = spen_out[w] = 0.0f;
-    s_gout_ls[w].clear(); s_gin_ls[w].clear();
-  }
-  auto ew = [&](int u, int v) { return alpha * S_mat[u][v] - beta * R_mat[u][v]; };
+  int sc = 0; vector<double> vals; vector<int> cs; vals.reserve(N); cs.reserve(N);
+  for (int w = 0; w < N; ++w) { s_gin_v[w].clear(); s_gout_v[w].clear(); s_gout_ls[w].clear(); s_gin_ls[w].clear(); spen_in[w] = spen_out[w] = 0.0f; }
   for (int w = 0; w < N; ++w) {
     bool sp = false;
-    if (L[w] > 1) {
+    for (int d = 0; d < 2; ++d) {
+      if (d ? R[w] >= N : L[w] <= 1) continue;
       vals.clear();
-      for (int u = 0; u < N; ++u) if (!forbid_adj[u][w]) vals.push_back(ew(u, w));
-      int nv = (int)vals.size();
-      if (nv >= 10) {
-        int md = nv / 2; nth_element(vals.begin(), vals.begin() + md, vals.end());
-        double mx = *max_element(vals.begin() + md, vals.end()), gap = mx - vals[md];
-        if (gap > 1e-6) {
-          double thr = mx - 0.45 * gap; int cnt = 0;
-          for (int u = 0; u < N; ++u) if (!forbid_adj[u][w] && ew(u, w) >= thr) ++cnt;
-          if (cnt >= 1 && cnt <= min(14, nv / 6)) {
-            for (int u = 0; u < N; ++u) if (!forbid_adj[u][w] && ew(u, w) >= thr) s_gin[w].set(u);
-            spen_in[w] = (float)(0.80 * gap); sp = true;
-          }
-        }
-      }
-    }
-    if (R[w] < N) {
-      vals.clear();
-      for (int v = 0; v < N; ++v) if (!forbid_adj[w][v]) vals.push_back(ew(w, v));
-      int nv = (int)vals.size();
-      if (nv >= 10) {
-        int md = nv / 2; nth_element(vals.begin(), vals.begin() + md, vals.end());
-        double mx = *max_element(vals.begin() + md, vals.end()), gap = mx - vals[md];
-        if (gap > 1e-6) {
-          double thr = mx - 0.45 * gap; int cnt = 0;
-          for (int v = 0; v < N; ++v) if (!forbid_adj[w][v] && ew(w, v) >= thr) ++cnt;
-          if (cnt >= 1 && cnt <= min(14, nv / 6)) {
-            for (int v = 0; v < N; ++v) if (!forbid_adj[w][v] && ew(w, v) >= thr) s_gout[w].set(v);
-            spen_out[w] = (float)(0.80 * gap); sp = true;
-          }
-        }
+      for (int u = 0; u < N; ++u) { int a = d ? w : u, b = d ? u : w; if (!forbid_adj[a][b]) vals.push_back(alpha * S_mat[a][b] - beta * R_mat[a][b]); }
+      int nv = (int)vals.size(); if (nv < 12) continue;
+      int i50 = nv / 2, i80 = (4 * nv) / 5;
+      nth_element(vals.begin(), vals.begin() + i80, vals.end());
+      double q80 = vals[i80], mx = *max_element(vals.begin() + i80, vals.end());
+      nth_element(vals.begin(), vals.begin() + i50, vals.begin() + i80);
+      double q50 = vals[i50], tail = mx - q80;
+      if (tail <= 1e-6 || tail <= 2.1 * max(1e-9, q80 - q50)) continue;
+      double thr = q80 + 0.15 * tail; cs.clear();
+      for (int u = 0; u < N; ++u) { int a = d ? w : u, b = d ? u : w; if (!forbid_adj[a][b] && alpha * S_mat[a][b] - beta * R_mat[a][b] >= thr) cs.push_back(u); }
+      if (!cs.empty() && (int)cs.size() <= min(16, nv / 5)) {
+        (d ? s_gout_v[w] : s_gin_v[w]) = cs;
+        (d ? spen_out[w] : spen_in[w]) = (float)(0.95 * (mx - q50)); sp = true;
       }
     }
     if (sp) ++sc;
   }
   if (sc < max(8, N / 4)) return false;
-  for (int w = 0; w < N; ++w) {
-    if (spen_in[w] > 0.0f) for (int wi = 0; wi < NW; ++wi) for (u64 m = s_gin[w].w[wi]; m; m &= m - 1) s_gout_ls[(wi << 6) | __builtin_ctzll(m)].push_back(w);
-    if (spen_out[w] > 0.0f) for (int wi = 0; wi < NW; ++wi) for (u64 m = s_gout[w].w[wi]; m; m &= m - 1) s_gin_ls[(wi << 6) | __builtin_ctzll(m)].push_back(w);
-  }
+  for (int w = 0; w < N; ++w) { for (int u : s_gin_v[w]) s_gout_ls[u].push_back(w); for (int v : s_gout_v[w]) s_gin_ls[v].push_back(w); }
   return true;
 }
 
 NOINL void build_pav_from_sid() {
   i64 ctx = L0, sc = 0;
   for (int i = 0; i < N; ++i) { int u = sid_ord[i]; sc += P[u] * ctx + Pout[u] * O[u]; ctx += O[u]; }
-  struct PBlk { int l, r; double sO, sP; };
-  vector<PBlk> stk; stk.reserve(N);
+  static int bl[MAXN], br[MAXN]; static double bO[MAXN], bP[MAXN]; int top = 0;
   for (int i = 0; i < N; ++i) {
-    int u = sid_ord[i];
-    stk.push_back({i, i, (double)O[u], (double)P[u]});
-    while (stk.size() >= 2) {
-      auto& a = stk[stk.size() - 2]; auto& b = stk.back();
-      if (a.sO * b.sP > b.sO * a.sP) { a.r = b.r; a.sO += b.sO; a.sP += b.sP; stk.pop_back(); }
-      else break;
-    }
+    int u = sid_ord[i]; bl[top] = br[top] = i; bO[top] = (double)O[u]; bP[top] = (double)P[u]; ++top;
+    while (top >= 2 && bO[top - 2] * bP[top - 1] > bO[top - 1] * bP[top - 2]) { br[top - 2] = br[top - 1]; bO[top - 2] += bO[top - 1]; bP[top - 2] += bP[top - 1]; --top; }
   }
   bool diff = false;
-  for (const auto& blk : stk) {
-    double rat = blk.sP > 0.0 ? blk.sO / blk.sP : 0.0;
-    for (int i = blk.l; i <= blk.r; ++i) {
-      int u = sid_ord[i];
-      pavO[u] = blk.sP > 0.0 ? rat * (double)P[u] : (double)O[u];
+  for (int t = 0; t < top; ++t) {
+    double rat = bP[t] > 0.0 ? bO[t] / bP[t] : 0.0;
+    for (int i = bl[t]; i <= br[t]; ++i) {
+      int u = sid_ord[i]; pavO[u] = bP[t] > 0.0 ? rat * (double)P[u] : (double)O[u];
       if (fabs(pavO[u] - (double)O[u]) > 1e-6 * max(1.0, (double)O[u])) diff = true;
     }
   }
@@ -821,22 +789,19 @@ NOINL void flip_problem() {
 struct U64Map {
   int sz = 0, st = 0, cnt = 0;
   vector<u64> hk; vector<int> hv, hts;
-  void init(int cap) { sz = 1; while (sz < cap) sz <<= 1; hk.assign(sz, 0); hv.assign(sz, 0); hts.assign(sz, 0); st = 1; cnt = 0; }
+  inline int hsh(u64 k) const { return (int)(((k ^ (k >> 30)) * 0xbf58476d1ce4e5b9ULL) & (sz - 1)); }
+  void alloc(int s) { sz = s; hk.assign(sz, 0); hv.assign(sz, 0); hts.assign(sz, 0); st = 1; }
+  void init(int cap) { int s = 1; while (s < cap) s <<= 1; alloc(s); cnt = 0; }
   void clear() { ++st; cnt = 0; }
   void grow() {
-    vector<u64> ok = std::move(hk); vector<int> ov = std::move(hv), ot = std::move(hts);
-    int osz = sz, ost = st; sz <<= 1; int msk = sz - 1;
-    hk.assign(sz, 0); hv.assign(sz, 0); hts.assign(sz, 0); st = 1;
-    for (int i = 0; i < osz; ++i) if (ot[i] == ost) {
-      int p = (int)(((ok[i] ^ (ok[i] >> 30)) * 0xbf58476d1ce4e5b9ULL) & msk);
-      while (hts[p] == 1) p = (p + 1) & msk;
-      hts[p] = 1; hk[p] = ok[i]; hv[p] = ov[i];
-    }
+    auto ok = std::move(hk); auto ov = std::move(hv), ot = std::move(hts);
+    int osz = sz, ost = st; alloc(sz << 1);
+    for (int i = 0; i < osz; ++i) if (ot[i] == ost) { int p = hsh(ok[i]); while (hts[p] == 1) p = (p + 1) & (sz - 1); hts[p] = 1; hk[p] = ok[i]; hv[p] = ov[i]; }
   }
   int get_or_put(u64 key, int nval) {
     if (cnt * 2 + 4 >= sz) grow();
-    int msk = sz - 1, p = (int)(((key ^ (key >> 30)) * 0xbf58476d1ce4e5b9ULL) & msk);
-    while (hts[p] == st) { if (hk[p] == key) return hv[p]; p = (p + 1) & msk; }
+    int p = hsh(key);
+    while (hts[p] == st) { if (hk[p] == key) return hv[p]; p = (p + 1) & (sz - 1); }
     hts[p] = st; hk[p] = key; hv[p] = nval; ++cnt; return -1;
   }
 };
@@ -845,42 +810,64 @@ struct U64Map {
 // Supports AP50(mc) duals, exact telescoping Stranded-Node potential, Hall lookahead, PAV-Sidney cost, and backward isomorphism.
 NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
                          int* opi, i64& og, i64& oe, i64& oc, double tcap,
-                         bool* uo = nullptr, double mc_w = 0.0, bool use_ap = false, bool bwd = false) {
+                         bool* uo = nullptr, double mc_w = 0.0, int ap_mode = 0, bool bwd = false, double* bdt = nullptr) {
   if (uo) *uo = false;
-  struct FlipGuard {
-    bool active;
-    explicit FlipGuard(bool b) : active(b) { if (active) flip_problem(); }
-    void undo() { if (active) { flip_problem(); active = false; } }
-    ~FlipGuard() { undo(); }
-  } fg(bwd);
-  vector<vector<int>> act(N + 2); int ma = 0;
+  struct FG { bool b; ~FG() { if (b) flip_problem(); } } fg{bwd};
+  if (bwd) flip_problem();
+  vector<vector<int>> act(N + 2), act_sid, act_r; int ma = 0;
   for (int k = 1; k <= N; ++k) {
     for (int i = 0; i < N; ++i) { int u = smith_ord[i]; if (L[u] <= k && R[u] >= k) act[k].push_back(u); }
     ma = max(ma, (int)act[k].size());
   }
   bool wide = (ma > 64);
-  build_reduced_w(alpha, beta, mc_w, use_ap, tcap);
   bool use_strand = hp && build_strand_masks(alpha, beta);
+  build_reduced_w(alpha, beta, mc_w, use_strand ? 0 : ap_mode, tcap, bwd);
+  double t_loop = elapsed_sec();
   bool need_us = wide || use_strand;
-  bool uhp = hp && cost_matters && (B >= dag_pair_lb); i64 mi = B - dag_pair_lb;
   bool use_pav = hp && cost_matters && has_pav_diff;
+  bool uhp = hp && cost_matters && (B >= dag_pair_lb);
+  i64 mi = (B - dag_pair_lb) + (use_pav ? B / 30 : 0);
   static Bits must_cum[MAXN + 2], ac_m[MAXN + 2]; static bool must_has[MAXN + 2];
+  static int sid_pos[MAXN], mk_w[MAXN], mk_ts = 0;
+  static vector<int> top_out[MAXN + 1];
   Bits all_m; all_m.reset();
   if (need_us) {
-    for (int k = 1; k <= N + 1; ++k) { must_cum[k].reset(); ac_m[k].reset(); must_has[k] = false; }
+    memset(must_cum, 0, sizeof(Bits) * (N + 2)); memset(ac_m, 0, sizeof(Bits) * (N + 2)); memset(must_has, 0, sizeof(bool) * (N + 2));
     for (int u = 0; u < N; ++u) { all_m.set(u); must_has[R[u]] = true; for (int k = R[u]; k <= N; ++k) must_cum[k].set(u); for (int k = L[u]; k <= R[u]; ++k) ac_m[k].set(u); }
   }
-  struct FId { u64 m, h; double bs; int off, cnt; };
+  if (wide) {
+    act_r.resize(N + 2);
+    for (int k = 1; k <= N; ++k) {
+      act_r[k] = act[k];
+      sort(act_r[k].begin(), act_r[k].end(), [](int a, int b) { return R[a] < R[b]; });
+    }
+    vector<pair<double, int>> tv; tv.reserve(N);
+    for (int u = 0; u <= N; ++u) {
+      tv.clear(); top_out[u].clear();
+      for (int v = 0; v < N; ++v) if (u == N ? L[v] <= 1 : (u != v && !forbid_adj[u][v])) tv.emplace_back(-rw_gl[u][v], v);
+      int tk = min(32, (int)tv.size());
+      if (tk < (int)tv.size()) nth_element(tv.begin(), tv.begin() + tk, tv.end());
+      sort(tv.begin(), tv.begin() + tk);
+      for (int i = 0; i < tk; ++i) top_out[u].push_back(tv[i].second);
+    }
+  }
+  if (use_pav) {
+    for (int i = 0; i < N; ++i) sid_pos[sid_ord[i]] = i;
+    act_sid.resize(N + 2);
+    for (int k = 1; k <= N; ++k) for (int i = 0; i < N; ++i) { int u = sid_ord[i]; if (L[u] <= k && R[u] >= k) act_sid[k].push_back(u); }
+  }
+  struct FId { u64 m, h; double bs; int off, cnt, pid; int16_t au; };
   struct FEn { double sc; i64 inv; int16_t ls; int nx, pr; };
-  Bits zbits; zbits.reset();
-  vector<FId> ci = {{0ULL, 0ULL, 0.0, 0, 1}}, ni;
-  vector<Bits> ci_us, ni_us; if (need_us) ci_us.push_back(zbits);
+  Bits zbits{};
+  vector<FId> ci = {{0ULL, 0ULL, 0.0, 0, 1, -1, (int16_t)-1}}, ni;
+  vector<Bits> ci_us, n_us; if (need_us) ci_us.push_back(zbits);
   vector<FEn> ce = {{0.0, 0, (int16_t)N, -1, -1}}, ne;
   vector<vector<int16_t>> pnd(N + 2); vector<vector<int>> ppr(N + 2);
   U64Map m1, m2; m1.init(max(512, BW * 4)); m2.init(max(1024, BW * 8));
-  static int px[MAXN], c_bp[MAXN], act_idx[MAXN]; static i64 pOg[MAXN + 1], pPg[MAXN + 1], bO[MAXN], bP[MAXN], dci[MAXN], c_bi[MAXN];
-  static double dci_sc[MAXN], c_bv[MAXN], es_sc[64];
-  int kp = wide ? 4 : (BW >= 2500 ? 6 : 8), max_br = wide ? (use_strand ? 10 : 12) : 64;
+  static int px[MAXN], c_bp[MAXN], act_idx[MAXN];
+  static i64 pOg[MAXN + 1], pPg[MAXN + 1], bO[MAXN], bP[MAXN], dci[MAXN], c_bi[MAXN], pOs[MAXN + 1], pPs[MAXN + 1], bsO[MAXN], bsP[MAXN];
+  static double pPOs[MAXN + 1], bsPO[MAXN], dci_sc[MAXN], c_bv[MAXN], es_sc[64];
+  int kp = wide ? 4 : (BW >= 2500 ? 6 : 8), max_br = wide ? 12 : 64;
   bool cap = wide;
   vector<pair<double, int>> cands, ord, el; cands.reserve(N);
   for (int k = 1; k <= N; ++k) {
@@ -906,10 +893,18 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
       pOg[0] = pPg[0] = 0;
       for (int i = 0; i < N; ++i) { int u = smith_ord[i]; pOg[i + 1] = pOg[i] + (L[u] > k ? O[u] : 0); pPg[i + 1] = pPg[i] + (L[u] > k ? P[u] : 0); }
       for (int i = 0; i < ak; ++i) { int r = smith_rk[act[k][i]]; bO[i] = pOg[r]; bP[i] = pPg[r]; }
+      if (use_pav) {
+        pOs[0] = pPs[0] = 0; pPOs[0] = 0.0;
+        for (int i = 0; i < N; ++i) {
+          int u = sid_ord[i]; bool gt = (L[u] > k);
+          pOs[i + 1] = pOs[i] + (gt ? O[u] : 0); pPs[i + 1] = pPs[i] + (gt ? P[u] : 0); pPOs[i + 1] = pPOs[i] + (gt ? pavO[u] : 0.0);
+        }
+        for (int i = 0; i < ak; ++i) { int r = sid_pos[act_sid[k][i]]; bsO[i] = pOs[r]; bsP[i] = pPs[r]; bsPO[i] = pPOs[r]; }
+      }
     }
     pnd[k - 1].resize(ce.size()); ppr[k - 1].resize(ce.size());
     for (size_t i = 0; i < ce.size(); ++i) { pnd[k - 1][i] = ce[i].ls; ppr[k - 1][i] = ce[i].pr; }
-    ni.clear(); ne.clear(); if (need_us) ni_us.clear(); m1.clear(); m2.clear();
+    ni.clear(); ne.clear(); m1.clear(); m2.clear();
     int dmax = min(wide ? 12 : 3, N - k);
     for (size_t idi = 0; idi < ci.size(); ++idi) {
       const auto& id = ci[idi];
@@ -917,7 +912,7 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
       Bits rem, cmb;
       if (need_us) for (int wi = 0; wi < NW; ++wi) rem.w[wi] = all_m.w[wi] & ~ci_us[idi].w[wi];
       u64 m = id.m, un = 0, cm = 0, bm = 0;
-      bool dead = false;
+      bool dead = false; int hall_tight = 0;
       if (!wide) {
         un = fm ^ m; u64 f1 = fm1 & un; if (f1 & (f1 - 1)) continue;
         cm = f1 ? f1 : un;
@@ -930,7 +925,7 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
         for (int d = 0; d <= dmax; ++d) if (d == 0 || must_has[k + d]) {
           int c = 0; for (int wi = 0; wi < NW; ++wi) c += __builtin_popcountll(must_cum[k + d].w[wi] & rem.w[wi]);
           if (c > d + 1) { dead = true; break; }
-          if (c == d + 1) { for (int wi = 0; wi < NW; ++wi) cmb.w[wi] &= must_cum[k + d].w[wi]; break; }
+          if (c == d + 1) { for (int wi = 0; wi < NW; ++wi) cmb.w[wi] &= must_cum[k + d].w[wi]; hall_tight = d + 1; break; }
         }
         if (dead) continue;
       }
@@ -943,10 +938,10 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
         }
         if (use_pav) {
           i64 rO = 0, rP = 0; double rPO = 0.0;
-          for (int i = 0; i < N; ++i) {
-            int u = sid_ord[i];
+          for (int i = 0; i < ak; ++i) {
+            int u = act_sid[k][i];
             if (rem.test(u)) {
-              dci_sc[u] = 0.55 * (double)(O[u] * rP - P[u] * rO) + 0.45 * (pavO[u] * (double)rP - (double)P[u] * rPO);
+              dci_sc[u] = 0.55 * (double)(O[u] * (bsP[i] + rP) - P[u] * (bsO[i] + rO)) + 0.45 * (pavO[u] * (double)(bsP[i] + rP) - (double)P[u] * (bsPO[i] + rPO));
               rO += O[u]; rP += P[u]; rPO += pavO[u];
             }
           }
@@ -956,7 +951,7 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
       for (int t = 0; t < ec; ++t) {
         double sc = ep[t].sc;
         if (use_strand && ep[t].ls < N) {
-          for (int w : s_gout_ls[ep[t].ls]) if (rem.test(w) && !s_gin[w].hit(rem, NW)) sc -= spen_in[w];
+          for (int w : s_gout_ls[ep[t].ls]) if (rem.test(w) && !any_in(s_gin_v[w], rem)) sc -= spen_in[w];
         }
         es_sc[t] = sc;
       }
@@ -965,10 +960,10 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
         double cp = cost_matters ? mu * (use_pav ? dci_sc[u] : (double)du) : 0.0;
         double u_dh = 0.0;
         if (use_strand) {
-          if (spen_in[u] > 0.0f && !s_gin[u].hit(rem, NW)) u_dh += spen_in[u];
-          if (spen_out[u] > 0.0f && !s_gout[u].hit(rem, NW)) u_dh += spen_out[u];
+          if (spen_in[u] > 0.0f && !any_in(s_gin_v[u], rem)) u_dh += spen_in[u];
+          if (spen_out[u] > 0.0f && !any_in(s_gout_v[u], rem)) u_dh += spen_out[u];
           rem.clr(u);
-          for (int w : s_gin_ls[u]) if (rem.test(w) && !s_gout[w].hit(rem, NW)) u_dh -= spen_out[w];
+          for (int w : s_gin_ls[u]) if (rem.test(w) && !any_in(s_gout_v[w], rem)) u_dh -= spen_out[w];
           rem.set(u);
         }
         double ex = (k == N ? rw_gl[u][N] : 0.0) - cp + u_dh;
@@ -986,10 +981,7 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
         u64 nm = !wide ? (bm | (nb[pk] >= 0 ? (1ULL << nb[pk]) : 0ULL)) : 0ULL;
         u64 nh = id.h ^ zob[u], key = !wide ? nm : nh;
         int ii = m1.get_or_put(key, (int)ni.size());
-        if (ii < 0) {
-          ii = (int)ni.size(); ni.push_back({nm, nh, bv, -1, 0});
-          if (need_us) { Bits nus = ci_us[idi]; nus.set(u); ni_us.push_back(nus); }
-        }
+        if (ii < 0) { ii = (int)ni.size(); ni.push_back({nm, nh, bv, -1, 0, (int)idi, (int16_t)u}); }
         int ei = m2.get_or_put(((u64)ii << 10) | (u64)u, (int)ne.size());
         if (ei < 0) { ei = (int)ne.size(); ne.push_back({bv, bi, (int16_t)u, ni[ii].off, bp}); ni[ii].off = ei; ++ni[ii].cnt; }
         else if (bv > ne[ei].sc) { ne[ei].sc = bv; ne[ei].inv = bi; ne[ei].pr = bp; }
@@ -1004,12 +996,38 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
       } else {
         cands.clear();
         const Bits& us = ci_us[idi];
-        for (int wi = 0; wi < NW; ++wi) for (u64 x = cmb.w[wi]; x; x &= x - 1) {
-          int u = (wi << 6) | __builtin_ctzll(x);
-          bool rdy = true; for (int w : tin[u]) if (!us.test(w)) { rdy = false; break; }
-          if (!rdy) continue;
+        auto is_rdy = [&](int u) { for (int w : tin[u]) if (!us.test(w)) return false; return true; };
+        auto try_u = [&](int u) -> bool {
+          if (!cmb.test(u) || mk_w[u] == mk_ts) return false;
+          mk_w[u] = mk_ts;
+          if (!is_rdy(u)) return false;
           int pk = act_idx[u]; double bv; i64 bi; int bp;
-          if (eval_pk(pk, bv, bi, bp)) { c_bv[pk] = bv; c_bi[pk] = bi; c_bp[pk] = bp; cands.emplace_back(-bv, pk); }
+          if (eval_pk(pk, bv, bi, bp)) { c_bv[pk] = bv; c_bi[pk] = bi; c_bp[pk] = bp; cands.emplace_back(-bv, pk); return true; }
+          return false;
+        };
+        if (hall_tight > 0 && hall_tight <= 14) {
+          ++mk_ts;
+          for (int wi = 0; wi < NW; ++wi) for (u64 x = cmb.w[wi]; x; x &= x - 1) try_u((wi << 6) | __builtin_ctzll(x));
+        } else {
+          ++mk_ts;
+          int per_e = use_strand ? 3 : (ec <= 2 ? 14 : 9);
+          auto add_k = [&](const vector<int>& v, int lim) { int g = 0; for (int u : v) if (try_u(u) && ++g >= lim) break; };
+          for (int t = 0; t < ec; ++t) {
+            int ls = ep[t].ls;
+            if (use_strand && ls < N) for (int u : s_gout_ls[ls]) try_u(u);
+            add_k(top_out[ls], per_e);
+          }
+          if (use_strand) {
+            for (int wi = 0; wi < NW; ++wi) for (u64 x = cmb.w[wi]; x; x &= x - 1) {
+              int u = (wi << 6) | __builtin_ctzll(x);
+              if (mk_w[u] != mk_ts && is_rdy(u) && ((spen_in[u] > 0.0f && !any_in(s_gin_v[u], rem)) || (spen_out[u] > 0.0f && !any_in(s_gout_v[u], rem)))) try_u(u);
+            }
+          }
+          add_k(act_r[k], 6);
+          if (cost_matters) add_k(use_pav ? act_sid[k] : act[k], 8);
+          if ((int)cands.size() < max_br) {
+            for (int wi = 0; wi < NW; ++wi) for (u64 x = cmb.w[wi]; x; x &= x - 1) try_u((wi << 6) | __builtin_ctzll(x));
+          }
         }
         int tk = min(max_br, (int)cands.size());
         if (tk < (int)cands.size()) nth_element(cands.begin(), cands.begin() + tk, cands.end());
@@ -1026,7 +1044,7 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
       nth_element(ord.begin(), ord.begin() + BW, ord.end());
     }
     ci.clear(); ce.clear(); ci.reserve(keep_n);
-    if (need_us) { ci_us.clear(); ci_us.reserve(keep_n); }
+    if (need_us) { n_us.clear(); n_us.reserve(keep_n); }
     for (int ti = 0; ti < keep_n; ++ti) {
       int idx = over ? ord[ti].second : ti;
       const auto& si = ni[idx];
@@ -1040,31 +1058,30 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
         if ((int)el.size() > tk) nth_element(el.begin(), el.begin() + tk, el.end());
         for (int j = 0; j < tk; ++j) ce.push_back(ne[el[j].second]);
       }
-      ci.push_back({si.m, si.h, si.bs, off0, (int)ce.size() - off0});
-      if (need_us) ci_us.push_back(ni_us[idx]);
+      ci.push_back({si.m, si.h, si.bs, off0, (int)ce.size() - off0, -1, (int16_t)-1});
+      if (need_us) { Bits nus = ci_us[si.pid]; nus.set(si.au); n_us.push_back(nus); }
     }
+    if (need_us) ci_us.swap(n_us);
   }
+  if (bdt) *bdt = elapsed_sec() - t_loop;
   if (ce.empty()) return false;
   if (uo) *uo = !cap;
   ord.clear(); for (int i = 0; i < (int)ce.size(); ++i) ord.emplace_back(-ce[i].sc, i);
   sort(ord.begin(), ord.end());
-  bool exm = !hp && !cap;
+  if (fg.b) { flip_problem(); fg.b = false; }
+  bool exm = !hp && !cap, got = false;
   int nc = min((int)ord.size(), exm ? 8 : 24);
-  vector<array<int, MAXN + 2>> paths(nc);
+  long double bp = -1.0L; i64 bc = 1LL << 62; static int pp[MAXN + 2];
   for (int ti = 0; ti < nc; ++ti) {
     int i = ord[ti].second, p = ce[i].pr;
-    paths[ti][0] = paths[ti][N + 1] = N; paths[ti][N] = ce[i].ls;
-    for (int k = N - 1; k >= 1; --k) { paths[ti][k] = pnd[k][p]; p = ppr[k][p]; }
-    if (bwd) reverse(paths[ti].begin() + 1, paths[ti].begin() + N + 1);
-  }
-  fg.undo();
-  bool got = false; long double bp = -1.0L; i64 bc = 1LL << 62;
-  for (int ti = 0; ti < nc; ++ti) {
-    i64 g, e, c; bool ok; eval_orig(paths[ti].data(), g, e, c, ok); if (!ok) continue;
-    if (c <= B) try_best(paths[ti].data(), g, e, c);
+    pp[0] = pp[N + 1] = N; pp[N] = ce[i].ls;
+    for (int k = N - 1; k >= 1; --k) { pp[k] = pnd[k][p]; p = ppr[k][p]; }
+    if (bwd) reverse(pp + 1, pp + N + 1);
+    i64 g, e, c; bool ok; eval_orig(pp, g, e, c, ok); if (!ok) continue;
+    if (c <= B) try_best(pp, g, e, c);
     if ((exm && !ti) || (!exm && (c <= B ? (!got || bp < 0 || compute_pts(g, e, c) > bp) : (!got && c < bc)))) {
       if (c <= B) bp = compute_pts(g, e, c); else bc = c;
-      got = true; memcpy(opi, paths[ti].data(), sizeof(int) * (N + 2)); og = g; oe = e; oc = c;
+      got = true; memcpy(opi, pp, sizeof(int) * (N + 2)); og = g; oe = e; oc = c;
     }
   }
   return got;
@@ -1072,7 +1089,7 @@ NOINL bool frontier_beam(double alpha, double beta, double mu, int BW, bool hp,
 
 NOINL bool frontier_dp(double alpha, double beta, double mu, int* opi, i64& og, i64& oe, i64& oc, double tcap) {
   bool ex = false;
-  return frontier_beam(alpha, beta, mu, N <= 18 ? 30000 : 4096, false, opi, og, oe, oc, tcap, &ex, 0.0, false, false) && ex;
+  return frontier_beam(alpha, beta, mu, N <= 18 ? 30000 : 4096, false, opi, og, oe, oc, tcap, &ex, 0.0, 0, false) && ex;
 }
 
 using DpFn = bool (*)(double, double, double, int*, i64&, i64&, i64&, double);
@@ -1115,48 +1132,33 @@ NOINL bool solve_parametric_dp(DpFn dp_fn, double tcap) {
   return any;
 }
 
-// Hungarian AP cycle cover + Karp-Steele patching (supports fixed entry/exit anchors, meet_cost, quadratic rank, extra penalties)
-NOINL bool build_ap_path(const vector<int>& nd, double alpha, double mu_mc, double quad_rk, double win_pen,
-                   bool resp_forb, vector<int>& out_path, double tcap,
+// Hungarian AP cycle cover + Karp-Steele patching (supports fixed entry/exit anchors and meet_cost)
+NOINL bool build_ap_path(const vector<int>& nd, double alpha, double mu_mc,
+                   vector<int>& out_path, double tcap,
                    int entry_u = -1, int exit_u = -1,
-                   vector<pair<int, int>>* ap_edges = nullptr) {
+                   vector<double>* out_du = nullptr, vector<double>* out_dv = nullptr) {
   int k = (int)nd.size(); if (!k) { out_path.clear(); return true; }
   if (k == 1) { out_path = nd; return true; }
   int sz = k + 1;
   double maxw = 1e-6;
   vector<double> mat((size_t)sz * sz, 0.0);
-  if (entry_u >= 0 && entry_u < N) for (int i = 0; i < k; ++i) {
-    double w = e_val(entry_u, nd[i], alpha);
-    mat[(size_t)k * sz + i] = -w; maxw = max(maxw, fabs(w));
-  }
-  if (exit_u >= 0 && exit_u < N) for (int i = 0; i < k; ++i) {
-    double w = e_val(nd[i], exit_u, alpha);
-    mat[(size_t)i * sz + k] = -w; maxw = max(maxw, fabs(w));
-  }
-  double invN = 1.0 / max(1, N);
+  if (entry_u >= 0 && entry_u < N) for (int i = 0; i < k; ++i) { double w = e_val(entry_u, nd[i], alpha); mat[(size_t)k * sz + i] = -w; maxw = max(maxw, fabs(w)); }
+  if (exit_u >= 0 && exit_u < N) for (int i = 0; i < k; ++i) { double w = e_val(nd[i], exit_u, alpha); mat[(size_t)i * sz + k] = -w; maxw = max(maxw, fabs(w)); }
   for (int i = 0; i < k; ++i) {
     int u = nd[i];
-    for (int j = 0; j < k; ++j) if (i != j) {
-      int v = nd[j];
-      if (resp_forb && forbid_adj[u][v]) continue;
-      double w = e_val(u, v, alpha) - mu_mc * meet_cost[u][v];
-      if (quad_rk > 0.0) { double dr = (double)(smith_rk[u] - smith_rk[v]) * invN; w -= quad_rk * dr * dr; }
-      if (win_pen > 0.0) { double d = (0.5 * (L[u] + R[u]) - 0.5 * (L[v] + R[v]) + 1.0) * invN; w -= (d > 0 ? win_pen * d : 0.2 * win_pen * (-d)); }
+    for (int j = 0; j < k; ++j) if (i != j && !forbid_adj[u][nd[j]]) {
+      double w = e_val(u, nd[j], alpha) - mu_mc * meet_cost[u][nd[j]];
       mat[(size_t)i * sz + j] = -w; maxw = max(maxw, fabs(w));
     }
   }
   double FORB = maxw * 40.0;
   for (int i = 0; i < k; ++i) {
     mat[(size_t)i * sz + i] = 1e18;
-    if (resp_forb) for (int j = 0; j < k; ++j) if (i != j && forbid_adj[nd[i]][nd[j]]) mat[(size_t)i * sz + j] = FORB;
+    for (int j = 0; j < k; ++j) if (i != j && forbid_adj[nd[i]][nd[j]]) mat[(size_t)i * sz + j] = FORB;
   }
   mat[(size_t)k * sz + k] = 1e18;
   vector<int> nxt;
-  if (!hungarian_rect(sz, sz, mat, nxt, tcap)) return false;
-  if (ap_edges) {
-    ap_edges->clear();
-    for (int i = 0; i < k; ++i) if (nxt[i] < k && (!resp_forb || !forbid_adj[nd[i]][nd[nxt[i]]])) ap_edges->emplace_back(nd[i], nd[nxt[i]]);
-  }
+  if (!hungarian_rect(sz, sz, mat, nxt, tcap, out_du, out_dv)) return false;
   vector<int> cid(sz, -1); vector<vector<int>> cycs;
   for (int i = 0; i < sz; ++i) if (cid[i] < 0) { vector<int> c; for (int x = i; cid[x] < 0; x = nxt[x]) { cid[x] = 1; c.push_back(x); } cycs.push_back(std::move(c)); }
   for (int ac = (int)cycs.size(); ac > 1 && elapsed_sec() < tcap; --ac) {
@@ -1210,105 +1212,6 @@ NOINL void best_cyclic_rot(int* pi) {
 
 bool supernode_smart(State& st, const vector<pair<int, int>>& segs, double alpha, bool pc, int BW = 0, double tcap = 1e9);
 bool hungarian_gap_insert(State& st, const vector<pair<int, int>>& blks, double alpha, double mu, bool pc, double mix, double tcap);
-
-NOINL bool build_multi_fragment(int* opi, double alpha, double mc_w, const vector<pair<int, int>>* seed_edges,
-                          double jitter, Rng& rng, double tcap, vector<pair<int, int>>* out_segs = nullptr,
-                          bool use_regret = false, double win_w = 0.0, bool soft_seed = false) {
-  static int head[MAXN], tail[MAXN], clen[MAXN], cL[MAXN], cR[MAXN], cid[MAXN], nxt_nd[MAXN], cpos[MAXN];
-  static Bits cAnc[MAXN], cDesc[MAXN];
-  Bits alive_b; alive_b.reset(); vector<int> act(N);
-  for (int i = 0; i < N; ++i) {
-    head[i] = tail[i] = cid[i] = act[i] = i; clen[i] = 1; cL[i] = L[i]; cR[i] = R[i]; nxt_nd[i] = -1;
-    cAnc[i] = anc[i]; cDesc[i] = desc_[i]; alive_b.set(i);
-  }
-  bool need_edf = !no_win;
-  auto chain_edf = [&](vector<int>* ord, int skip_cv, int mod_cu, int nL, int nR, int nlen, const Bits& nAnc, const Bits& nDesc) -> bool {
-    int nc = (int)act.size() - (skip_cv >= 0 ? 1 : 0);
-    static int rem_in[MAXN], av[MAXN]; int ac = 0;
-    for (int c : act) if (c != skip_cv) {
-      int ri = (c == mod_cu) ? nAnc.pop(NW) : (cAnc[c].pop(NW) - (skip_cv >= 0 && cAnc[c].test(mod_cu) && cAnc[c].test(skip_cv) ? 1 : 0));
-      rem_in[c] = ri; if (!ri) av[ac++] = c;
-    }
-    if (ord) { ord->clear(); ord->reserve(nc); }
-    int pos = 1;
-    for (int s = 0; s < nc; ++s) {
-      int bi = -1, br = N + 1;
-      for (int i = 0; i < ac; ++i) {
-        int c = av[i], lc = (c == mod_cu ? nL : cL[c]);
-        if (lc <= pos) { int rc = (c == mod_cu ? nR : cR[c]); if (rc < br) { br = rc; bi = i; } }
-      }
-      if (bi < 0 || br < pos) return false;
-      int pk = av[bi]; av[bi] = av[--ac];
-      if (ord) ord->push_back(pk);
-      pos += (pk == mod_cu) ? nlen : clen[pk];
-      const Bits& db = (pk == mod_cu) ? nDesc : cDesc[pk];
-      for (int wi = 0; wi < NW; ++wi) for (u64 m = db.w[wi] & alive_b.w[wi]; m; m &= m - 1) {
-        int w = (wi << 6) | __builtin_ctzll(m);
-        if (w != mod_cu && w != skip_cv && !--rem_in[w]) av[ac++] = w;
-      }
-      if (pk != mod_cu && mod_cu >= 0 && nAnc.test(pk) && !--rem_in[mod_cu]) av[ac++] = mod_cu;
-    }
-    return true;
-  };
-  vector<int> cur_ord, tmp_ord;
-  auto sync_ord = [&]() { for (int i = 0; i < (int)cur_ord.size(); ++i) cpos[cur_ord[i]] = i; };
-  if (need_edf) { Bits dm; dm.reset(); if (!chain_edf(&cur_ord, -1, -1, 0, 0, 0, dm, dm)) return false; sync_ord(); }
-
-  static double b1o[MAXN], b2o[MAXN], b1i[MAXN], b2i[MAXN];
-  auto raw = [&](int u, int v) { return e_val(u, v, alpha) - mc_w * meet_cost[u][v]; };
-  if (use_regret) {
-    fill(b1o, b1o + N, -1e30); fill(b2o, b2o + N, -1e30); fill(b1i, b1i + N, -1e30); fill(b2i, b2i + N, -1e30);
-    for (int u = 0; u < N; ++u) for (int v = 0; v < N; ++v) if (u != v && !forbid_adj[u][v]) {
-      double w = raw(u, v);
-      if (w > b1o[u]) { b2o[u] = b1o[u]; b1o[u] = w; } else if (w > b2o[u]) b2o[u] = w;
-      if (w > b1i[v]) { b2i[v] = b1i[v]; b1i[v] = w; } else if (w > b2i[v]) b2i[v] = w;
-    }
-  }
-  double invN = 1.0 / max(1, N);
-  auto edge_sc = [&](int u, int v) {
-    double w = raw(u, v);
-    if (use_regret) w += 2.0 * ((w >= b1o[u] - 1e-12 && b2o[u] > -1e29 ? w - b2o[u] : 0.0) + (w >= b1i[v] - 1e-12 && b2i[v] > -1e29 ? w - b2i[v] : 0.0));
-    if (win_w > 0.0) { double d = (0.5 * (L[u] + R[u] - L[v] - R[v]) + 1.0) * invN; w -= win_w * (d > 0 ? d : -0.25 * d); }
-    return w + (jitter > 0 ? rng.r01() * jitter : 0.0);
-  };
-  vector<pair<double, int>> edges, row; edges.reserve(N * 24); row.reserve(N);
-  if (seed_edges) { double sb = soft_seed ? max(1e-3, top_edge_gain * 2.0) : 1e6; for (auto [u, v] : *seed_edges) if (!forbid_adj[u][v]) edges.emplace_back(-(sb + edge_sc(u, v)), (u << 10) | v); }
-  for (int u = 0; u < N; ++u) {
-    row.clear(); for (int v = 0; v < N; ++v) if (u != v && !forbid_adj[u][v]) row.emplace_back(-edge_sc(u, v), v);
-    int tk = min(20, (int)row.size());
-    if (tk) { nth_element(row.begin(), row.begin() + tk, row.end()); for (int i = 0; i < tk; ++i) edges.emplace_back(row[i].first, (u << 10) | row[i].second); }
-  }
-  sort(edges.begin(), edges.end());
-  for (size_t ei = 0; ei < edges.size() && act.size() > 1; ++ei) {
-    if ((ei & 63) == 0 && elapsed_sec() > tcap) break;
-    int u = edges[ei].second >> 10, v = edges[ei].second & 1023, cu = cid[u], cv = cid[v];
-    if (cu == cv || !alive_b.test(cu) || !alive_b.test(cv) || tail[cu] != u || head[cv] != v) continue;
-    if (cAnc[cu].test(cv) || (cDesc[cu].test(cv) && cDesc[cu].hit(cAnc[cv], NW))) continue;
-    int nL = max(cL[cu], cL[cv] - clen[cu]), nR = min(cR[cu], cR[cv] - clen[cu]), nlen = clen[cu] + clen[cv];
-    if (nL > nR) continue;
-    Bits nAnc = cAnc[cu], nDesc = cDesc[cu]; nAnc.orw(cAnc[cv], NW); nAnc.clr(cu); nAnc.clr(cv); nDesc.orw(cDesc[cv], NW); nDesc.clr(cu); nDesc.clr(cv);
-    if (need_edf) {
-      if (cpos[cu] + 1 == cpos[cv]) cur_ord.erase(cur_ord.begin() + cpos[cv]);
-      else if (elapsed_sec() > tcap || !chain_edf(&tmp_ord, cv, cu, nL, nR, nlen, nAnc, nDesc)) continue;
-      else cur_ord.swap(tmp_ord);
-    }
-    nxt_nd[u] = v; tail[cu] = tail[cv]; clen[cu] = nlen; cL[cu] = nL; cR[cu] = nR;
-    for (int x = head[cv]; x >= 0; x = nxt_nd[x]) cid[x] = cu;
-    cAnc[cu] = nAnc; cDesc[cu] = nDesc; alive_b.clr(cv); act.erase(find(act.begin(), act.end(), cv));
-    for (int cw : act) if (cw != cu) {
-      if (cDesc[cw].test(cu) || cDesc[cw].test(cv)) { cDesc[cw].set(cu); cDesc[cw].orw(nDesc, NW); cDesc[cw].clr(cv); }
-      if (cAnc[cw].test(cu) || cAnc[cw].test(cv)) { cAnc[cw].set(cu); cAnc[cw].orw(nAnc, NW); cAnc[cw].clr(cv); }
-    }
-    if (need_edf) sync_ord();
-  }
-  vector<int> ord;
-  if (need_edf) ord = std::move(cur_ord);
-  else { Bits dm; dm.reset(); if (!chain_edf(&ord, -1, -1, 0, 0, 0, dm, dm)) return false; }
-  opi[0] = opi[N + 1] = N; if (out_segs) out_segs->clear();
-  int p = 1;
-  for (int c : ord) { int st = p; for (int x = head[c]; x >= 0; x = nxt_nd[x]) opi[p++] = x; if (out_segs) out_segs->emplace_back(st, p - 1); }
-  return p == N + 1;
-}
 
 // Best-ratio greedy DAG-clamped budget repair for near-feasible constructors (1.00 < C/B <= 1.035)
 NOINL void ratio_repair(int* pi) {
@@ -1419,10 +1322,10 @@ NOINL bool supernode_lns(State& st, const vector<pair<int, int>>& segs, double a
     ro = 0; for (int i = 0; i < W; ++i) { old_ic += ro * sP[i]; ro += sO[i]; }
     i64 max_inv = B - (st.cost - old_ic + loc_s); bool use_hp = !pc && cost_matters && max_inv >= 0;
     static double rw[57][58]; double r1[57], c1[58]; fill(r1, r1 + W + 1, -1e18); fill(c1, c1 + W + 2, -1e18);
-    auto oke = [&](int i, int j) { return i == W ? (j < W && !loc_anc[j]) : (j == W + 1 ? !loc_desc[i] : (i != j && !((loc_anc[i] >> j) & 1ULL))); };
+    auto oke = [&](int i, int j) { return j != W && (i == W ? (j < W && !loc_anc[j]) : (j == W + 1 ? !loc_desc[i] : (i != j && !((loc_anc[i] >> j) & 1ULL)))); };
     for (int i = 0; i <= W; ++i) { for (int j = 0; j <= W + 1; ++j) if (oke(i, j)) r1[i] = max(r1[i], get_w(i, j)); if (r1[i] < -1e17) r1[i] = 0.0; }
     for (int j = 0; j <= W + 1; ++j) { for (int i = 0; i <= W; ++i) if (oke(i, j)) c1[j] = max(c1[j], get_w(i, j) - r1[i]); if (c1[j] < -1e17) c1[j] = 0.0; }
-    for (int i = 0; i <= W; ++i) for (int j = 0; j <= W + 1; ++j) rw[i][j] = get_w(i, j) - r1[i] - c1[j];
+    for (int i = 0; i <= W; ++i) for (int j = 0; j <= W + 1; ++j) if (j != W) rw[i][j] = get_w(i, j) - r1[i] - c1[j];
     struct SBN { u64 m; i64 inv; double sc; int16_t sp, pr; int8_t ls; };
     BW = min(BW, 96); static int8_t pnd[58][96]; static int16_t ppr[58][96];
     vector<SBN> cur = {{0ULL, 0, 0.0, (int16_t)a, (int16_t)-1, (int8_t)-1}}, nxt;
@@ -1471,7 +1374,7 @@ NOINL bool supernode_lns(State& st, const vector<pair<int, int>>& segs, double a
   }
   if (!imp) return false;
   memcpy(st.pi + a, best_c + a, sizeof(int) * (b - a + 1));
-  st.G = bg; st.E = be; st.cost = bc; st.rebuild_range(a, b);
+  st.commit(bg - st.G, be - st.E, bc - st.cost, a, b);
   if (bc <= B) try_best(st.pi, bg, be, bc);
   return true;
 }
@@ -1513,39 +1416,19 @@ NOINL vector<pair<int, int>> split_worst(const State& st, int a, int b, int W, d
     int pool = min((int)cuts.size(), 3 * (W - 1));
     nth_element(cuts.begin(), cuts.begin() + pool, cuts.end());
     for (int i = 0; i < pool; ++i) swap(cuts[i], cuts[rng.rr(i, pool - 1)]);
-    for (int i = 0; i < W - 1; ++i) pts.push_back(cuts[i].second);
-  } else {
-    nth_element(cuts.begin(), cuts.begin() + (W - 1), cuts.end());
-    for (int i = 0; i < W - 1; ++i) pts.push_back(cuts[i].second);
-  }
+  } else nth_element(cuts.begin(), cuts.begin() + (W - 1), cuts.end());
+  for (int i = 0; i < W - 1; ++i) pts.push_back(cuts[i].second);
   return split_from_cuts(a, b, std::move(pts));
 }
 
-// Get maximal contiguous antichain strips inside st.pi (each strip [s, e] has no internal DAG edges)
-NOINL vector<pair<int, int>> get_antichain_strips(const State& st) {
-  vector<pair<int, int>> res;
-  int s = 1;
-  while (s <= N) {
-    Bits d; d.reset(); int e = s;
-    while (e <= N) {
-      int u = st.pi[e];
-      if (d.test(u) || is_pinned[u]) break;
-      d.orw(desc_[u], NW); ++e;
-    }
-    if (e - 1 >= s + 1) res.emplace_back(s, e - 1);
-    s = (e == s) ? s + 1 : e;
-  }
-  return res;
-}
-
-NOINL int select_indep_blks(const State& st, const vector<pair<int, int>>& raw, int max_k, bool chk_gap, vector<pair<int, int>>& out, bool* fr) {
+NOINL int select_indep_blks(const State& st, const vector<pair<int, int>>& raw, vector<pair<int, int>>& out, bool* fr) {
   memset(fr, 0, sizeof(bool) * (N + 2)); out.clear();
   Bits uad, un; uad.reset(); un.reset(); int rs = 0;
   for (auto [s, e] : raw) {
-    if ((int)out.size() >= max_k) break;
+    if ((int)out.size() >= 130) break;
     if (s < 1 || e > N || s > e || fr[s - 1] || fr[e + 1]) continue;
     int len = e - s + 1;
-    if (chk_gap && (int)out.size() + 1 > N - (rs + len) + 1) continue;
+    if ((int)out.size() + 1 > N - (rs + len) + 1) continue;
     bool bad = false;
     for (int p = s; p <= e; ++p) { int u = st.pi[p]; if (fr[p] || is_pinned[u] || uad.test(u)) { bad = true; break; } }
     if (bad) continue;
@@ -1558,63 +1441,9 @@ NOINL int select_indep_blks(const State& st, const vector<pair<int, int>>& raw, 
   sort(out.begin(), out.end()); return rs;
 }
 
-NOINL bool hungarian_indep(State& st, const vector<int>& starts, double alpha, double mu, bool pc, double mix, double tcap) {
-  vector<pair<int, int>> raw, blks; for (int s : starts) if (s >= 1 && s <= N) raw.emplace_back(s, s);
-  static bool fr[MAXN + 2]; select_indep_blks(st, raw, N, false, blks, fr);
-  int k = (int)blks.size(); if (k < 2) return false;
-  static i64 fO[MAXN + 2], fP[MAXN + 2], bO[MAXN], bP[MAXN], uO[MAXN + 1], uP[MAXN + 1]; static int bL[MAXN], bR[MAXN];
-  fO[0] = fP[N + 1] = uO[0] = uP[k] = 0;
-  for (int p = 1; p <= N; ++p) fO[p] = fO[p - 1] + (fr[p] ? 0 : O[st.pi[p]]);
-  for (int p = N; p >= 1; --p) fP[p] = fP[p + 1] + (fr[p] ? 0 : P[st.pi[p]]);
-  for (int i = 0; i < k; ++i) {
-    int s = blks[i].first, u = st.pi[s], le = L[u], re = R[u]; bO[i] = O[u]; bP[i] = P[u];
-    for (int w : tin[u]) if (st.pos[w] < s) le = max(le, st.pos[w] + 1);
-    for (int w : tout[u]) if (st.pos[w] > s) re = min(re, st.pos[w] - 1);
-    bL[i] = le; bR[i] = re; uO[i + 1] = uO[i] + bO[i];
-  }
-  for (int i = k - 1; i >= 0; --i) uP[i] = uP[i + 1] + bP[i];
-  vector<double> mat((size_t)k * k, 1e18);
-  for (int i = 0; i < k; ++i) {
-    int u = st.pi[blks[i].first];
-    for (int j = 0; j < k; ++j) {
-      int sj = blks[j].first; if (sj < bL[i] || sj > bR[i]) continue;
-      double sc = pc ? 0.0 : (e_val(st.pi[sj - 1], u, alpha) + e_val(u, st.pi[sj + 1], alpha));
-      double ob = (double)fO[sj - 1] + mix * (double)(uO[j] - (i < j ? bO[i] : 0));
-      double pa = (double)fP[sj + 1] + mix * (double)(uP[j + 1] - (i > j ? bP[i] : 0));
-      mat[(size_t)i * k + j] = -(sc - mu * ((double)bP[i] * ob + (double)bO[i] * pa));
-    }
-  }
-  vector<int> as; if (!hungarian_rect(k, k, mat, as, tcap)) return false;
-  bool same = true; for (int i = 0; i < k; ++i) if (as[i] != i) same = false;
-  if (same) return false;
-  static int cpi[MAXN + 2];
-  auto try_cpi = [&]() -> bool {
-    i64 ng, ne, nc; bool ok; eval_orig(cpi, ng, ne, nc, ok);
-    if (!ok || !acc_cand(ng, ne, nc, st.G, st.E, st.cost, pc)) return false;
-    st.init(cpi); if (nc <= B) try_best(st.pi, ng, ne, nc); return true;
-  };
-  memcpy(cpi, st.pi, sizeof(int) * (N + 2));
-  for (int i = 0; i < k; ++i) cpi[blks[as[i]].first] = st.pi[blks[i].first];
-  if (try_cpi()) return true;
-  vector<char> vis(k, 0); vector<vector<int>> cycs; vector<pair<double, int>> ord;
-  for (int i = 0; i < k; ++i) if (!vis[i] && as[i] != i) {
-    vector<int> c; double g = 0;
-    for (int x = i; !vis[x]; x = as[x]) { vis[x] = 1; c.push_back(x); g += mat[(size_t)x * k + x] - mat[(size_t)x * k + as[x]]; }
-    if (c.size() >= 2 && g > 1e-12) { ord.emplace_back(-g, (int)cycs.size()); cycs.push_back(std::move(c)); }
-  }
-  if (cycs.size() <= 1) return false;
-  sort(ord.begin(), ord.end()); bool any = false;
-  for (auto [ngn, ci] : ord) {
-    (void)ngn; memcpy(cpi, st.pi, sizeof(int) * (N + 2));
-    for (int x : cycs[ci]) cpi[blks[as[x]].first] = st.pi[blks[x].first];
-    if (try_cpi()) any = true;
-  }
-  return any;
-}
-
 NOINL bool hungarian_gap_insert(State& st, const vector<pair<int, int>>& raw, double alpha, double mu, bool pc, double mix, double tcap) {
   static bool fr[MAXN + 2]; vector<pair<int, int>> blks;
-  int rs = select_indep_blks(st, raw, 130, true, blks, fr), k = (int)blks.size(); if (k < 2) return false;
+  int rs = select_indep_blks(st, raw, blks, fr), k = (int)blks.size(); if (k < 2) return false;
   if (has_pinned) for (int p = blks.front().first; p <= blks.back().second; ++p) if (is_pinned[st.pi[p]]) return false;
   static int seq[MAXN + 2], sx[MAXN + 1], og[MAXN], bL[MAXN], bR[MAXN], ag[MAXN + 2], ap[MAXN + 2], ins[MAXN + 2];
   static i64 bO[MAXN], bP[MAXN], sO[MAXN + 2], sP[MAXN + 2], uO[MAXN + 2], uP[MAXN + 2];
@@ -1713,20 +1542,26 @@ NOINL bool merge_dp_range(State& st, int a, int b, const char* inA, double alpha
   if (!ok) return false;
   if (fc > B) { hob = true; return false; }
   if (st.cost <= B && !better_val(fg, fe, fc, st.G, st.E, st.cost)) return false;
-  memcpy(st.pi + a, cpi + a, sizeof(int) * len); st.G = fg; st.E = fe; st.cost = fc; st.rebuild_range(a, b); try_best(st.pi, fg, fe, fc);
+  memcpy(st.pi + a, cpi + a, sizeof(int) * len); st.commit(fg - st.G, fe - st.E, fc - st.cost, a, b); try_best(st.pi, fg, fe, fc);
   return true;
 }
 
 NOINL bool merge_dp_smart(State& st, int a, int b, const char* inA, double alpha, double tcap) {
-  double mu0 = (st.cost >= (i64)((long double)B * 0.96L)) ? cur_mu() : invB;
+  double mu0 = (st.cost >= (i64)((long double)B * 0.99L)) ? cur_mu() : invB;
   bool ob = false, id = false;
   if (merge_dp_range(st, a, b, inA, alpha, mu0, ob, id)) return true;
   if (id && mu0 > invB * 1.15 && st.cost < (i64)((long double)B * 0.995L) && merge_dp_range(st, a, b, inA, alpha, max(invB, mu0 * 0.35), ob, id)) return true;
   if (id || !ob) return false;
-  for (double m : {2.5, 8.0, 25.0, 100.0}) {
-    if (elapsed_sec() >= tcap) break;
-    if (merge_dp_range(st, a, b, inA, alpha, mu0 * m, ob, id)) return true;
-    if (id || !ob) break;
+  double lo = mu0, hi = mu0 * 2.5;
+  for (int s = 0; s < 5 && elapsed_sec() < tcap; ++s) {
+    if (merge_dp_range(st, a, b, inA, alpha, hi, ob, id)) return true;
+    if (!ob) break;
+    lo = hi; hi *= 3.0;
+  }
+  if (!ob) for (int s = 0; s < 4 && elapsed_sec() < tcap; ++s) {
+    double mid = sqrt(lo * hi);
+    if (merge_dp_range(st, a, b, inA, alpha, mid, ob, id)) return true;
+    (ob ? lo : hi) = mid;
   }
   return false;
 }
@@ -1797,7 +1632,7 @@ NOINL bool band_ap_slice(State& st, int a, int b, double alpha, double mu_mc, do
     for (int k = a; k <= b; ++k) { int u = st.pi[k]; if (d.test(u)) return false; d.orw(desc_[u], NW); }
   }
   vector<int> nd(st.pi + a, st.pi + b + 1), sp;
-  if (!build_ap_path(nd, alpha, mu_mc, 0.0, 0.0, true, sp, tcap, st.pi[a - 1], st.pi[b + 1])) return false;
+  if (!build_ap_path(nd, alpha, mu_mc, sp, tcap, st.pi[a - 1], st.pi[b + 1])) return false;
   static int cpi[MAXN + 2]; memcpy(cpi, st.pi, sizeof(int) * (N + 2));
   for (int i = 0; i < m; ++i) cpi[a + i] = sp[i];
   i64 ng, ne, nc; bool ok;
@@ -1832,7 +1667,7 @@ NOINL bool dag_closure_move(State& st, int a, int c, bool pc) {
   }
   i64 ng = st.G + dg, ne = st.E + de, nc = st.cost + nic - oic;
   if (!acc_cand(ng, ne, nc, st.G, st.E, st.cost, pc)) return false;
-  memcpy(st.pi + lo, sub, sizeof(int) * p); st.G = ng; st.E = ne; st.cost = nc; st.rebuild_range(lo, hi);
+  memcpy(st.pi + lo, sub, sizeof(int) * p); st.commit(ng - st.G, ne - st.E, nc - st.cost, lo, hi);
   if (nc <= B) try_best(st.pi, ng, ne, nc);
   return true;
 }
@@ -1841,7 +1676,8 @@ NOINL bool dag_closure_move(State& st, int a, int c, bool pc) {
 NOINL vector<int> get_worst_cuts(const State& st, double alpha, int limit) {
   if (N < 2) return {};
   vector<pair<double, int>> v; v.reserve(N - 1);
-  for (int k = 1; k < N; ++k) v.emplace_back(e_val(st.pi[k], st.pi[k + 1], alpha), k);
+  for (int k = 1; k < N; ++k) if (!(is_pinned[st.pi[k]] && is_pinned[st.pi[k + 1]])) v.emplace_back(e_val(st.pi[k], st.pi[k + 1], alpha), k);
+  if (v.empty()) for (int k = 1; k < N; ++k) v.emplace_back(e_val(st.pi[k], st.pi[k + 1], alpha), k);
   int tk = min(limit, (int)v.size());
   nth_element(v.begin(), v.begin() + tk, v.end());
   sort(v.begin(), v.begin() + tk);
@@ -1872,12 +1708,25 @@ NOINL bool try_cand_blk(State& st, double& alpha, bool do_rev, int a, int b, int
       alpha = g_alpha(st.G); return true;
     }
   }
+  if (do_rev && c > b + 1 && b > a) {
+    i64 g2, e2, c2; st.rev_int(a, b, dg, de, dc); st.rev_int(b + 1, c, g2, e2, c2);
+    dg += g2; de += e2; dc += c2;
+    const int* pi = st.pi;
+    ae(pi[a - 1], pi[b], 1, dg, de); ae(pi[a], pi[c], 1, dg, de); ae(pi[b + 1], pi[c + 1], 1, dg, de);
+    ae(pi[a - 1], pi[a], -1, dg, de); ae(pi[b], pi[b + 1], -1, dg, de); ae(pi[c], pi[c + 1], -1, dg, de);
+    if (ok_mv(dg, de, dc) && st.can_rev(a, b) && st.can_rev(b + 1, c)) {
+      reverse(st.pi + a, st.pi + b + 1); reverse(st.pi + b + 1, st.pi + c + 1);
+      st.commit(dg, de, dc, a, c); st.ensure_rev(); try_best(st.pi, st.G, st.E, st.cost);
+      alpha = g_alpha(st.G); return true;
+    }
+  }
   return false;
 }
 
 NOINL bool run_cand_3opt(State& st, double tcap, int K = 18) {
   if (N < 4) return false;
   bool any = false, do_rev = (sym_ratio > 0.35);
+  if (do_rev) st.ensure_rev();
   double alpha = g_alpha(st.G);
   auto bad = get_worst_cuts(st, alpha, 16);
   auto try_blk = [&](int a, int b, int c) { return try_cand_blk(st, alpha, do_rev, a, b, c); };
@@ -1968,7 +1817,7 @@ NOINL bool run_cyc3_vnd(State& st, double tcap, int K = 14) {
         if (Q_s + st.G > 0 && alpha * (double)dg - 2.0e-6 * (double)de - invB * (double)dc <= 1e-13) continue;
         if (better_val(st.G + dg, st.E + de, st.cost + dc, st.G, st.E, st.cost) && can_cyc3(st, q, nx)) {
           st.pi[q[0]] = nx[0]; st.pi[q[1]] = nx[1]; st.pi[q[2]] = nx[2];
-          st.G += dg; st.E += de; st.cost += dc; st.rebuild_range(q[0], q[2]);
+          st.commit(dg, de, dc, q[0], q[2]);
           try_best(st.pi, st.G, st.E, st.cost);
           alpha = g_alpha(st.G);
           any = true; goto next_a;
@@ -2093,7 +1942,13 @@ NOINL bool lns_band_ap(State& st, double& alpha, double tcap, Rng& rng, bool tho
       if (band_ap_slice(st, a, a + sp - 1, alpha, mm, tcap)) { any = true; alpha = g_alpha(st.G); }
     }
   } else {
-    auto strips = get_antichain_strips(st);
+    vector<pair<int, int>> strips;
+    for (int s = 1; s <= N; ) {
+      Bits d{}; int e = s;
+      while (e <= N && !d.test(st.pi[e]) && !is_pinned[st.pi[e]]) { d.orw(desc_[st.pi[e]], NW); ++e; }
+      if (e - 1 >= s + 1) strips.emplace_back(s, e - 1);
+      s = (e == s) ? s + 1 : e;
+    }
     for (int t = 0; t < min((int)strips.size(), thorough ? 16 : 6) && elapsed_sec() < tcap; ++t) {
       auto [a, b] = strips[rng.ri((int)strips.size())];
       if (b - a + 1 < 8) continue;
@@ -2105,7 +1960,7 @@ NOINL bool lns_band_ap(State& st, double& alpha, double tcap, Rng& rng, bool tho
 }
 
 NOINL bool lns_gap_insert(State& st, bool pc, double& alpha, double tcap, Rng& rng, bool thorough) {
-  bool any = false; double mu0 = st.cost >= (i64)((long double)B * 0.96L) ? cur_mu() : invB;
+  bool any = false; double mu0 = st.cost >= (i64)((long double)B * 0.99L) ? cur_mu() : invB;
   auto tgi = [&](const vector<pair<int, int>>& bl, double mx) {
     if (bl.size() < 2) return;
     if (hungarian_gap_insert(st, bl, alpha, pc ? invB : mu0, pc, mx, tcap)
@@ -2121,7 +1976,7 @@ NOINL bool lns_gap_insert(State& st, bool pc, double& alpha, double tcap, Rng& r
   auto nw = [&](int k) { return e_val(st.pi[k - 1], st.pi[k], alpha) + e_val(st.pi[k], st.pi[k + 1], alpha); };
   vector<pair<int, int>> bl; vector<pair<double, int>> v;
   if (cost_matters && !pc) {
-    for (int k = lo; k <= hi; ++k) v.emplace_back((double)O[st.pi[k]] * (double)totP + (double)P[st.pi[k]] * (double)totO, k);
+    for (int k = lo; k <= hi; ++k) v.emplace_back(((double)O[st.pi[k]] * (double)totP + (double)P[st.pi[k]] * (double)totO) * (1.0 + 0.05 * rng.r01()), k);
     sort(v.begin(), v.end()); bl.clear();
     if (!rng.ri(2)) { for (int i = 0; i < min(sn, km * 2); ++i) bl.emplace_back(v[i].second, v[i].second); tgi(bl, 0.5); }
     else {
@@ -2203,34 +2058,6 @@ NOINL bool lns_subrange_beam(State& st, double& alpha, double tcap, Rng& rng, bo
   return any;
 }
 
-NOINL bool lns_indep_hung(State& st, bool pc, double& alpha, double tcap, Rng& rng, bool thorough) {
-  bool any = false; double mu0 = st.cost >= (i64)((long double)B * 0.96L) ? cur_mu() : invB;
-  auto shuf = [&](vector<int>& v) { for (int i = (int)v.size() - 1; i > 0; --i) swap(v[i], v[rng.ri(i + 1)]); };
-  auto try_h = [&](const vector<int>& ss, double mix) {
-    if (pc) { if (hungarian_indep(st, ss, 0.0, invB, true, mix, tcap)) any = true; return; }
-    if (hungarian_indep(st, ss, alpha, mu0, false, mix, tcap) || (st.cost >= (i64)((long double)B * 0.90L) && elapsed_sec() < tcap && hungarian_indep(st, ss, alpha, max(invB * 4.0, mu0 * 4.0), false, mix, tcap))) { any = true; alpha = g_alpha(st.G); }
-  };
-  for (int par = 1; par <= 2 && elapsed_sec() < tcap; ++par) {
-    vector<int> ss; for (int k = par; k <= N; k += 2) ss.push_back(k);
-    if (has_dag) shuf(ss);
-    if (thorough || (int)ss.size() <= 160) try_h(ss, 1.0);
-    else { int mid = (int)ss.size() / 2; try_h({ss.begin(), ss.begin() + mid}, 1.0); if (elapsed_sec() < tcap) try_h({ss.begin() + mid, ss.end()}, 1.0); }
-  }
-  for (int t = 0; t < (dense_pins || thorough ? 10 : 5) && elapsed_sec() < tcap; ++t) {
-    int sp = t % 3 == 0 ? N : rng.rr(min(N, 25), min(N, max(45, avg_win * 2))), a = rng.rr(1, N - sp + 1), b = a + sp - 1;
-    vector<int> ss; for (int k = a + rng.ri(2); k <= b; k += 2) ss.push_back(k);
-    shuf(ss); if ((int)ss.size() > (thorough ? 140 : 85)) ss.resize(thorough ? 140 : 85);
-    try_h(ss, t % 3 == 0 ? 1.0 : (t % 3 == 1 ? 0.5 : 0.0));
-  }
-  if (cost_matters && N >= 16 && elapsed_sec() < tcap) {
-    int r0 = rng.rr(0, N - 1), bw = min(N, max(30, N / 4)); vector<int> ss;
-    for (int k = 1; k <= N; ++k) if (abs(smith_rk[st.pi[k]] - r0) <= bw) ss.push_back(k);
-    shuf(ss); if ((int)ss.size() > 120) ss.resize(120);
-    try_h(ss, 1.0);
-  }
-  return any;
-}
-
 NOINL bool run_lns(State& st, bool pc, double tcap, Rng& rng, bool thorough) {
   bool any = false;
   double alpha = g_alpha(st.G);
@@ -2242,7 +2069,6 @@ NOINL bool run_lns(State& st, bool pc, double tcap, Rng& rng, bool thorough) {
   }
   if (!dense_pins && N >= 10 && elapsed_sec() < tcap && (no_constraints || avg_win >= 20) && lns_gap_insert(st, pc, alpha, tcap, rng, thorough)) any = true;
   if (lns_supernode(st, pc, alpha, tcap, rng, thorough)) any = true;
-  if (N >= 4 && elapsed_sec() < tcap && lns_indep_hung(st, pc, alpha, tcap, rng, thorough)) any = true;
   return any;
 }
 
@@ -2318,6 +2144,13 @@ NOINL void run_sa(State& st, double t_end, Rng& rng, double t0s = 1.0, double t1
   bool uc = !pc && (w_spread > 1e-12 || top_edge_gain > 1e-9);
   i64 lg = st.G; int nu = (int)unpinned_pos.size();
   auto pu = [&]() { return (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N); };
+  auto dag_rng = [&](int u, int& lo, int& hi) {
+    lo = L[u]; hi = R[u];
+    if (has_dag) {
+      for (int w : tin[u]) if (st.pos[w] + 1 > lo) lo = st.pos[w] + 1;
+      for (int w : tout[u]) if (st.pos[w] - 1 < hi) hi = st.pos[w] - 1;
+    }
+  };
   vector<int> bad = uc ? get_worst_cuts(st, g_alpha(st.G), 44) : vector<int>{};
   for (u64 it = 0; ; ++it) {
     if (pc && st.cost <= B) break;
@@ -2336,11 +2169,13 @@ NOINL void run_sa(State& st, double t_end, Rng& rng, double t0s = 1.0, double t1
     }
     int mv = rng.ri(wt);
     if (mv < c1) {
-      int a = pu(), u = st.pi[a], c;
+      int a = pu(), u = st.pi[a], lo, hi, c; dag_rng(u, lo, hi);
+      if (lo >= hi) continue;
       if (uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[u])) {
         if ((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[u]) { c = pci(u); if (c < a) ++c; }
         else { c = pco(u); if (c > a) --c; }
-      } else { int rad = rng.ri(2) ? N : min(N, max(8, avg_win / 2)); c = rng.rr(max(L[u], a - rad), min(R[u], a + rad)); }
+        if (c < lo || c > hi) c = rng.rr(lo, hi);
+      } else { int rad = rng.ri(2) ? N : min(N, max(8, avg_win / 2)); c = rng.rr(max(lo, a - rad), min(hi, a + rad)); }
       tsh(a, a, c);
     } else if (mv < c2) {
       int a, b, c = -1, rr = rng.ri(100), bs = (int)bad.size();
@@ -2368,8 +2203,10 @@ NOINL void run_sa(State& st, double t_end, Rng& rng, double t0s = 1.0, double t1
       }
       tsh(a, b, c);
     } else if (mv < c3) {
-      int a = pu(), u = st.pi[a], b = (!rng.ri(5) && a < N) ? a + 1 : ((uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[u])) ? (((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[u]) ? pci(u) + 1 : pco(u) - 1) : rng.rr(L[u], R[u]));
-      if (b < 1 || b > N || b == a) continue;
+      int a = pu(), u = st.pi[a], lo, hi; dag_rng(u, lo, hi);
+      if (lo >= hi) continue;
+      int b = (!rng.ri(5) && a < hi) ? a + 1 : ((uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[u])) ? (((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[u]) ? pci(u) + 1 : pco(u) - 1) : rng.rr(lo, hi));
+      if (b < lo || b > hi || b == a) continue;
       if (a > b) swap(a, b);
       if (b > R[st.pi[a]] || a < L[st.pi[b]]) continue;
       i64 dg, de, dc; ev_swap1(st, a, b, dg, de, dc);
@@ -2398,6 +2235,16 @@ NOINL void repair_budget(State& st, double tcap, Rng& rng) {
 
 NOINL void perturb(State& st, Rng& rng, int str) {
   if (N < 8 || str <= 0) return;
+  if (no_constraints && sym_ratio > 0.5 && N >= 16 && rng.ri(3) == 0) {
+    int p1 = rng.rr(2, N / 3), p2 = rng.rr(p1 + 2, 2 * N / 3), p3 = rng.rr(p2 + 2, N - 2);
+    static int tpi[MAXN + 2]; tpi[0] = tpi[N + 1] = N; int q = 1;
+    for (int k = 1; k <= p1; ++k) tpi[q++] = st.pi[k];
+    for (int k = p3 + 1; k <= N; ++k) tpi[q++] = st.pi[k];
+    for (int k = p2 + 1; k <= p3; ++k) tpi[q++] = st.pi[k];
+    for (int k = p1 + 1; k <= p2; ++k) tpi[q++] = st.pi[k];
+    i64 ng, ne, nc; bool ok; eval_orig(tpi, ng, ne, nc, ok);
+    if (ok && nc <= (i64)(B * 1.04)) { st.init(tpi); if (nc <= B) try_best(st.pi, ng, ne, nc); return; }
+  }
   int app = 0, nu = (int)unpinned_pos.size(); i64 limc = (i64)(B * 1.04);
   for (int t = 0; t < str * 14 && app < str; ++t) {
     i64 dg, de, dc;
@@ -2408,8 +2255,10 @@ NOINL void perturb(State& st, Rng& rng, int str) {
       if (st.can_shift_r(sa, sb, sc)) { ev_shift_r(st, sa, sb, sc, dg, de, dc); if (st.cost + dc <= limc) { st.app_shift_r(sa, sb, sc, dg, de, dc); if (st.cost <= B) try_best(st.pi, st.G, st.E, st.cost); ++app; } }
     } else {
       int a = (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N - 1);
-      if (a >= N || is_pinned[st.pi[a]] || R[st.pi[a]] <= a) continue;
-      int b = rng.rr(a + 1, min(N, R[st.pi[a]])); if (is_pinned[st.pi[b]]) continue;
+      int u = st.pi[a], hi = min(N, R[u]);
+      if (has_dag) for (int w : tout[u]) if (st.pos[w] - 1 < hi) hi = st.pos[w] - 1;
+      if (a >= N || is_pinned[u] || hi <= a) continue;
+      int b = rng.rr(a + 1, hi); if (is_pinned[st.pi[b]]) continue;
       if (st.can_swap1(a, b)) { ev_swap1(st, a, b, dg, de, dc); if (st.cost + dc <= limc) { st.app_swap1(a, b, dg, de, dc); if (st.cost <= B) try_best(st.pi, st.G, st.E, st.cost); ++app; } }
     }
   }
@@ -2429,12 +2278,10 @@ NOINL void print_sol(const int* pi) {
 struct CS { array<int, MAXN + 2> pi; i64 g = 0, e = 0, c = 0; bool ok = false, feas = false; long double pts = -1; int tag = 0; };
 struct EdfGrd { double av, cw; };
 struct EdfAp { double av; const int* nap; };
-double edf_r_smith(int u, int, int, void*) { return -(double)R[u] * 1e6 - smith_rk[u]; }
-double edf_l_smith(int u, int, int, void*) { return (double)L[u] * 1e6 + smith_rk[u]; }
-double edf_smith_f(int u, int, int, void*) { return -(double)smith_rk[u]; }
-double edf_smith_b(int u, int, int, void*) { return (double)smith_rk[u]; }
-double edf_sidney_f(int u, int, int, void*) { return -(double)sidney_rk[u]; }
-double edf_sidney_b(int u, int, int, void*) { return (double)sidney_rk[u]; }
+double edf_key(int u, int, int, void* p) {
+  int m = *(const int*)p;
+  return m == 0 ? -(double)R[u] * 1e6 - smith_rk[u] : m == 1 ? (double)L[u] * 1e6 + smith_rk[u] : m == 2 ? -(double)smith_rk[u] : m == 3 ? (double)smith_rk[u] : m == 4 ? -(double)sidney_rk[u] : (double)sidney_rk[u];
+}
 double edf_greedy(int u, int pr, int k, void* p) {
   const auto& c = *(const EdfGrd*)p;
   return (pr < N ? e_val(pr, u, c.av) : 0.0) - c.cw * 0.002 * (double)sidney_rk[u] / N + (R[u] - k < 5 ? 1e-4 / max(1, R[u] - k + 1) : 0.0);
@@ -2463,12 +2310,11 @@ NOINL void sort_inits(vector<CS>& inits) {
   }
 }
 
-NOINL i64 run_ap_one(vector<CS>& inits, const vector<int>& all, double av, double mu_mc, double qrk, double wp,
-                     int tag, double ap_cap, vector<pair<int, int>>* save_to) {
+NOINL i64 run_ap_one(vector<CS>& inits, const vector<int>& all, double av, int tag, double ap_cap,
+                     vector<double>* out_du = nullptr, vector<double>* out_dv = nullptr) {
   if (elapsed_sec() >= ap_cap) return -1;
-  vector<int> path; vector<pair<int, int>> edges;
-  if (!build_ap_path(all, av, mu_mc, qrk, wp, true, path, ap_cap, -1, -1, save_to ? &edges : nullptr)) return -1;
-  if (save_to && !edges.empty()) *save_to = std::move(edges);
+  vector<int> path;
+  if (!build_ap_path(all, av, 0.0, path, ap_cap, -1, -1, out_du, out_dv)) return -1;
   i64 g_ret = 0; for (int i = 0; i + 1 < N; ++i) g_ret += S_mat[path[i]][path[i + 1]];
   static int tpi[MAXN + 2];
   if (no_constraints) {
@@ -2490,65 +2336,75 @@ NOINL void run_groups_ap(vector<CS>& inits, const vector<vector<int>>& grps, dou
   for (const auto& grp : grps) {
     vector<int> sp;
     int ent = po > 1 ? tpi[po - 1] : -1;
-    if ((int)grp.size() <= 1 || !build_ap_path(grp, alpha_ap, mm, 0.0, 0.0, true, sp, ap_cap, ent, -1)) sp = grp;
+    if ((int)grp.size() <= 1 || !build_ap_path(grp, alpha_ap, mm, sp, ap_cap, ent, -1)) sp = grp;
     for (int u : sp) tpi[po++] = u;
   }
   if (po == N + 1) add_cand(inits, tpi, tag);
 }
 
-NOINL void phase_ap_bands(vector<CS>& inits, double alpha_ap, double ap_cap) {
-  auto grp_smith = [&](const vector<int>& arr) {
-    vector<vector<int>> g;
-    for (size_t i = 0; i < arr.size(); ) {
-      size_t j = i + 1; while (j < arr.size() && O[arr[i]] * P[arr[j]] == O[arr[j]] * P[arr[i]]) ++j;
-      g.emplace_back(arr.begin() + i, arr.begin() + j); i = j;
-    }
-    return g;
-  };
-  vector<int> smv(smith_ord, smith_ord + N);
-  auto sg = grp_smith(smv);
-  if (sg.size() >= 2 && sg.size() <= 32) run_groups_ap(inits, sg, alpha_ap, ap_cap, 31, 0.0);
-  vector<pair<double, int>> sens; sens.reserve(N);
-  for (int i = 0; i < N; ++i) sens.emplace_back((double)O[i] * (double)totP + (double)P[i] * (double)totO, i);
-  sort(sens.begin(), sens.end());
-  if (sens[0].first < 0.05 * sens[N / 2].first && elapsed_sec() < ap_cap) {
-    int kf = 0; while (kf < N / 2 && sens[kf].first < 0.05 * sens[N / 2].first) ++kf;
-    if (kf >= 4 && kf <= N - 4) {
-      vector<char> is_f(N, 0); vector<int> fnd, bnd;
-      for (int i = 0; i < kf; ++i) { is_f[sens[i].second] = 1; fnd.push_back(sens[i].second); }
-      for (int i = 0; i < N; ++i) if (!is_f[smith_ord[i]]) bnd.push_back(smith_ord[i]);
-      auto bgrps = grp_smith(bnd);
-      if (bgrps.size() > 12) { bgrps.clear(); for (int bi = 0; bi < 4; ++bi) bgrps.emplace_back(bnd.begin() + bi * bnd.size() / 4, bnd.begin() + (bi + 1) * bnd.size() / 4); }
-      int nb = (int)bgrps.size(); vector<i64> preO(nb + 1, 0), sufP(nb + 1, 0);
-      for (int c = 0; c < nb; ++c) { i64 o = 0, p = 0; for (int v : bgrps[c]) { o += O[v]; p += P[v]; } preO[c + 1] = preO[c] + o; sufP[c] = p; }
-      for (int c = nb - 1; c >= 0; --c) sufP[c] += sufP[c + 1];
-      auto aug = bgrps;
-      for (int em = 0; em < 3; ++em) {
-        auto aug2 = bgrps;
-        for (int u : fnd) {
-          int bc = 0; double bs = -1e30;
-          for (int c = 0; c < nb; ++c) {
-            double mi = -1e30, mo = -1e30;
-            for (int v : aug[c]) if (v != u) { mi = max(mi, e_val(v, u, alpha_ap)); mo = max(mo, e_val(u, v, alpha_ap)); }
-            double sc = mi + mo - invB * (double)(P[u] * preO[c] + O[u] * sufP[c + 1]);
-            if (sc > bs) { bs = sc; bc = c; }
-          }
-          aug2[bc].push_back(u);
+NOINL void phase_ap_bands(vector<CS>& inits, double alpha_ap, double ap_cap, const vector<double>& du, const vector<double>& dv) {
+  bool has_du = ((int)du.size() >= N && (int)dv.size() >= N);
+  static bool is_free[MAXN]; int nfree = 0;
+  for (int i = 0; i < N; ++i) { is_free[i] = ((double)(P[i] * totO + O[i] * totP) * invB < 0.02); nfree += is_free[i]; }
+  vector<double> bdu = du, bdv = dv;
+  auto run_dual_em = [&](vector<vector<int>> bds, double mu_em, int tag, double mm, bool top2 = false) {
+    if (!has_du || bds.size() < 2 || elapsed_sec() >= ap_cap) return;
+    static int bnd[MAXN]; i64 bO[32], bP[32], preO[32], sufP[32]; double mi1[32], mi2[32], mo1[32], mo2[32];
+    for (int em = 0; em < 4 && elapsed_sec() < ap_cap; ++em) {
+      int nb = (int)bds.size(); if (nb < 2 || nb > 32) break;
+      for (int c = 0; c < nb; ++c) { bO[c] = bP[c] = 0; for (int u : bds[c]) { bnd[u] = c; bO[c] += O[u]; bP[c] += P[u]; } }
+      preO[0] = sufP[nb - 1] = 0;
+      for (int c = 1; c < nb; ++c) preO[c] = preO[c - 1] + bO[c - 1];
+      for (int c = nb - 2; c >= 0; --c) sufP[c] = sufP[c + 1] + bP[c + 1];
+      bool skf = (em == 0 && nfree > 0 && nfree < N / 2);
+      vector<vector<int>> nbds(nb); int mv = 0;
+      for (int u = 0; u < N; ++u) {
+        for (int c = 0; c < nb; ++c) mi1[c] = mi2[c] = mo1[c] = mo2[c] = -1e30;
+        for (int v = 0; v < N; ++v) if (v != u && (!skf || !is_free[v])) {
+          int c = bnd[v];
+          double vi = e_val(v, u, alpha_ap) + bdu[v], vo = e_val(u, v, alpha_ap) + bdv[v];
+          if (vi > mi1[c]) { mi2[c] = mi1[c]; mi1[c] = vi; } else if (vi > mi2[c]) mi2[c] = vi;
+          if (vo > mo1[c]) { mo2[c] = mo1[c]; mo1[c] = vo; } else if (vo > mo2[c]) mo2[c] = vo;
         }
-        aug = std::move(aug2);
-        if (em == 0 || em == 2) run_groups_ap(inits, aug, alpha_ap, ap_cap, em ? 130 : 30, 0.0);
+        int bc = bnd[u]; double bs = -1e30;
+        for (int c = 0; c < nb; ++c) if (mi1[c] > -1e29) {
+          i64 oi = bO[c] - (bnd[u] == c ? O[u] : 0), pi = bP[c] - (bnd[u] == c ? P[u] : 0);
+          double aff = (top2 && mi2[c] > -1e29) ? (0.5 * (mi1[c] + mi2[c] + mo1[c] + mo2[c])) : (mi1[c] + mo1[c]);
+          double sc = aff - mu_em * invB * (double)(P[u] * (preO[c] + (oi >> 1)) + O[u] * (sufP[c] + (pi >> 1)));
+          if (sc > bs) { bs = sc; bc = c; }
+        }
+        if (bc != bnd[u]) ++mv;
+        nbds[bc].push_back(u);
       }
+      bds.clear();
+      for (auto& g : nbds) if (!g.empty()) bds.push_back(std::move(g));
+      if (!mv) break;
+    }
+    if (bds.size() >= 2) run_groups_ap(inits, bds, alpha_ap, ap_cap, tag, mm);
+  };
+  vector<vector<int>> sg;
+  for (int i = 0; i < N; ) { int j = i + 1; while (j < N && O[smith_ord[i]] * P[smith_ord[j]] == O[smith_ord[j]] * P[smith_ord[i]]) ++j; sg.emplace_back(smith_ord + i, smith_ord + j); i = j; }
+  if (sg.size() >= 2 && sg.size() <= 32) {
+    run_groups_ap(inits, sg, alpha_ap, ap_cap, 31, 0.0);
+    if (sg.size() <= 16) {
+      if (has_du && elapsed_sec() < ap_cap) {
+        int sz = N + 1; vector<double> m2((size_t)sz * sz, 0.0), du2, dv2; vector<int> r2;
+        for (int i = 0; i < N; ++i) { m2[(size_t)i * sz + i] = 1e18; for (int j = 0; j < N; ++j) if (i != j) m2[(size_t)j * sz + i] = -e_val(i, j, alpha_ap); }
+        m2[(size_t)N * sz + N] = 1e18;
+        if (hungarian_rect(sz, sz, m2, r2, ap_cap, &du2, &dv2))
+          for (int i = 0; i < N; ++i) { bdu[i] = 0.5 * (du[i] + dv2[i]); bdv[i] = 0.5 * (dv[i] + du2[i]); }
+      }
+      run_dual_em(sg, 1.0, 30, 0.0, false);
+      run_dual_em(sg, 1.0, 130, 0.0, true);
     }
   }
-  for (int K : {2, 3, 4, 5, 6, 8, 12, 16, 24}) if (K * 3 <= N && elapsed_sec() < ap_cap) {
+  for (int K : {2, 3, 4, 6, 8, 12, 16}) if (K * 3 <= N && elapsed_sec() < ap_cap) {
     vector<vector<int>> bg; for (int bi = 0; bi < K; ++bi) bg.emplace_back(smith_ord + bi * N / K, smith_ord + (bi + 1) * N / K);
     run_groups_ap(inits, bg, alpha_ap, ap_cap, 32 + K, 0.25);
     if (K <= 3 && elapsed_sec() < ap_cap) run_groups_ap(inits, bg, alpha_ap, ap_cap, 160 + K, 1.8);
-    if (K <= 8 && K != 5) {
-      int sh = N / (2 * K); vector<vector<int>> sbg; sbg.emplace_back(smith_ord, smith_ord + sh);
-      for (int bi = 0; bi < K - 1; ++bi) sbg.emplace_back(smith_ord + sh + bi * N / K, smith_ord + sh + (bi + 1) * N / K);
-      sbg.emplace_back(smith_ord + sh + (K - 1) * N / K, smith_ord + N);
-      run_groups_ap(inits, sbg, alpha_ap, ap_cap, 132 + K, 0.25);
+    if ((K == 2 && smith_cost < (i64)((long double)B * 0.75L)) || K == 3 || K == 4 || K == 6 || K == 8) {
+      run_dual_em(bg, 1.0, 140 + K, 0.35, false);
+      if (K <= 6) run_dual_em(bg, 2.2, 150 + K, 0.6, false);
     }
     if (K == 8) for (int fi = 0; fi < 3 && elapsed_sec() < ap_cap; ++fi) {
       double cap_dc = (fi == 0 ? 0.005 : (fi == 1 ? 0.02 : 0.06)) * (double)B; vector<vector<int>> cbg;
@@ -2562,28 +2418,26 @@ NOINL void phase_ap_bands(vector<CS>& inits, double alpha_ap, double ap_cap) {
   }
 }
 
-NOINL void phase_ap_constrained(vector<CS>& inits, double alpha_ap, double ap_cap) {
-  if (!inits.empty()) {
-    State ref; ref.init(inits[0].pi.data());
-    for (const auto& cs : inits) if (cs.tag == 5 || cs.tag == 3) { ref.init(cs.pi.data()); break; }
-    for (auto [a, b] : get_antichain_strips(ref)) {
-      if (elapsed_sec() >= ap_cap) break;
-      band_ap_slice(ref, a, b, alpha_ap, cost_matters ? 0.2 : 0.0, ap_cap);
+NOINL void phase_ap(vector<CS>& inits, double& alpha_ap, double ap_cap) {
+  vector<int> all(N); iota(all.begin(), all.end(), 0);
+  vector<double> du, dv, tdu, tdv;
+  double a_lo = alpha_ap;
+  i64 g0 = run_ap_one(inits, all, a_lo, 20, ap_cap, &du, &dv);
+  if (g0 >= 0 && a_lo * (double)(Q_s + g0) < 0.94 && elapsed_sec() < ap_cap) {
+    double lo = a_lo, hi = min(a_lo * 25.0, g_alpha(g0));
+    long double best_p = has_best ? best_pts : -1.0L;
+    for (int it = 0; it < (no_constraints ? 7 : 4) && hi > lo * (no_constraints ? 1.015 : 1.05) && elapsed_sec() < ap_cap; ++it) {
+      double mid = sqrt(lo * hi);
+      i64 gm = run_ap_one(inits, all, mid, 29, ap_cap, &tdu, &tdv);
+      if (gm < 0) break;
+      if (mid * (double)(Q_s + gm) < 1.0) lo = mid; else hi = mid;
+      if (has_best && best_pts > best_p) { best_p = best_pts; du = tdu; dv = tdv; }
     }
-    add_cand(inits, ref.pi, 54);
+    alpha_ap = sqrt(lo * hi);
+    if (no_constraints && elapsed_sec() < ap_cap && run_ap_one(inits, all, alpha_ap, 29, ap_cap, &tdu, &tdv) >= 0) { du = std::move(tdu); dv = std::move(tdv); }
   }
-  vector<int> cuts; cuts.push_back(0);
-  for (int c = 1; c < N; ++c) {
-    bool ok = true; for (int i = 0; i < N; ++i) if (L[i] <= c && R[i] >= c + 1) { ok = false; break; }
-    if (ok) cuts.push_back(c);
-  }
-  cuts.push_back(N);
-  if (cuts.size() >= 3) {
-    vector<vector<int>> cg(cuts.size() - 1);
-    for (int i = 0; i < N; ++i) cg[(int)(lower_bound(cuts.begin(), cuts.end(), R[i]) - cuts.begin()) - 1].push_back(i);
-    run_groups_ap(inits, cg, alpha_ap, ap_cap, 55, cost_matters ? 0.2 : 0.0);
-  }
-  if (has_dag && (no_win || avg_win > N / 2)) {
+  if (no_constraints && cost_matters && N >= 20) phase_ap_bands(inits, alpha_ap, ap_cap, du, dv);
+  if (!no_constraints && has_dag && (no_win || avg_win > N / 2) && elapsed_sec() < ap_cap) {
     int ml = *max_element(dag_lvl, dag_lvl + N);
     if (ml >= 1 && ml <= 30) {
       vector<vector<int>> lg(ml + 1); for (int i = 0; i < N; ++i) lg[dag_lvl[i]].push_back(i);
@@ -2592,75 +2446,19 @@ NOINL void phase_ap_constrained(vector<CS>& inits, double alpha_ap, double ap_ca
   }
 }
 
-NOINL void phase_ap(vector<CS>& inits, double& alpha_ap, double ap_cap,
-                    vector<pair<int, int>>& ap_seed_pure, vector<pair<int, int>>& ap_seed_win) {
-  vector<int> all(N); iota(all.begin(), all.end(), 0);
-  double a_lo = alpha_ap;
-  i64 g0 = run_ap_one(inits, all, a_lo, 0.0, 0.0, 0.0, 20, ap_cap, &ap_seed_pure);
-  if (g0 >= 0 && a_lo * (double)(Q_s + g0) < 0.94 && elapsed_sec() < ap_cap) {
-    double lo = a_lo, hi = min(a_lo * 25.0, g_alpha(g0));
-    long double best_p = has_best ? best_pts : -1.0L;
-    for (int it = 0; it < 5 && hi > lo * 1.05 && elapsed_sec() < ap_cap; ++it) {
-      double mid = sqrt(lo * hi);
-      vector<pair<int, int>> tmp_e;
-      i64 gm = run_ap_one(inits, all, mid, 0.0, 0.0, 0.0, 29, ap_cap, &tmp_e);
-      if (gm < 0) break;
-      if (mid * (double)(Q_s + gm) < 1.0) lo = mid; else hi = mid;
-      if (has_best && best_pts > best_p) { best_p = best_pts; if (!tmp_e.empty()) ap_seed_pure = std::move(tmp_e); }
-    }
-    alpha_ap = sqrt(lo * hi);
-  }
-  if (cost_matters && no_constraints) {
-    double full_cap = min(ap_cap, elapsed_sec() + 0.14);
-    double mcs[] = {0.5, 2.0, 8.0, 25.0};
-    for (int i = 0; i < 4 && elapsed_sec() < full_cap; ++i) run_ap_one(inits, all, alpha_ap, mcs[i], 0.0, 0.0, 21 + i, full_cap, nullptr);
-    double qks[] = {0.003, 0.015};
-    for (int i = 0; i < 2 && elapsed_sec() < full_cap; ++i) run_ap_one(inits, all, alpha_ap, 0.0, qks[i], 0.0, 25 + i, full_cap, nullptr);
-  } else if (!no_constraints && elapsed_sec() < ap_cap) {
-    run_ap_one(inits, all, alpha_ap, cost_matters ? 1.0 : 0.0, 0.0, 0.0025, 28, ap_cap, &ap_seed_win);
-    if (!cost_matters && elapsed_sec() < ap_cap) run_ap_one(inits, all, alpha_ap, 0.0, 0.0, 0.006, 27, ap_cap, nullptr);
-  }
-  if (no_constraints && cost_matters && N >= 20) phase_ap_bands(inits, alpha_ap, ap_cap);
-  if (!no_constraints && elapsed_sec() < ap_cap) phase_ap_constrained(inits, alpha_ap, ap_cap);
-}
-
 bool partition_crossover(const int* pA, const int* pB, double alpha);
-NOINL void phase_mf_beam_p0(vector<CS>& inits, double alpha_ap, bool edge_matters,
-                            const vector<pair<int, int>>& ap_seed_pure, const vector<pair<int, int>>& ap_seed_win, Rng& rng) {
+NOINL void phase_beam_p0(vector<CS>& inits, double alpha_ap, bool edge_matters, Rng& rng) {
   static int tpi[MAXN + 2], bpi[MAXN + 2];
-  double mf_cap = min(TL * 0.30, elapsed_sec() + 0.14);
-  if (edge_matters && elapsed_sec() < mf_cap) {
-    struct MfCfg { double mcw; int seed; double jit; bool reg; double ww; bool soft; };
-    MfCfg cfgs[] = {
-      {0.0, 0, 0.0, true, 0.0025, false},
-      {cost_matters ? 0.5 : 0.0, 2, 0.0, true, 0.002, true},
-      {cost_matters ? 0.5 : 0.0, 1, 0.0, true, 0.002, false},
-      {0.8, 0, 0.0, false, 0.0, false},
-      {0.0, 2, max(1e-4, top_edge_gain * 0.25), true, 0.002, true},
-      {cost_matters ? 0.5 : 0.0, 0, max(1e-4, top_edge_gain * 0.35), true, 0.002, false},
-    };
-    for (int i = 0; i < 6 && elapsed_sec() < mf_cap; ++i) {
-      const vector<pair<int, int>>* sd = (cfgs[i].seed == 1) ? &ap_seed_pure : ((cfgs[i].seed == 2) ? &ap_seed_win : nullptr);
-      if (sd && sd->empty()) continue;
-      if (cfgs[i].mcw > 0 && !cost_matters) continue;
-      vector<pair<int, int>> segs;
-      if (build_multi_fragment(tpi, alpha_ap, cfgs[i].mcw, sd, cfgs[i].jit, rng, mf_cap, &segs, cfgs[i].reg, no_constraints ? 0.0 : cfgs[i].ww, cfgs[i].soft)) {
-        if ((int)segs.size() >= 2 && (int)segs.size() <= 48 && elapsed_sec() < mf_cap) {
-          State ts; ts.init(tpi); supernode_smart(ts, segs, alpha_ap, false, (int)segs.size() <= 13 ? 0 : 48, mf_cap); memcpy(tpi, ts.pi, sizeof(int) * (N + 2));
-        }
-        add_cand(inits, tpi, 60 + i);
-      }
-    }
-  }
 
-  double bm_cap = min(TL * 0.56, elapsed_sec() + (max_active <= 64 ? min(0.95, TL * 0.25) : min(1.05, TL * 0.28)));
+  double bm_cap = min(TL * 0.56, elapsed_sec() + (max_active <= 64 ? min(0.95, TL * 0.25) : min(1.32, TL * 0.34)));
   if (!no_constraints && edge_matters && elapsed_sec() < bm_cap) {
-    double ba = has_best ? g_alpha(best_G) : alpha_ap;
+    double ba = has_best ? g_alpha(best_G) : alpha_ap, ldt = 0.02;
     i64 g = 0, e = 0, c = 0; bool unc = false;
-    auto run_fb = [&](double al, double mu, int bw, bool hp, int tg, double mcw, bool uap, bool bwd, int* out_p = nullptr) {
+    auto run_fb = [&](double al, double mu, int bw, bool hp, int tg, double mcw, int apm, bool bwd, int* out_p = nullptr) {
       if (elapsed_sec() >= bm_cap) return false;
-      bool u = false;
-      if (!frontier_beam(al, 2.0e-6, mu, bw, hp, tpi, g, e, c, bm_cap, &u, mcw, uap, bwd)) return false;
+      bool u = false; double dt = 0.0;
+      if (!frontier_beam(al, 2.0e-6, mu, bw, hp, tpi, g, e, c, bm_cap, &u, mcw, apm, bwd, &dt)) return false;
+      ldt = max(0.008, dt);
       if (c > B && cost_matters) { ratio_repair(tpi); bool ok; eval_orig(tpi, g, e, c, ok); }
       add_cand(inits, tpi, tg); unc = u;
       if (out_p) memcpy(out_p, tpi, sizeof(int) * (N + 2));
@@ -2668,57 +2466,62 @@ NOINL void phase_mf_beam_p0(vector<CS>& inits, double alpha_ap, bool edge_matter
     };
     if (max_active <= 64) {
       int bw_f = clamp(450000 / max(1, N * max(8, max_active)), 220, 900);
-      double mc0 = cost_matters ? 0.5 : 0.0, t0 = elapsed_sec();
-      bool ok0 = run_fb(ba, cost_matters ? invB : 0.0, bw_f, true, 70, mc0, true, false, bpi);
-      double dt0 = max(0.012, elapsed_sec() - t0);
+      double mc0 = cost_matters ? 0.5 : 0.0;
+      bool ok0 = run_fb(ba, cost_matters ? invB : 0.0, bw_f, true, 70, mc0, 1, false, bpi);
+      double dt0 = ldt;
       if (has_best) ba = g_alpha(best_G);
       int bw2 = bw_f;
       if (!unc && elapsed_sec() < bm_cap) {
         double rem = bm_cap - elapsed_sec();
-        bw2 = clamp((int)(bw_f * (rem * 0.40 / dt0)), bw_f + 80, max_active <= 40 ? 18000 : 3200);
-        ok0 = run_fb(ba, cost_matters ? invB : 0.0, bw2, true, 71, mc0, true, false, bpi) || ok0;
+        bw2 = clamp((int)(bw_f * (rem * 0.45 / dt0)), bw_f + 120, max_active <= 40 ? 18000 : 4000);
+        ok0 = run_fb(ba, cost_matters ? invB : 0.0, bw2, true, 71, mc0, 2, false, bpi) || ok0;
         if (has_best) ba = g_alpha(best_G);
       }
       if (ok0 && unc && c <= B && elapsed_sec() < bm_cap) {
         double ba2 = g_alpha(g); bool hp_ex = (B == dag_pair_lb);
         for (int it = 0; it < 3 && elapsed_sec() < bm_cap; ++it) {
-          if (!run_fb(ba2, invB, max(2500, bw2), hp_ex, 73 + it, 0.0, false, false) || !unc || c > B) break;
+          if (!run_fb(ba2, invB, max(3000, bw2), hp_ex, 73 + it, 0.0, 0, false) || !unc || c > B) break;
           double na = g_alpha(g);
           if (fabs(na - ba2) <= ba2 * 1e-7) { proved_exact = true; break; }
           ba2 = na;
         }
       }
       if (!proved_exact && elapsed_sec() < bm_cap) {
-        int bwb = clamp(bw2, 350, 2200);
-        if (run_fb(ba, cost_matters ? invB : 0.0, bwb, true, 72, mc0, true, true) && ok0)
+        int bwb = clamp((int)(bw_f * ((bm_cap - elapsed_sec()) * 0.85 / dt0)), 220, min(bw2, 2400));
+        if (run_fb(ba, cost_matters ? invB : 0.0, bwb, true, 72, mc0, 2, true) && ok0)
           partition_crossover(bpi, tpi, ba);
         if (cost_matters && elapsed_sec() < bm_cap) {
-          run_fb(ba, invB * 3.0, min(1000, bw_f * 2), true, 76, 1.0, true, false);
+          run_fb(ba, invB * 3.0, min(1100, bw_f * 2), true, 76, 1.0, 2, false);
           if (has_best && best_cost >= (i64)((long double)B * 0.96L) && elapsed_sec() < bm_cap)
-            run_fb(ba, invB * 10.0, min(900, bw_f * 2), true, 77, 1.0, true, false);
+            run_fb(ba, invB * 10.0, min(900, bw_f * 2), true, 77, 1.0, 2, false);
         }
       }
     } else {
-      int bw1 = has_pav_diff ? 280 : (max_active <= 120 ? 520 : 340);
-      double mu1 = cost_matters ? (has_pav_diff ? invB * 3.0 : invB) : 0.0;
-      double mc1 = cost_matters ? (has_pav_diff ? 0.0 : 0.75) : 0.0, t0 = elapsed_sec();
-      bool ok0 = run_fb(ba, mu1, bw1, true, 70, mc1, !has_pav_diff, false, bpi);
-      double dt0 = max(0.015, elapsed_sec() - t0); i64 lc = c;
+      int bw1 = has_pav_diff ? 320 : (max_active <= 120 ? 640 : 380);
+      double mu1 = cost_matters ? (has_pav_diff ? invB * 5.0 : invB) : 0.0;
+      double mc1 = cost_matters ? (has_pav_diff ? 0.0 : 0.75) : 0.0;
+      bool ok0 = run_fb(ba, mu1, bw1, true, 70, mc1, has_pav_diff ? 0 : 1, false, bpi);
+      double dt0 = ldt; i64 lc = c;
       if (has_best) ba = g_alpha(best_G);
       if (elapsed_sec() < bm_cap) {
         double rem = bm_cap - elapsed_sec();
-        int bw2 = clamp((int)(bw1 * (rem * 0.44 / dt0)), bw1 + 60, has_pav_diff ? 700 : 1200);
-        double mu2 = has_pav_diff ? (lc > B ? mu1 * 1.6 : max(invB, mu1 * 0.65)) : mu1;
+        int est_bw = (int)(bw1 * (rem * 0.45 / dt0));
+        double mu2 = has_pav_diff ? ((!ok0 || lc > B) ? mu1 * 1.8 : max(invB, mu1 * 0.65)) : mu1;
         double mc2 = cost_matters ? (has_pav_diff ? 0.0 : 1.0) : 0.0;
-        ok0 = run_fb(ba, mu2, bw2, true, 71, mc2, !has_pav_diff, false, bpi) || ok0;
-        if (has_best) ba = g_alpha(best_G);
-        if (elapsed_sec() < bm_cap) {
-          int bwb = min(bw2, has_pav_diff ? 500 : 850);
-          if (run_fb(ba, mu2, bwb, true, 72, mc2, !has_pav_diff, true) && ok0)
+        int bw2 = bw1;
+        if (has_pav_diff || est_bw >= bw1 + 60) {
+          bw2 = clamp(est_bw, has_pav_diff ? (bw1 + 80) : (bw1 + 60), has_pav_diff ? 900 : 1600);
+          ok0 = run_fb(ba, mu2, bw2, true, 71, mc2, has_pav_diff ? 0 : 2, false, bpi) || ok0;
+          if (has_best) ba = g_alpha(best_G);
+        }
+        double rem2 = bm_cap - elapsed_sec();
+        if (rem2 >= dt0 * 0.45) {
+          int bwb = clamp((int)(bw1 * (rem2 * 0.85 / dt0)), 180, min(bw2, has_pav_diff ? 700 : 1200));
+          if (run_fb(ba, mu2, bwb, true, 72, mc2, has_pav_diff ? 0 : 2, true) && ok0)
             partition_crossover(bpi, tpi, ba);
         }
         if (cost_matters && !has_pav_diff && has_best && best_cost >= (i64)((long double)B * 0.96L) && elapsed_sec() < bm_cap)
-          run_fb(ba, invB * 3.5, min(650, bw2), true, 76, 1.0, true, false);
+          run_fb(ba, invB * 3.5, min(800, bw2), true, 76, 1.0, 2, false);
       }
     }
   }
@@ -2732,9 +2535,10 @@ NOINL void phase_mf_beam_p0(vector<CS>& inits, double alpha_ap, bool edge_matter
     propagate(true, min(TL * 0.52, elapsed_sec() + 0.15)); compute_cost_lb();
     if (has_dag) compute_sidney(min(TL * 0.56, elapsed_sec() + 0.12));
     double p0 = min(TL * 0.62, elapsed_sec() + 0.22);
-    if (elapsed_sec() < p0 && build_edf(tpi, true, edf_sidney_f, nullptr, 128, p0)) add_cand(inits, tpi, 80);
-    if (elapsed_sec() < p0 && build_edf(tpi, true, edf_smith_f, nullptr, 128, p0)) add_cand(inits, tpi, 81);
-    if (elapsed_sec() < p0 && build_edf(tpi, false, edf_sidney_b, nullptr, 128, p0)) add_cand(inits, tpi, 82);
+    for (int q = 0; q < 3 && elapsed_sec() < p0; ++q) {
+      int m = q == 0 ? 4 : (q == 1 ? 2 : 5);
+      if (build_edf(tpi, q < 2, edf_key, &m, 128, p0)) add_cand(inits, tpi, 80 + q);
+    }
     sort_inits(inits);
     for (int r = 0; !has_best && elapsed_sec() < TL * 0.90; ++r) {
       int idx = min(r, (int)inits.size() - 1); State st; st.init(inits[idx].pi.data());
@@ -2747,7 +2551,7 @@ NOINL void phase_mf_beam_p0(vector<CS>& inits, double alpha_ap, bool edge_matter
       if (r >= 6 && !has_best && elapsed_sec() < TL * 0.88 && build_edf(tpi, true, edf_sidney_jit, &rng, 32, min(TL * 0.90, elapsed_sec() + 0.08))) { add_cand(inits, tpi, 85 + r); sort_inits(inits); }
     }
   }
-  if (has_best && cost_matters) {
+  if (has_best && cost_matters && best_cost >= (i64)((long double)B * 0.988L)) {
     double bs = 0.0, f0 = fast_obj(best_G, best_E, 0);
     for (const auto& cs : inits) if (!cs.feas && cs.ok && cs.c > best_cost) {
       double dcb = (double)(cs.c - best_cost) * invB, df = fast_obj(cs.g, cs.e, 0) - f0;
@@ -2843,7 +2647,7 @@ NOINL void phase_ils(vector<CS>& inits, double alpha_ap, bool em, Rng& rng) {
     if (st.cost <= B) { run_vnd(st, false, elapsed_sec() + (sl - elapsed_sec()) * 0.55, false); run_lns(st, false, sl, rng, false); reg(st); }
   }
   if (has_best && em) rebuild_candidates(g_alpha(best_G));
-  bool apw = ((bt >= 20 && bt < 60) || (bt >= 120 && bt < 180)) && no_constraints && (!cost_matters || (has_best && best_cost >= (i64)((long double)B * 0.85L)));
+  bool apw = ((bt >= 20 && bt < 60) || (bt >= 120 && bt < 180)) && no_constraints && !cost_matters;
   bool rzb = (dag_pair_lb >= (i64)((long double)B * 0.997L)) || (pinned_cnt > N / 2);
   if (has_best && ((!apw && !dense_pins && !rzb) || sym_ratio > 0.65) && elapsed_sec() < TL * 0.72) {
     double bu = min(0.42, (TL - elapsed_sec()) * 0.28);
@@ -2906,11 +2710,9 @@ int main() {
     Q_i[i] = in.milli(); O[i] = in.i64n(); P[i] = in.i64n(); Pout[i] = in.i64n();
     Q_s += Q_i[i]; C0 += P[i] * L0 + Pout[i] * O[i]; totO += O[i]; totP += P[i];
   }
-  O[N] = P[N] = Pout[N] = Q_i[N] = 0; U_s = Q_s + 100000LL * (N - 1);
-  for (int i = 0; i < N; ++i) { for (int j = 0; j < N; ++j) S_mat[i][j] = in.milli(); S_mat[i][N] = S_mat[N][i] = 0; }
-  S_mat[N][N] = 0;
-  for (int i = 0; i < N; ++i) { for (int j = 0; j < N; ++j) R_mat[i][j] = (int16_t)in.milli(); R_mat[i][N] = R_mat[N][i] = 0; }
-  R_mat[N][N] = 0;
+  U_s = Q_s + 100000LL * (N - 1);
+  for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) S_mat[i][j] = in.milli();
+  for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) R_mat[i][j] = (int16_t)in.milli();
   M = (int)in.i64n(); orig_edges.resize(M);
   for (int i = 0; i < M; ++i) { int u = (int)in.i64n() - 1, v = (int)in.i64n() - 1; orig_edges[i] = {u, v}; tout[u].push_back(v); tin[v].push_back(u); }
   for (int i = 0; i < N; ++i) { origL[i] = L[i] = (int)in.i64n(); origR[i] = R[i] = (int)in.i64n(); }
@@ -2953,7 +2755,6 @@ int main() {
   if (!edge_matters) {
     for (int i = 0; i < N && !edge_matters; ++i) for (int j = 0; j < N; ++j) if (i != j && (S_mat[i][j] || R_mat[i][j])) { edge_matters = true; break; }
   }
-  memset(meet_cost, 0, sizeof(meet_cost));
 
   if (N <= 18 || max_active <= 14) {
     solve_parametric_dp(frontier_dp, min(TL * 0.50, 1.5));
@@ -2965,11 +2766,9 @@ int main() {
   if (edge_matters) compute_meet_cost();
 
   vector<CS> inits; int tpi[MAXN + 2]; double edf_cap = min(TL * 0.22, elapsed_sec() + 0.30);
-  struct EdfC { bool f; EdfFn fn; int mc; bool dag; };
-  EdfC ecs[] = {{true, edf_r_smith, 0, false}, {false, edf_l_smith, 0, false}, {true, edf_smith_f, 64, false}, {false, edf_smith_b, 64, false}, {true, edf_sidney_f, 64, true}, {false, edf_sidney_b, 64, true}};
   memcpy(sid_ord, has_dag ? topo.data() : smith_ord, sizeof(int) * N);
   bool got_sid = false;
-  for (int i = 0; i < 6; ++i) if ((!ecs[i].dag || has_dag) && (i < 2 || elapsed_sec() < edf_cap) && build_edf(tpi, ecs[i].f, ecs[i].fn, nullptr, ecs[i].mc, edf_cap)) {
+  for (int i = 0; i < 6; ++i) if ((i < 4 || has_dag) && (i < 2 || elapsed_sec() < edf_cap) && build_edf(tpi, !(i & 1), edf_key, &i, i < 2 ? 0 : 64, edf_cap)) {
     add_cand(inits, tpi, i + 1);
     if (i == 4 || (!got_sid && i == 0)) { memcpy(sid_ord, tpi + 1, sizeof(int) * N); if (i == 4) got_sid = true; }
   }
@@ -2988,9 +2787,8 @@ int main() {
 
   if (!edge_matters && has_best && best_cost <= dag_pair_lb) { print_sol(best_pi.data()); return 0; }
   double ap_cap = min(TL * 0.30, elapsed_sec() + 0.50);
-  vector<pair<int, int>> ap_seed_pure, ap_seed_win;
-  if (edge_matters && elapsed_sec() < ap_cap) phase_ap(inits, alpha_ap, ap_cap, ap_seed_pure, ap_seed_win);
-  phase_mf_beam_p0(inits, alpha_ap, edge_matters, ap_seed_pure, ap_seed_win, rng);
+  if (edge_matters && elapsed_sec() < ap_cap) phase_ap(inits, alpha_ap, ap_cap);
+  phase_beam_p0(inits, alpha_ap, edge_matters, rng);
   if (has_best && proved_exact) { print_sol(best_pi.data()); return 0; }
   phase_ils(inits, alpha_ap, edge_matters, rng);
   print_sol(has_best ? best_pi.data() : inits[0].pi.data());
