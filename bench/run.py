@@ -84,12 +84,19 @@ def parse_scorer_output(stdout: str, stderr: str, returncode: int) -> dict[str, 
     return res
 
 
-def load_cases(manifest_path: Path, name_filter: str | None) -> list[dict[str, Any]]:
-    if not manifest_path.is_file():
-        raise FileNotFoundError(
-            f"Manifest not found at {manifest_path}. Run `python3 bench/gen.py` first."
-        )
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+def load_cases(
+    manifest_path: Path, name_filter: str | None, holdout_dir: Path | None = None, *, mixed: bool = False
+) -> list[dict[str, Any]]:
+    if holdout_dir is not None:
+        from gen import build_holdout, build_mixed
+
+        data = {"cases": (build_mixed if mixed else build_holdout)(holdout_dir)}
+    else:
+        if not manifest_path.is_file():
+            raise FileNotFoundError(
+                f"Manifest not found at {manifest_path}. Run `python3 bench/gen.py` first."
+            )
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
     cases: list[dict[str, Any]] = []
 
     samples = data.get("samples")
@@ -107,7 +114,7 @@ def load_cases(manifest_path: Path, name_filter: str | None) -> list[dict[str, A
                 "planted_points": s.get("planted_points"),
                 "analytic_ub": s.get("analytic_ub"),
             })
-    else:
+    elif holdout_dir is None:
         for idx in (1, 2):
             in_path = SAMPLES_DIR / f"sample{idx}.in"
             if in_path.is_file():
@@ -125,7 +132,7 @@ def load_cases(manifest_path: Path, name_filter: str | None) -> list[dict[str, A
                 })
 
     for c in data.get("cases", []):
-        in_path = (BENCH_DIR / c["file"]).resolve()
+        in_path = ((holdout_dir or BENCH_DIR) / c["file"]).resolve()
         cases.append({
             "name": c["name"],
             "family": c.get("family", "bench"),
@@ -335,6 +342,9 @@ def main() -> int:
     ap.add_argument("--json", dest="json_out", default=None, help="Write detailed JSON results to path.")
     ap.add_argument("--compare", dest="compare_in", default=None, help="Compare against a prior --json result file.")
     ap.add_argument("--filter", dest="name_filter", default=None, help="Only run cases matching substring.")
+    suites = ap.add_mutually_exclusive_group()
+    suites.add_argument("--holdout", action="store_true", help="Generate and score 30 extra cases in tmp/ (requires NumPy).")
+    suites.add_argument("--mixed", action="store_true", help="Generate and score 25 mixed cases in tmp/ (requires NumPy).")
     ap.add_argument("--scorer", default=str(DEFAULT_SCORER), help="Path to local_scorer binary.")
     args = ap.parse_args()
 
@@ -357,22 +367,22 @@ def main() -> int:
             return 2
         prev_map = load_compare(cp)
 
-    try:
-        cases = load_cases(MANIFEST_PATH, args.name_filter)
-    except FileNotFoundError as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 2
-
-    if not cases:
-        print("No matching cases to run.", file=sys.stderr)
-        return 1
-
-    workers = max(1, min(args.workers, len(cases)))
-    t_wall0 = time.perf_counter()
-    results_by_idx: list[dict[str, Any] | None] = [None] * len(cases)
-
-    with tempfile.TemporaryDirectory(prefix="icpc_run_") as td:
+    tmp_root = ROOT_DIR / "tmp"
+    tmp_root.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="icpc_run_", dir=tmp_root) as td:
         tmp_dir = Path(td)
+        try:
+            generated = tmp_dir if args.holdout or args.mixed else None
+            cases = load_cases(MANIFEST_PATH, args.name_filter, generated, mixed=args.mixed)
+        except FileNotFoundError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+        if not cases:
+            print("No matching cases to run.", file=sys.stderr)
+            return 1
+        workers = max(1, min(args.workers, len(cases)))
+        t_wall0 = time.perf_counter()
+        results_by_idx: list[dict[str, Any] | None] = [None] * len(cases)
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
             fut_map = {
                 ex.submit(eval_one, c, binary, str(scorer), args.timeout, tmp_dir): i

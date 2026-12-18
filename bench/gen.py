@@ -587,7 +587,9 @@ def validate_written_file(path: Path) -> None:
     assert pos == ntok, f"{path.name}: trailing tokens ({ntok - pos})"
 
 
-def emit_and_verify(raw: RawInstance, relabel_rng: np.random.Generator, tmp_dir: Path) -> dict[str, Any]:
+def emit_and_verify(
+    raw: RawInstance, relabel_rng: np.random.Generator, tmp_dir: Path, cases_dir: Path = CASES_DIR
+) -> dict[str, Any]:
     n = raw.n
     assert raw.Q_m.shape == (n,)
     assert raw.O.shape == (n,) and raw.pin.shape == (n,) and raw.pout.shape == (n,)
@@ -611,7 +613,7 @@ def emit_and_verify(raw: RawInstance, relabel_rng: np.random.Generator, tmp_dir:
     edges_0 = [(int(pi_0[u]), int(pi_0[v])) for u, v in raw.edges_pos]
     relabel_rng.shuffle(edges_0)
 
-    out_in = CASES_DIR / f"{raw.name}.in"
+    out_in = cases_dir / f"{raw.name}.in"
     lines: list[str] = [f"{n} {int(raw.L0)} {int(raw.B)}"]
     q_list = Q_m.tolist()
     o_list = O.tolist()
@@ -693,11 +695,11 @@ def full_windows(n: int) -> tuple[np.ndarray, np.ndarray]:
     return np.ones(n, dtype=np.int32), np.full(n, n, dtype=np.int32)
 
 
-def build_all_cases() -> list[tuple[int, RawInstance]]:
+def build_all_cases(seed_offset: int = 0) -> list[tuple[int, RawInstance]]:
     specs: list[tuple[int, RawInstance]] = []
 
     def rng_for(cid: int) -> np.random.Generator:
-        return np.random.default_rng(20262291 + cid * 1009)
+        return np.random.default_rng(20262291 + cid * 1009 + seed_offset)
 
     def unif_cost_agents(rng: np.random.Generator, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         O = rng.integers(0, MAX_O + 1, size=n, dtype=np.int64)
@@ -1558,6 +1560,124 @@ def build_all_cases() -> list[tuple[int, RawInstance]]:
 
     assert len(specs) == 32
     return specs
+
+
+def build_holdout(tmp_dir: Path) -> list[dict[str, Any]]:
+    """Reproduce the 30 v10 validation cases without changing the main suite."""
+    cases_dir = tmp_dir / "cases"
+    cases_dir.mkdir()
+    rows = []
+    for seed in (2017, 4283):
+        for cid, raw in build_all_cases(seed_offset=seed * 11737):
+            if cid in (7, 10, 14, 20, 21, 24, 26, 27, 28, 31):
+                raw.name = f"h{seed}c{cid}_alt"
+                labels = np.random.default_rng(seed * 1000 + cid)
+                rows.append(emit_and_verify(raw, labels, tmp_dir, cases_dir))
+
+    # Vary size, edge density, budgets and the relation between gain and risk.
+    edge_counts = (0, 750, 0, 1050, 430, 0, 700, 900, 200, 2200)
+    budget_pct = (104, 101, 115, 105, 106, 110, 112, 108, 102, 102)
+    for j, m in enumerate(edge_counts):
+        n = 320 + (j % 4) * 60
+        rng = np.random.default_rng(608502 + j)
+        lengths = rng.integers(1, 49000, n, dtype=np.int64)
+        pin = rng.integers(1, 9800, n, dtype=np.int64)
+        pout = rng.integers(1, 10000, n, dtype=np.int64)
+        q = to_milli(rng.uniform(5, 60, n), 100)
+        if j in (2, 3, 6, 7):
+            lengths, pin, pout, q = reorder_by_smith(lengths, pin, pout, q)
+        edges = sample_forward_edges(n, m, rng, 0.55, 65) if m else []
+        left, right = full_windows(n) if j in (0, 1, 2, 5, 8) else make_windows(n, rng, 35, 95)
+        cost = compute_cost(range(n), 15000, lengths, pin, pout)
+        budget = ceil_mul(cost, budget_pct[j], 100)
+        gain = rng.uniform(5, 98, (n, n))
+        risk = rng.uniform(0.01, 0.9, (n, n))
+        family = "mixed"
+        if j in (0, 1, 4, 5, 8):
+            family = "sparse_shortcuts"
+            gain[:] = rng.uniform(20, 55, (n, n))
+            risk[:] = rng.uniform(0.60, 0.95, (n, n))
+            for k in range(n - 1):
+                for d in [1] + [int(rng.integers(2, 25)) for _ in range(4)]:
+                    if k + d < n:
+                        gain[k, k + d] = rng.uniform(78, 98)
+                        risk[k, k + d] = rng.uniform(0, 0.12)
+            for _ in range(n // 2):
+                a, b = rng.integers(n, size=2)
+                gain[a, b] = rng.uniform(82, 100)
+                risk[a, b] = rng.uniform(0, 0.05)
+            if j in (0, 1, 8):
+                budget = MAX_B
+        elif j in (6, 7, 9):
+            family = "clustered"
+            group = np.arange(n) // 35
+            if j == 6:
+                rng.shuffle(group)
+            gain = np.where(group[:, None] == group[None, :], rng.uniform(78, 100, (n, n)), gain * 0.60)
+        elif j == 2:
+            risk = 1.0 - gain / 100
+        raw = RawInstance(
+            name=f"y{j}_holdout", family=family, n=n, L0=15000, B=budget,
+            Q_m=q, O=lengths, pin=pin, pout=pout, S_m=to_milli(gain, 100), R_m=to_milli(risk, 1),
+            edges_pos=edges, l_pos=left, r_pos=right, notes="v10 independent validation",
+        )
+        rows.append(emit_and_verify(raw, np.random.default_rng(77931 + j), tmp_dir, cases_dir))
+    return rows
+
+
+def build_mixed(tmp_dir: Path) -> list[dict[str, Any]]:
+    """Additional v11 development cases, independent of the v10 holdout."""
+    cases_dir = tmp_dir / "cases"
+    cases_dir.mkdir()
+    rows = []
+    # Each pair controls the number of DAG edges per vertex and window radius.
+    profiles = [
+        (0, 500), (0, 180), (0.5, 500), (1, 140), (2, 80),
+        (4, 500), (0, 55), (0, 500), (0.25, 500), (1, 500),
+        (4, 130), (10, 45), (2, 500), (3, 500), (3, 140),
+        (0, 500), (0, 100), (1/3, 500), (0, 500), (0.5, 100),
+        (2, 500), (4, 120), (0.5, 500), (0, 500), (1, 100),
+    ]
+    for j, (density, width) in enumerate(profiles):
+        rng = np.random.default_rng(546213 + j)
+        n = (250, 350, 400, 450, 500)[j % 5]
+        m = int(n * density)
+        lengths, pin, pout = [rng.integers(1, bound, n, dtype=np.int64)
+                              for bound in (49001, 9901, 9901)]
+        q = to_milli(rng.uniform(10, 85, n), 100)
+        if j % 4 == 1 or j in (0, 7, 17):
+            lengths, pin, pout, q = reorder_by_smith(lengths, pin, pout, q)
+        if j in (2, 3, 9, 21):
+            lengths, pin = np.full(n, 2000), np.full(n, 3000)
+        edges = sample_forward_edges(n, m, rng, 0.5, 70) if m else []
+        left, right = full_windows(n) if width == 500 else make_windows(n, rng, width // 3, width)
+        gain, risk = rng.uniform(0, 100, (n, n)), rng.uniform(0, 1, (n, n))
+        if j in (6, 8, 11, 12, 13, 16, 18):
+            group = rng.integers(0, 12, n) if j % 2 == 0 else np.arange(n) * 10 // n
+            same = group[:, None] == group[None, :]
+            gain = 0.53 * gain + same * 47
+            risk = risk * 0.68 + 0.31 * (~same)
+        if j in (5, 10, 14, 15, 17, 20, 22):
+            gain *= 0.68
+            risk = 0.45 + 0.55 * risk
+            k = np.arange(n - 1)
+            gain[k, k + 1] = rng.uniform(65, 100, n - 1)
+            risk[k, k + 1] = rng.uniform(0, 0.45, n - 1)
+            for _ in range(10):
+                a, b = rng.integers(0, n, n), rng.integers(0, n, n)
+                gain[a, b] = rng.uniform(65, 100, n)
+                risk[a, b] = rng.uniform(0, 0.45, n)
+        if j == 23:
+            risk = 1 - gain / 100
+        cost = compute_cost(range(n), 15000, lengths, pin, pout)
+        budget = ceil_mul(cost, (101, 105, 110, 125, 102)[j % 5], 100)
+        raw = RawInstance(
+            name=f"m{j:02d}", family="mixed", n=n, L0=15000, B=budget,
+            Q_m=q, O=lengths, pin=pin, pout=pout, S_m=to_milli(gain, 100), R_m=to_milli(risk, 1),
+            edges_pos=edges, l_pos=left, r_pos=right, notes="v11 mixed constraints",
+        )
+        rows.append(emit_and_verify(raw, np.random.default_rng(2551 + j), tmp_dir, cases_dir))
+    return rows
 
 
 def inspect_samples() -> list[dict[str, Any]]:
