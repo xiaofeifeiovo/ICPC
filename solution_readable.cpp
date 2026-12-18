@@ -2044,14 +2044,15 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     // the temperature at which a single new arc can still be accepted.
     bt = clamp(bt, 8e-5, 0.04); T0 = bt * t0 * 0.68; T1 = min(T0 * 0.4, max(1.5e-7, bt * 0.035 * t1));
   }
-  double lam = mu_lam, rho = st.cost > B ? max(50.0, mu_lam * 4.0) : max(18.0, mu_lam * 2.0), lg = 0.0, iq = 0.0;
+  // Exact linear penalty on overspend only. Its weight follows the share of
+  // infeasible samples, so the walk may cross a tight budget and come back.
+  double pen = st.cost > B ? 8.0 + 2.0 * mu_lam : 1.0 + mu_lam, lg = 0.0, iq = 0.0;
   auto slg = [&]() { i64 q = Q_s + st.G; lg = q > 0 ? log((double)q) : -30.0; iq = q > 0 ? 1.0 / q : 0.0; };
   slg();
   auto ep = [&](i64 g, i64 e, i64 c) -> double {
     if (pc) return -(double)c;
     double x = (g - st.G) * iq, lf = (iq > 0.0 && fabs(x) < 0.04) ? (lg + x * (1.0 - x * (0.5 - x / 3.0))) : (Q_s + g > 0 ? log((double)(Q_s + g)) : -30.0);
-    double t = lam + rho * ((c - B) * invB);
-    return lf - invB * c - 2.0e-6 * e - (t > 0.0 ? 0.5 * t * t / rho : 0.0);
+    return lf - invB * c - 2.0e-6 * e - (c > B ? pen * (c - B) * invB : 0.0);
   };
   double cf = ep(st.G, st.E, st.cost), T = T0, lr = log(T1 / T0), gs = 0.0; int gc = 0;
   i64 bc = st.cost; static int ba[MAXN + 2]; if (pc) copy_pi(ba, pi);
@@ -2079,7 +2080,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
   bool uc = !pc && has_ew();
   // Long anneals favour block shifts over swaps; reversals of asymmetric
   // routes are almost never accepted.
-  int c1 = 350, c2 = 900, c3 = 960, c4 = c3 + (sym_ratio > 0.65 ? 240 : (sym_ratio > 0.35 ? 80 : 0));
+  int c1 = 350, c2 = pinned_cnt >= max(3, N / 25) ? 600 : 900, c3 = 960, c4 = c3 + (sym_ratio > 0.65 ? 240 : (sym_ratio > 0.35 ? 80 : 0));
   int wt = c4 + (uc && !dense_pins ? 330 : 0);
   i64 og = st.G; int nu = vsz(unpinned_pos);
   auto pu = [&]() { return (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N); };
@@ -2090,14 +2091,14 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
   VI bad = uc ? get_worst_cuts(st, g_alpha(st.G), 44) : VI{};
   for (u64 i = 0; ; ++i) {
     if (pc && st.cost <= B) break;
-    if (!pc && (i & 63) == 0) { gs += (st.cost - B) * invB; ++gc; }
+    if (!pc && (i & 63) == 0) { gs += st.cost > B; ++gc; }
     if ((i & 4095) == 0) {
       double nw = elapsed_sec(); if (nw >= tcap) break;
       double pr = (nw - ts) / dur; T = T0 * exp(lr * pr);
       if (!pc && gc > 0) {
-        double gb = gs / gc; gs = 0.0; gc = 0; lam = clamp(lam + 0.35 * rho * gb, 0.0, 500.0);
-        if (gb > 0.0 || (pr > 0.88 && st.cost > B)) rho = min(1e7, rho * (pr > 0.88 ? 2.8 : 1.7));
-        else if (gb < -0.015) rho = max(8.0, rho * 0.82);
+        double fr = gs / gc; gs = 0.0; gc = 0;
+        if (pr > 0.88 ? (fr > 0.0 || st.cost > B) : fr > 0.3) pen = min(1e6, pen * (pr > 0.88 ? 1.6 : 1.25));
+        else if (fr < 0.08 && st.cost >= fB(0.97)) pen = max(0.25, pen * 0.85);
         cf = ep(st.G, st.E, st.cost);
       }
       if (uc && (i & 16383) == 0) bad = get_worst_cuts(st, g_alpha(st.G), 44);
@@ -2174,7 +2175,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     }
   }
   if (pc) { if (st.cost > bc) st.init(ba); }
-  else if (has_best && best_cost >= fB(0.94)) mu_lam = clamp(0.5 * mu_lam + 0.5 * lam, 0.0, 200.0);
+  else if (has_best && best_cost >= fB(0.94)) mu_lam = clamp(0.5 * mu_lam + 0.5 * pen, 0.0, 200.0);
   else mu_lam *= 0.5;
 }
 

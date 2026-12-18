@@ -14,3 +14,6 @@ __pycache__/
 
 # Generated benchmark cases (~67 MB; regenerate via `python3 bench/gen.py`)
 bench/cases/
+
+# Local experiments, caches and scratch data (see AGENTS.md section 2)
+tmp/

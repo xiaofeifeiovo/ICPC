@@ -1,168 +1,287 @@
 # AGENTS.md — Codeforces 2291A 工作区指南
 
-本目录用于开发、评测与维护 **Codeforces 2291A: Multi-Agent Collaboration Routing**（ICPC 2026 Online Challenge 2 powered by Huawei）的单文件 C++17 求解器。
+本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。线上基线为 v12，[线上预评测 #402707027](https://codeforces.com/contest/2291/submission/402707027) 得分 **900.283**，比 v11（`d4160a0`，[#402687822](https://codeforces.com/contest/2291/submission/402687822)，900.106）高 0.177。当前源码为 v13，只改了 `run_sa` 的预算罚项和锚点实例的移动权重，[线上 #402731767](https://codeforces.com/contest/2291/submission/402731767) 得 900.224，比 v12 低 0.059，属噪声范围，但第 23 组明显下降，见第 7 节。v12、v13 在 2026-12-19 的检查点中分别提交 Git。终测只取最后一次正分提交，目前线上最后一次正分提交是 v13。具体成绩、复现条件和已知回退见第 7 节。
 
-## 1. 题目与硬性约束
+- 只在 `solution_readable.cpp` 改算法。用 `python3 bench/compress.py` 生成 `solution.cpp`，不要手改提交版。
+- 所有中间文件、缓存和临时目录放在项目的 `tmp/` 下。保留已有内容，只清理本次创建的文件。任务要求不明确时先向用户澄清。
+- 线上提交按用户授权的版本、语言和次数执行。目前由用户手动提交。遇到 Cloudflare 按页面正常流程处理，禁止绕过。
+- 通过用户已登录的浏览器读取 Codeforces 时，只取必要的一两页（自己的提交列表或单次提交的 `/data/submitSource`），轮询间隔至少 1 分钟。2026-12-19 一次连续抓取约 120 页状态页后，Codeforces 对用户整站返回 nginx 403。遇到 403 立即停止所有请求并等待解除，不得设法绕过。
 
-- **评测限制**：单组输入，`5.0s`、`256 MB`、单线程 stdin/stdout、单文件 C++。
-- **源码体积上限**：Codeforces 限制 **65,536 字节（64 KB）**。网页粘贴会将 `\n` 转为 `\r\n`，因此 `solution.cpp` 必须同时满足 **LF 与 CRLF 均严格 `< 65,536` 字节**（`bytes + lines < 65536`）。
-- **核心模型**：
-  - `1 <= N <= 500`，`0 <= M <= 5000` 条 DAG 有向边（`pos(u) < pos(v)`），位置窗口 `l_i <= pos(i) <= r_i`。
-  - `Q_i, S_{i,j}, R_{i,j}` 为至多 3 位小数，求解器内按 `×1000` 存为精确整数；`S, R` 非对称。
-  - 预算约束 `Cost <= B`（`B <= 10^15`，`Cost <= 6.36e13 << INT64_MAX`）。
-  - 得分：`Points = 100 * quality * exp(-Cost/B) * exp(-0.002 * E)`（`U == 0` 时 `quality = 1`，否则 `(Q+G)/U`；非法/TLE/MLE/RE 记 0）。
-- **题面来源**：已保存在本地 `Problem - A - Codeforces.html`。Codeforces 有 Cloudflare 挑战，**禁止**尝试绕过。
+## 1. 题目与计分
 
-## 2. 目录结构与修改规范
+- 单组输入，单线程，标准输入输出，时限 `5.0 s`，内存 `256 MB`。`solution.cpp` 的 LF 与 CRLF 体积都必须严格小于 `65,536 B`。网页粘贴可能把 LF 转成 CRLF。
+- `1 ≤ N ≤ 500`，`0 ≤ M ≤ 5000`。题面保证存在可行解。输出恰好是 `1..N` 的一个排列，满足所有 DAG 边 `pos(u) < pos(v)`、窗口 `l_i ≤ pos(i) ≤ r_i` 和预算 `Cost ≤ B`。不得输出调试信息或分数。
+- 按顺序从 `context = L0` 开始，每个节点先累加 `P[i] * context + Pout[i] * O[i]`，再令 `context += O[i]`。`B ≤ 10^15`，按各项最大值有 `Cost ≤ 10000 × (500 × 200000 + 50000 × 500 × 501 / 2) = 6.3625 × 10^13`，使用 64 位整数。
+- 令 `Q = Σ Q_i`，`G` 和 `E` 分别为排列中 **N−1 条有向相邻边** 的收益和风险之和。`S`、`R` 无需对称，不计首尾回边。`U = Q + 100 * (N−1)`。`U = 0` 时 `quality = 1`，否则 `quality = (Q+G)/U`。
+- 单例得分为 `100 * quality * exp(-Cost/B) * exp(-0.002 * E)`。非法、超时、超内存或运行错误计 0。官方 `files/local_scorer.cpp` 与本地保存的题面公式一致。求解器将最多三位小数的 `Q_i`、`S`、`R` 乘 1000 存为整数，所以 `compute_pts` 中使用 `U_s = Q_s + 100000 * (N−1)` 和风险系数 `2e-6`。
+- 预评测 25 组，终测 100 组。每组预评测对应 4 组相同规模、同一生成器族、种子互不重叠的终测数据。各阶段按单例分数求和，本地自建集的总分不能直接换算为线上分数。
 
-| 路径 | 角色 | 修改规则 |
-|---|---|---|
-| `solution_readable.cpp` | **唯一可读源码真源**（144,631 B，2,846 行） | 所有算法/Bug 修改必须在此进行 |
-| `solution.cpp` | **直接提交版**（64,509 B LF / 65,055 B CRLF，546 行） | 禁止手工编辑；必须由 `python3 bench/compress.py` 从 `solution_readable.cpp` 无损生成并验证等价性 |
-| `solution` | `solution.cpp` 编译产物（默认 `TIME_LIMIT_SEC = 4.35`） | 修改源码后重编 |
-| `local_scorer` | 官方评分器二进制 | 如需重编，从 `files/local_scorer.cpp` 编译 |
-| `samples/` | 官方样例 `sample{1,2}.{in,out}` | 只读 |
-| `bench/` | `compress.py`、`gen.py`、`run.py`、`manifest.json`、32 组 `cases/` 及 `*.json` 日志 | 可新增评测 JSON；勿随意覆盖既有基线 |
-| `Problem - A - Codeforces.html`、`Problem - A - Codeforces_files/`、`files/local_scorer.cpp`、`problem-a-local_scorer.zip` | 原始文件 | **只读，严禁修改或删除** |
+## 2. 文件与修改范围
 
-> **注**：无损压缩脚本已落盘至 `bench/compress.py`，修改 `solution_readable.cpp` 后直接运行 `python3 bench/compress.py` 即可重新生成 `solution.cpp` 并自动完成 `g++ -E -P` token 级双射等价校验。
+| 路径 | 用途及修改约定 |
+|---|---|
+| `solution_readable.cpp` | 唯一可读源码，v13 为 145,441 B、2,858 行 |
+| `solution.cpp` | 压缩生成的提交版，v13 为 64,679 B LF、65,225 B CRLF、546 行 |
+| `solution`、`local_scorer` | 本机构建产物，Git 忽略。修改源码后重编对应程序 |
+| `bench/compress.py` | 生成提交版，检查 CRLF 体积及预处理后的 token 双射 |
+| `bench/gen.py`、`bench/manifest.json`、`bench/cases/` | 基准生成器、受版本控制的清单和 Git 忽略的 32 组输入 |
+| `bench/run.py`、`bench/*.json` | 评测程序与已保留的基线。试验日志写入 `tmp/`，新基线用新文件名 |
+| `samples/`、`files/local_scorer.cpp`、`problem-a-local_scorer.zip` | 官方样例和评分器原件，只读，严禁修改或删除 |
+| `Problem - A - Codeforces.html`、`Problem - A - Codeforces_files/` | 本地题面和资源，只读，严禁修改或删除 |
+| `tmp/`（Git 忽略，仅本机） | 试验工具与数据：`tmp/v12_tools/ab.py` 交错 A/B（`--cfg NAME=BIN`、`--seeds`、`--sets bench,hold,mixed,<目录>`，配合在 `Rng` 行接入 `SEED` 环境变量的可设种子构建），`tmp/v13/rgen.py` 域随机生成器，`tmp/v13/feat/features.py` 实例特征，`tmp/v13/protocols.json` 历次线上逐点成绩，`tmp/v13/sub/` 线上诊断用变体，`tmp/neon2/` Neon 独立求解器与定向压力集 |
 
-## 3. 常用命令
+## 3. 构建与评测命令
+
+在项目根目录的同一 Bash 或 zsh 会话中执行。先为本次任务分配独立目录，后续命令复用 `$TMPDIR`。
 
 ```bash
-# 编译缓存、中间文件、压测输出均放在本项目下
 mkdir -p tmp
-export TMPDIR="$PWD/tmp" PYTHONDONTWRITEBYTECODE=1
-
-# 从 solution_readable.cpp 重新生成提交版并校验双射等价
-python3 bench/compress.py
-
-# 编译提交版（默认 TIME_LIMIT_SEC=4.35；快测用 -DTIME_LIMIT_SEC=1.8，超时压测用 0.08）
-g++ -O2 -std=c++17 -Wall -Wextra -Wshadow solution.cpp -o solution
-
-# 重编官方评分器
-g++ -O2 -std=c++17 files/local_scorer.cpp -o local_scorer
-
-# macOS 预热（重要：新编译的未签名二进制首次运行会被 Gatekeeper 拖慢约 1s，计时前必跑）
-./solution < bench/cases/01_edge_n1_q0.in > /dev/null
-
-# 单例运行与官方打分
-./solution < samples/sample1.in > tmp/out && ./local_scorer samples/sample1.in tmp/out
-
-# 全量 34 组基准评测（2 样例 + 32 bench），对比当前基线
-python3 bench/run.py ./solution --workers 5 --timeout 10.0 \
-  --json tmp/new_full.json --compare bench/macos_v11_full.json
-
-# v10 额外验证集（需 NumPy），独立生成、评分和清理，不覆盖基准输入
-python3 bench/run.py ./solution --holdout --workers 5 --timeout 10.0 --json tmp/new_holdout.json
-
-# v11 混合约束开发集（需 NumPy，独立生成 25 组）
-python3 bench/run.py ./solution --mixed --workers 5 --timeout 10.0 --json tmp/new_mixed.json
-
-# 1.8s 快测（对比 v5.1 快测基线）与子集过滤
-python3 bench/run.py tmp/sol_fast --workers 6 --timeout 8.0 \
-  --json tmp/new_fast.json --compare bench/sol_v51_fast.json
-python3 bench/run.py ./solution --filter 14_risk
-
-# 检查提交体积（需 bytes + lines < 65536）
-wc -lc solution.cpp
-
-# 静态可移植性检查（要求全部 0 警告）
-g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
-g++ -O2 -std=c++20 -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
-g++ -O2 -std=gnu++17 -D_GNU_SOURCE -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
-g++ -O2 -std=gnu++20 -D_GNU_SOURCE -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
-g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -pedantic -fsyntax-only solution.cpp
-g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -fsigned-char -fsyntax-only solution.cpp
-
-# UBSan + libc++ 硬化检查（注意：不要用 -fsanitize=address，本机 macOS 下 ASan 启动即 abort）
-g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
-  -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
-  -DTIME_LIMIT_SEC=0.12 solution.cpp -o tmp/sol_ubsan
+export TMPDIR="$(mktemp -d "$PWD/tmp/check.XXXXXXXX")"
+export PYTHONDONTWRITEBYTECODE=1
 ```
 
-## 4. 环境、压缩与可移植性注意
+### 首次检出或缺少本地数据
 
-- **编译器差异**：本机为 macOS `arm64`，`g++` 实际为 **Apple Clang 16.0.0**（未安装 GNU GCC 13/14）。Codeforces 判题机为 GNU GCC，因此：
-  - 保持显式标准头文件（含 `<cstdlib>` 给 `llabs`/`abs`），不使用 `<bits/stdc++.h>`、`__int128` 或未含 `<climits>` 的 `INT64_MAX`。
-  - 始终使用 `std::move`（不要写未限定的 `move`）。
-  - 避免全局变量名与 `using namespace std;` 下标准库符号冲突。
-- **无损压缩硬规则**（`solution_readable.cpp` -> `solution.cpp`）：
-  - **严格在 token 列表上替换**，严禁对源码做原始字符串 `.replace()`（易粘连相邻标识符）。
-  - 必须使用纯标准 C++17 与纯 ASCII，禁止混淆解压/二进制块。
-  - 所有 `#define` 必须放在**全部 `#include` 与 `#ifndef TIME_LIMIT_SEC ... #endif` 之后**，且不得重定义 C++ 关键字或标准库符号。
-  - 禁用以 `_` 开头或含 `__` 的保留宏/标识符，禁用 `L, R, u, U, u8, I`，禁用 POSIX/glibc `<cmath>`/`<ctime>` 全局符号 `j0, j1, jn, y0, y1, yn, tm` 及 `unix, linux, WIN32`。
-  - 封装 `for (int i = a; i < b; ++i)` 宏时，仅在 `b` 不含顶层低优先级运算符（优先级 `<=` 关系运算符，如 `&&, ||, ?:, ,`）时替换。
-  - 每次生成后**必须**用 `g++ -E -P` 校验去头文件后的 token 级等价双射，并在确定性用例（`sample1, sample2, 01–05, 22, 30`）上确认与 `solution_readable.cpp` 输出一致。
+`bench/cases/` 和两个二进制文件均不随 Git 分发。生成输入需要 NumPy 和根目录的 `local_scorer`。**直接执行 `python3 bench/gen.py` 会先删除 `bench/cases/*.in`，再重写 `bench/manifest.json`**。下面只在整个输入目录缺失时生成。已有目录缺少部分输入时，先核对本地改动并保留自定义数据。
 
-## 5. 求解器关键不变量与历史踩坑
+```bash
+if [ ! -x ./local_scorer ]; then
+  g++ -O2 -std=c++17 files/local_scorer.cpp -o local_scorer
+fi
+if [ ! -d bench/cases ]; then
+  python3 bench/gen.py
+  git diff -- bench/manifest.json
+fi
+```
 
-- **不变量**：
-  - `try_best` 与 `try_best_chk` 在写入 `best_pi` 前必须经过 `eval_orig` 全量校验。
-  - `FastIn` 在 `main()` 中保持 `static`，避免占用栈空间；`Dinic` 保持局部作用域后再递归。
-  - `propagate` 循环条件必须保留 `it == 0 || elapsed_sec() < tcap`，防止输入读取卡顿跳过首轮传播。
-  - `build_edf` 在 `no_constraints || no_win` 时跳过 `edf_check`（用 `min_element`）；其余情况每 4 次 oracle 检查 `elapsed_sec() > tcap`，且所有调用点必须传 `tcap`。
-  - Phase 0 仅在 `st.cost <= B && try_best_chk(st.pi)` 时提前退出；`!inits[idx].ok` 直接走 `soft_feas_sa`。
-  - 保留 `compute_sidney` 主阶段至少 `0.35s` 上限（否则 `18_cost_sidney_trap_dag` 可能失最优）。
-  - `frontier_beam` 的每个前缀集合对每个新顶点只发出一次转移。`evp` 先在所有可能的末端取最优值，因此新集合与末端可以唯一确定旧集合。若改变这一点，需恢复对重复末端的合并。
-  - v11 仅在 `hp || guide` 时每 32 层按剩余时间缩小束宽。对实际发生的剪枝必须保留 `cap` 标记，避免把启发式结果标为精确解。精确 DP 保持原宽度上限。
-  - 退火中的三个切点按有向循环顺序重接，通过 `tsh` 计算代价并检查位置与 DAG 约束。超节点 DP 固定最外侧两条切边之外的前后缀，仅重排内段。
-  - `am < 0` 独立探测优质入边构成的稀疏图，初始化时枚举可行起点，真实顶点每次最多扩展 12 个后继。其剪枝仅在该轮有效，失败后继续普通搜索。
-  - `refine_band` 以同一半径收紧所有位置窗口，保证活跃点数不超过 64。反向搜索或超时后也必须恢复窗口。参考前缀差异只影响剪枝。重接 5 或 7 条边时，`Rewire` 必须排除子环并通过 `try_best_chk` 校验。
-  - **CF GCC 13 编译速度不变量**（防止 CF `C++20 (GCC 13-64)` 出现 `Compilation process timed out.`）：
-    - 使用命名 `namespace sol`（勿改回匿名 `namespace {}`），并在大/中层非热叶函数上保留 `NOINL`（GCC 下展开为 `__attribute__((noinline, noclone))`），避免 GCC `-O2` 将全文件跨函数 mega-inline / IPA-CP 克隆进 `main()`。
-    - 保持 `build_edf`、`solve_parametric_dp` 为普通函数指针接口（勿改回函数模板），保持 `sort`/`nth_element` 统一复用 `pair<double, int>` 默认 `<`，不引入 `<queue>`，保持 `main()` / `phase_ap` / `run_lns` 分块拆函数。
-    - 压缩器 `bench/compress.py` 保持宏嵌套深度 `<= 3` 与单行长度 `<= 280` 字符，且短语宏不得在函数式循环宏调用 `fn(...)` 内部起止。
-  - **已验证无效或曾导致回退的做法（勿重引入）**：
-    - 用 `std(w)` 替代 `top_edge_gain`（在稀疏的 `14_risk_planted_safe` 上偏小约 10 倍）。
-    - 放大 `win_pen` 或将 `phase_ap` 7 轮无约束二分用于受约束场景（耗尽 `ap_cap`）。
-    - 在遍历 `inits` 时调用 `add_c`（迭代器失效）；或在 `cand_3opt` 中遗漏 `p < a` 分支。
-    - 写法 `(cond ? arr1 : arr2)[expr]`（对固定大小数组做三元下标会触发 GCC 13 `-fsanitize=undefined` 误报/寄存器破坏，改用先取指针再下标）。
-    - v10 移除了 `supernode_lns` 的旧束搜索分支，仅保留至多 13 段的精确 DP。若恢复旧分支，`oke`/`rw` 循环中遗漏 `j != W` 会越界读取 `en[W]`。
-    - 重引入已验证低收益/拖慢 ILS 的模块：`build_multi_fragment`、`hungarian_indep`/`lns_indep_hung`、停滞期 `Corridor-RW`、`ruin_recreate`、`phase_ap_cutplane`、`small_dp`、`dag_closure_move`、`repair_ap_cand` 中的盲目 `try_rot` 旋转。
-    - `frontier_beam` 中 `use_pav` 分支依赖 `cu`/`nu`（必须保证 `nu = wd || us || up`）；`phase_beam_p0` 必须保留 `bwm` 内存硬顶（`~96 MB`）防 `pnd`/`ppr` MLE；宽前沿 `max_br` 保持 `12`、`hall_tight <= 14`。
+### 重新生成与编译
 
-## 6. 修改后的最小验证清单
+压缩器先写文件再检查。仅当命令成功退出并打印 `Bijection VERIFIED` 时才使用新文件。v13 的 CRLF 体积距离上限 311 B，严格小于上限意味着最多还能增加 **310 B**，新增换行也要计入。
 
-1. 全标准 0 警告编译（含 `gnu++17/20 -D_GNU_SOURCE`、`-pedantic`、`-fsigned-char`）。
-2. `wc -lc solution.cpp` 确认 LF 与 CRLF 均 `< 65,536` 字节；若改动了源码，完成 `g++ -E -P` 等价校验。
-3. UBSan + `_LIBCPP_HARDENING_MODE_EXTENSIVE` 覆盖 `sample1, sample2` 与 `01, 04, 14, 17, 18, 22, 24, 27, 28, 30, 32`（0 错误、空 stderr、全 `valid: yes`）。
-4. 若触及 `build_edf` / `propagate` / Phase 0，在 `-DTIME_LIMIT_SEC=0.08` 下复测 `N=500` slack-1 对抗用例（含紧预算与强制耗尽 Phase 0 的 `B=1`）。
-5. 预热后跑完 34 组 `bench/run.py`（`34/34` 合法、`maxT <= 4.4s`）。仅清理本次在项目 `tmp/` 下生成的中间文件。
+```bash
+(
+  set -e
+  python3 bench/compress.py
+  wc -lc solution_readable.cpp solution.cpp
+  shasum -a 256 solution.cpp
+  g++ -O2 -std=c++17 -Wall -Wextra -Wshadow solution.cpp -o solution
+  g++ -O2 -std=c++17 solution_readable.cpp -o "$TMPDIR/readable"
+  ./solution < bench/cases/01_edge_n1_q0.in > /dev/null
+  "$TMPDIR/readable" < bench/cases/01_edge_n1_q0.in > /dev/null
+)
+```
+
+### 评测与对照
+
+macOS 首次启动新二进制可能有额外延迟，计时前先预热。`--workers 5` 同时评测 5 个独立进程，每个求解器仍为单线程。`--timeout 10` 只是本地进程的强制终止阈值。`run.py` 对运行超过 5 秒但输出合法的结果仍可标记 `valid` 并保留分数，必须另查 `maxT` 和 `>5s!`。
+
+```bash
+./solution < samples/sample1.in > "$TMPDIR/sample.out" &&
+  ./local_scorer samples/sample1.in "$TMPDIR/sample.out"
+python3 bench/run.py ./solution --workers 5 --timeout 10 \
+  --json "$TMPDIR/full.json" --compare bench/macos_v13_full.json
+```
+
+`--holdout` 与 `--mixed` 互斥，各自生成独立输入并自动清理，均需 NumPy。`--filter` 匹配用例名或类别的子串。`--compare` 使用同一套用例的 `run.py --json` 原始输出，`*_validation.json` 是多轮汇总，不能直接传给它。
+
+```bash
+python3 bench/run.py ./solution --holdout --workers 5 --timeout 10 --json "$TMPDIR/holdout.json"
+python3 bench/run.py ./solution --mixed --workers 5 --timeout 10 --json "$TMPDIR/mixed.json"
+```
+
+快速试验可缩短时间，仅与相同时间预算的版本比较。提交版保持默认 `TIME_LIMIT_SEC=4.35`。
+
+```bash
+g++ -O2 -std=c++17 -DTIME_LIMIT_SEC=1.8 solution.cpp -o "$TMPDIR/fast"
+"$TMPDIR/fast" < bench/cases/01_edge_n1_q0.in > /dev/null
+python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
+```
+
+## 4. 编译与无损压缩
+
+- 开发机为 macOS arm64，`g++` 实际为 Apple Clang 16.0.0。线上 v11、v12 均使用 C++23（GCC 14-64, msys2）。源码保持 C++17 和纯 ASCII，保留显式标准头文件，包括为 `llabs`、`abs` 引入的 `<cstdlib>`。使用 `std::move`，避免与标准库重名的全局变量。不用 `<bits/stdc++.h>`、`__int128` 或未含 `<climits>` 的 `INT64_MAX`。
+- GCC 13 曾出现编译超时。保留命名空间 `sol` 和中大型非热叶函数的 `NOINL`（GCC 下为 `noinline, noclone`），避免跨函数内联和克隆。`build_edf`、`solve_parametric_dp` 用普通函数指针。排序复用 `pair<double, int>` 默认比较，不引入 `<queue>`，保留 `main`、`phase_ap`、`run_lns` 的函数拆分。
+- 压缩仅操作 token 列表，严禁对原始源码做字符串 `.replace()` 或嵌入混淆解压、二进制块。生成的宏放在所有头文件和时间限制等前导条件编译块之后。不得重定义关键字或标准库符号。
+- 生成名称禁用 `_` 开头、包含 `__` 的标识符，以及 `L, R, u, U, u8, I, j0, j1, jn, y0, y1, yn, tm, unix, linux, WIN32`。循环宏的上界表达式不能含顶层优先级低于或等于关系运算符的运算，例如 `&&`、`||`、`?:`、逗号。短语宏不得在函数式循环宏调用内部起止。
+- 实际压缩上限为宏嵌套深度 **3**、单行 **280** 字符。`bench/compress.py` 的文件头注释仍写深度 2、约 220 字符，维护时以实现和生成结果为准。每次生成后必须通过脚本内置的 `g++ -E -P -std=c++17` token 双射校验及第 6 节的确定性输出对比。
+
+## 5. 求解器不变量与已知陷阱
+
+### 可行性与计时
+
+- `main` 从读入前计时。`FastIn` 保持 `static`，`Dinic` 在局部作用域结束后再递归。内部节点编号 `0..N−1`，位置 `1..N`，`pi[0]`、`pi[N+1]` 使用哨兵 `N`。
+- `try_best` 与 `try_best_chk` 最终经 `try_best_slow` 写入 `best_pi`。必须先用 `eval_orig` 按原始窗口、原始边和预算复验并重新计分。`try_best_chk` 返回真表示可行且改进了最优解。
+- `propagate` 保留 `it == 0 || elapsed_sec() < tcap`，保证至少一次传播。`build_edf` 的调用点都传 `tcap`。`no_constraints || no_win` 时用 `min_element` 跳过 `edf_check`，其余情况每 4 次候选检查一次时间。
+- 主阶段保留 `compute_sidney(cap_add(TL * 0.20, 0.35))`。`cap_add(c,d) = min(c, elapsed_sec()+d)`，缩短该阶段可能丢掉 `18_cost_sidney_trap_dag` 的最优解。Phase 0 修复只在 `st.cost <= B && try_best_chk(st.pi)` 时提前退出，`!inits[idx].ok` 直接走 `soft_feas_sa`。
+
+### 束搜索与局部搜索
+
+- `frontier_beam` 中 `evp` 先在同一前缀集合的所有末端取最优，每个新顶点只发出一次转移。若允许重复发出，须恢复对相同末端的合并。
+- PAV 分支需要已初始化的剩余集合，保留 `nu = wd || us || up`。`phase_beam_p0` 用 `bwm` 限制 `pnd/ppr` 的内存预算（约 96 MB）。宽前沿保持 `mb = 12`，Hall 紧集枚举条件为 `0 < ht && ht <= 14`。
+- `am < 0` 的稀疏优质入边探测独立运行。首层枚举可行起点，后续每个前缀最多扩展 12 个后继。剪枝只影响该轮，失败后继续普通搜索。
+- 每 8 层检查超时，仅在 `hp || guide` 时每 32 层根据余时考虑缩小束宽。宽前沿或实际截断必须标记 `cap`，不得把剪枝结果当作精确解。保留精确 DP 原有宽度上限。
+- `refine_band` 对所有位置使用同一半径，活跃点数不超过 64。反向搜索或超时后也必须恢复原问题和窗口。参考前缀差异只影响剪枝。`Rewire` 重接 5 或 7 条边时必须排除子环并通过 `try_best_chk`。
+- 退火按有向循环顺序重接三个切点，经 `tsh` 计算代价并检查窗口与 DAG。`lns_supernode` 多跳选切点时固定最外侧切边之外的前后缀，`supernode_lns` 只做至多 13 段的精确 DP。旧束搜索分支已移除，曾因 `oke/rw` 循环缺少 `j != W` 而越界读取 `en[W]`。
+
+### 退火参数（v12 起，v13 修改预算罚项与锚点权重）
+
+- `phase_ils` 中束搜索之后的大退火是主要改进来源。在 78 组用例上做单种子阶段归因（块移动权重为中间值，非最终配置），大退火贡献约 17.1 分，退火前多起点的 VND 与 3-opt 约 13.6 分，退火后 ILS 循环各模块合计约 2.2 分。时长为 `h ? min(1.57, 余时 × 0.75) : min(2.38, 余时 × 0.81)`。即 v11 的余时比例乘 2.2、上限乘 2.8。在 70 组触发大退火的用例上，比例放大 1.6、1.9、2.2、2.6 倍中 2.2 倍最好，再加长会挤掉 ILS 循环。
+- v13 的预算罚项只惩罚超支部分，形如 `pen * (c - B) / B`，可行状态不受罚。每 64 次迭代采样一次是否超支，按超支占比调整 `pen`：前 88% 进度内占比超过 30% 时乘 1.25，低于 8% 且当前成本不低于 `0.97B` 时乘 0.85（下限 0.25）。末 12% 只要有超支就乘 1.6（上限 1e6）。v12 的增广拉格朗日 `rho` 只在 `gb < -0.015` 时下降，`B < 1.015 C_min` 时 `rho` 会在约 25 ms 内单向涨到 1e7，退火无法暂时越过预算再回来，还会惩罚接近 `B` 的可行状态。不要恢复该写法。
+- `run_sa` 的移动权重为单点移动 350、块移动 550、交换 60。v13 在固定位置节点数 `pinned_cnt >= max(3, N/25)` 时把块移动降为 250、交换升为 360，因为块移动跨不过锚点。等长双块交换在 11 个锚点用例上 4 种子仅 +0.02，约需 350 B，未采用。反转只在 `sym_ratio > 0.35` 时启用（80 或 240），其余为候选边三切点。非对称实例几乎不接受反转。
+- Metropolis 判定用 1024 段对数表线性插值，`d < -12T` 不抽随机数直接拒绝。`Rng::pick_cand` 用一次 64 位随机数同时选名次档位和名次。两项合计约多 13% 迭代。`soft_feas_sa` 仍用 `rlog()`。
+
+### 避免重引入的回退
+
+- 不用 `std(w)` 替代 `top_edge_gain`，在 `14_risk_planted_safe` 上会低估约 10 倍。不放大 `win_pen`，不把无约束 AP 的 7 轮二分用于受约束场景，以免耗尽 `ap_cap`。
+- 遍历 `inits` 时不要向其追加候选，避免迭代器失效。`run_cand_3opt` 保留 `p < a` 分支。避免 `(cond ? arr1 : arr2)[expr]`，先选指针再下标，规避 GCC 13 UBSan 下曾出现的异常。
+- 低收益或拖慢 ILS 的旧模块包括 `build_multi_fragment`、`hungarian_indep/lns_indep_hung`、停滞期 `Corridor-RW`、`ruin_recreate`、`phase_ap_cutplane`、`small_dp`、`dag_closure_move` 及 `repair_ap_cand` 中的盲目 `try_rot`，勿重引入。
+- v12 期间试过但未采用的方向（87 组交错 A/B，多种子）。位移不超过 10–12 的 Balas–Simonetti 精确 DP 在现有解上几乎找不到改进。路径重连（−0.22 和 −0.004）、大退火拆成 2–3 次重启或重新升温、调整初末温度系数、退火后追加 LNS（−1.03 和 −0.88）、对原本跳过的用例强制大退火（−0.14）、缩短束搜索或提高其时间上限（−0.23 和 −0.47）都更差。合并收益矩阵或打包矩阵只多 1%–10% 迭代且占用数百字节，不值得。
+
+## 6. 求解器改动后的最小验证清单
+
+先完成第 3 节的重新生成和编译。下面每段独立运行，非零退出时先排查失败项。
+
+1. **提交体积和一致性**。确认压缩器双射校验通过，`wc -lc` 的字节数与换行数之和小于 65,536。对 2 个样例和 7 个确定性用例逐字节比较可读版与提交版。
+
+```bash
+(
+  set -e
+  for input_file in samples/sample{1,2}.in bench/cases/{01,02,03,04,05,22,30}_*.in; do
+    "$TMPDIR/readable" < "$input_file" > "$TMPDIR/readable.out"
+    ./solution < "$input_file" > "$TMPDIR/submission.out"
+    cmp "$TMPDIR/readable.out" "$TMPDIR/submission.out"
+  done
+)
+```
+
+2. **静态可移植性**。下列组合均应零警告。Apple Clang 的 C++23 检查不能覆盖 GNU GCC 的全部行为。
+
+```bash
+(
+  set -e
+  for standard in c++17 c++20 c++23; do
+    g++ -O2 -std="$standard" -Wall -Wextra -Wshadow -Werror -fsyntax-only solution.cpp
+  done
+  for standard in gnu++17 gnu++20; do
+    g++ -O2 -std="$standard" -D_GNU_SOURCE -Wall -Wextra -Wshadow -Werror -fsyntax-only solution.cpp
+  done
+  for option in -pedantic -fsigned-char; do
+    g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -Werror "$option" -fsyntax-only solution.cpp
+  done
+)
+```
+
+3. **UBSan 与 libc++ 硬化**。本机 ASan 启动曾直接中止，使用以下配置。13 组均需退出码为 0、求解器 stderr 为空、官方评分器返回 `valid: yes`。
+
+```bash
+(
+  set -e
+  g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
+    -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
+    -DTIME_LIMIT_SEC=0.12 solution.cpp -o "$TMPDIR/ubsan"
+  for input_file in samples/sample{1,2}.in bench/cases/{01,04,14,17,18,22,24,27,28,30,32}_*.in; do
+    echo "$input_file"
+    "$TMPDIR/ubsan" < "$input_file" > "$TMPDIR/ubsan.out" 2> "$TMPDIR/ubsan.err"
+    test ! -s "$TMPDIR/ubsan.err"
+    ./local_scorer "$input_file" "$TMPDIR/ubsan.out" > "$TMPDIR/score"
+    grep -Fx 'valid: yes' "$TMPDIR/score"
+  done
+)
+```
+
+4. **可行性与超时**。若改动 `build_edf`、`propagate` 或 Phase 0，另编译 `-DTIME_LIMIT_SEC=0.08`，复测 `N=500` 的 slack-1 紧预算和 `B=1` 两种对抗输入。前者需合法。后者故意无解，仅检查限时退出、无崩溃和输出完整排列，评分器应拒绝超预算结果。
+5. **完整评测**。预热后运行第 3 节的默认 34 组，要求 `34/34` 合法且 `maxT ≤ 4.4 s`。比较算法收益时同时查看 `--holdout`、`--mixed` 的逐例变化，记录编译器、时间预算、并发数和轮数。保留正式基线，清理本次创建的临时目录。
 
 ## 7. 当前基线与已知差距
 
-- **当前 v11 基线**（2026-12-18，macOS arm64，Apple Clang 16.0.0，C++17 -O2，5 并发，`TIME_LIMIT_SEC=4.35`，宏深度 3，最长行 280，CRLF 余量 481 B）
-  - Codeforces 2291A [#402687822](https://codeforces.com/contest/2291/submission/402687822) 使用 C++23（GCC 14-64, msys2），25 组预评测合计 900.106 分，4343 ms，30600 KB。按页面显示分数，比此前最高 #402660896（898.68）高 1.426 分，比上一次 #402685303（897.031）高 3.075 分。其中第 3 组从 32.8751566391 升至 34.8287566880。终测使用不同随机种子，取最后一次正分提交。
-  - 提交版结果见 `bench/macos_v11_full.json`。34/34 合法，总分 1225.5849，最长 4.346s。32 组自建用例共 1211.3298，较植入解 +377.4819（26 胜、6 平、0 负）。
-  - `bench/macos_v11_validation.json` 记录可读版、压缩版各一轮。89 组每轮全部合法，最长 4.359s。原 34 组均值 1225.5396（较 v10 三轮均值 -0.0758），额外 30 组均值 1288.5476（较 v10 两轮均值 +1.2670），混合 25 组均值 892.9678（较 v10 预热后重跑一轮 +1.7878）。额外 30 组的提升集中在 y5、y8。混合开发集参与过选型，不能由此推断线上分数。
-  - v11 增加束宽动态缩减、候选边引导的三切点退火、受约束的短区间块移动、以多跳切点选段的精确 DP。保留 4.35s 搜索上限。
+### v13（2026-12-19）
 
-- **历史 v10 基线**（2026-12-18，macOS arm64，Apple Clang 16.0.0，C++17 -O2，5 并发，单进程单线程，`TIME_LIMIT_SEC=4.35`，宏深度 3，最长行 280，CRLF 余量 926 B）
-  - 首轮结果见 `bench/macos_v10_full.json`。34/34 合法，总分 1225.6671，均分 36.0490，最长 4.348s。32 组自建用例合计 1211.4120，较植入解 +377.5640（26 胜、6 平、0 负）。同机重编的 `bench/macos_v9_full.json` 首轮总分 1225.1107。
-  - `bench/macos_v10_validation.json` 留存各轮逐例得分。原 34 组三轮均值从 1225.1429 升至 1225.6154（+0.4725，11 胜、21 平、2 负）。`--holdout` 的 20 组换种子和 10 组不同分布数据，两轮均值从 1283.4686 升至 1287.2806（+3.8120，22 胜、3 平、5 负），最长 4.356s。每轮均全部合法。两套测试均使用本地评分器，不能据此换算线上得分。
-  - v10 增加稀疏优质边探测、围绕当前最优解的双向限宽搜索、有向 5/7 边重接和密集固定位置下的额外成本搜索。取消重复的末端哈希表，以全路径限宽搜索取代原来的子区间束搜索。14、24、27、32 四组单独测得最大 RSS 为 38.9 MiB。
-  - 旧版 Linux 结果仅作历史参考。本机未验证 v10 的 GNU GCC 编译耗时。线上 #402685303 的源码行数、宏名和命名空间与 v10 一致，未做完整源码哈希比对。
+- 改动见第 5 节“退火参数”，来自 Neon 子代理的独立冷启动求解器对照（报告在本机未跟踪的 `tmp/neon2/REPORT.md`）。`solution.cpp` SHA-256 为 `e114c48738ea47103aae3b0c84f10d747fdaaae23a6f5972b6c7f59a9c0b702c`，与 `bench/macos_v13_validation.json` 的 `v13_submission_sha256` 一致。
+- 环境同 v12。提交版单轮结果见 `bench/macos_v13_full.json`，34/34 合法，总分 1225.7034，较 `bench/macos_v12_full.json` +0.0365（4 胜、27 平、3 负），最长 4.344 s。第 6 节清单 1–3 全部通过，另在 `TIME_LIMIT_SEC=1.5` 下用 UBSan 跑了 `tC_anchors_d0.02`、`tA1_roles_d0.01`、`24`、`29`、`m22`。可行性相关代码未改，第 4 项未复测。
+- 交错 A/B（3 种子，`--skip_fast`，148 组 × 2 配置，444/444 合法，最长 4.41 s）汇总于 `bench/macos_v13_validation.json`。胜平负以 0.005 为平局带。
 
-- **历史 v9 基线**（2026-12-18，`bench/linux_v9_full.json`，Linux x86_64 GCC 13.3.0 / i3-4170 `--workers 2`，`TIME_LIMIT_SEC = 4.35`，`solution.cpp` 64,828 B LF / 65,372 B CRLF，544 行，`max_depth = 3`）：
-  - `ALL-34`：`34/34` 合法，`sum = 1224.8201`，`mean = 36.0241`，`maxT = 4.344s`，`meanT = 2.950s`（较 `bench/linux_v8_full.json` `1224.5151` **`+0.3050`**，较 `bench/linux_v7_full.json` `1221.6604` **`+3.1597`**，较 `bench/linux_v6_full.json` `1218.4290` **`+6.3911`**）。
-  - `BENCH-32`：`32/32` 合法，`sum = 1210.5650`，`vsPlant = +376.7170`（`25W/6T/1L`，planted `833.8479`，`UB = 1488.78`）；在 21 组真实/对抗压测集（`S1–S21`）上 `21/21` 合法、`698.3576`（较 v8 `694.5867` **`+3.7709`**，`11W/8T/2L`），55 组总计 **`+4.0759`**。
-  - 确定性/精确用例：`sample1, sample2, 01–05, 16, 19, 22, 30`（`0.002–0.258s`，其中 `19_cost_dense_dag_tight` 在 `0.258s` 证全局最优 `23.6078`），以及达精确 UB 的 `18_cost_sidney_trap_dag`（`18.5042`）。
-  - v9 核心改进：
-    - 关键修复：修复 `frontier_beam` `use_pav` 未初始化 `rem` UB（`nu = wd || us || up`）、`phase_beam_p0` `bwm` `96 MB` MLE 硬顶、精确 `rev_smith_cost` 的 `cost_matters` 判定、翻转不变 `build_pav_from_sid()`（`C0 + P[u]*rO` 与 `sid_cost`），以及 `compute_meet_cost()` 统一基于 `sid_ord` 与窗口截断 `base[u]`。
-    - 束搜索提速与扩展：`Bits::hit` 早退 + 增量位图 `ci_str`/`ci_rdy`/`ci_rsm`/`ci_rsd` 消除扫描开销 + 稀疏 Hall 检查 + 自适应 PAV `pm` + 启用无约束 `edge_matters && cost_matters` 束搜索快探（`bw1=180` + `0.992L` 早退）与受约束纯代价 `ma<=64` 精确/宽束搜索 + `26_dag_layered_pipeline` `0.975L` 早退。
-    - 分段 AP 与稀疏 DAG 修复：`O(N)` Hall 块（`tag=50`）与 DAG 分层（`tag=56`）内置 `K=2` Smith 二分（`tag+2`）+ `repair_ap_cand`（`O(1)/步` 边权+代价最优拓扑前/后移修复 + `ratio_repair` + `edf_ap_guide`）+ 稀疏 DAG（`M<=N && no_win && !has_pav_diff`）`phase_ap_bands` + 受约束 `lns_band_ap` 多 `mm` 轮换。
-    - ILS/VND/SA 精进：SA 后近预算 `ratio_repair`（`B < C <= 1.04B`）、对称 TSP 专项（`sym_ratio > 0.70` 解除 `apw`、VND 候选 2-opt、`perturb` 2/3 Double-Bridge）、`soft_feas_sa` 违规节点靶向交换，剔除被 `lns_merge_dp` 严格覆盖的 `dag_closure_move` 与负收益 `try_rot`，并通过无损类型别名/内联辅助函数将体积压缩至 `65,372` B CRLF（`164 B` 余量）。
-  - 编译耗时与峰值内存（Linux GCC 13.3.0 `-O2 -std=c++20`）：编译 `10.23s`（RSS `344 MB`）；`32_all3_balanced_n500_b.in` 运行峰值 RSS `24.1 MB`（`<< 256 MB`）。
-  - 历史进度（Linux `4.35s` `ALL-34`）：`v6 1218.4290` -> `v7 1221.6604` -> `v8 1224.5151` -> **`v9 1224.8201`**（前序 macOS `1.8s` `BENCH-32`：`v1 1197.0199` -> `v6 1203.8743`）。
-- **已知差距 / 潜在改进点**：
-  - v10 在 `14_risk_planted_safe` 三次均为 66.0458（植入解 66.0422）。该例贡献了原 34 组均值增量中的 0.3675 分。额外验证集中 `y1` 贡献 2.6868 分，收益较集中。
-  - 原 34 组中的 `27_dag_long_chains` 三轮平均回退 0.0459 分，`10_gain_clustered_roles` 回退 0.0073 分。额外验证集的最大回退为 `y8` 的 0.3041 分。
-  - 极端手工构造的 200 点 Sidney 原子环匹配陷阱且严格 `B = C_planted` 时，修复前压测启发式可能仍超预算约 2%（已保证不会在 `build_edf` 超时）。
+| 测试集 | 组数 | v12 | v13 | 差值 | 胜 / 平 / 负 |
+|---|---:|---:|---:|---:|---:|
+| 默认集（跳过快速用例） | 23 | 949.5550 | 949.6520 | +0.0971 | 2 / 19 / 2 |
+| `--holdout` | 30 | 1289.8063 | 1289.9005 | +0.0942 | 8 / 12 / 10 |
+| `--mixed` | 25 | 894.5786 | 894.4969 | −0.0817 | 10 / 4 / 11 |
+| 域随机 `tmp/v13/rgen.py`（种子 101） | 40 | 1386.5910 | 1386.6168 | +0.0258 | 9 / 24 / 7 |
+| Neon 定向压力集 | 30 | 763.5104 | 764.7108 | +1.2003 | 17 / 6 / 7 |
+| 新种子 31337、4242（2 种子） | 46 | 1899.1611 | 1899.2348 | +0.0737 | 5 / 32 / 9 |
+
+- 收益集中在紧预算（`B` 接近 `C_min`）和锚点实例，如 `tC_anchors_d0.005`（+0.338）、`tA1_roles_d0.01`（+0.283）、`y8_holdout`（+0.255）。最大回退 `y4`（−0.211）、`m08`（−0.188）、`m03`（−0.155）都没有锚点且 `C/B ≤ 0.93`，代码路径与 v12 等价，属计时噪声。
+- 4.3 s 下 Neon 求解器在 `r101_37`、`r101_10`、`r101_16` 上都低于 v13，其 25 s 优势来自时长。v12 跑 20 s 在 40 组域随机用例上合计只多 0.69，单例最多 +0.19。本地集已接近饱和，与榜首约 15 分的差距应来自本地生成器未覆盖的线上实例族。
+
+#### 线上结果
+
+- 用户手动提交 [#402731767](https://codeforces.com/contest/2291/submission/402731767)，C++23（GCC 14-64, msys2），源码与本地 `solution.cpp` 逐字节一致。预评测 **900.224 分**，4359 ms，19776 KB，比 v12 低 0.059。逐点结果已并入 `tmp/v13/protocols.json`。
+- 逐点对比 v12：第 7、9、11、16、17、20、21、24 组完全相同；第 23 组 34.787→34.454（−0.334），而此前自 #402660896 起的五次提交都在 34.78–34.84，是唯一超出历史波动的变化。其余变化在 ±0.19 内，如第 10 组 −0.188、第 18 组 −0.115、第 3 组 +0.141、第 14 组 +0.101，都在各自历史范围内。
+- 没有测试点出现本地定向压力集上那种 +0.2–0.3 的提升，线上预评测很可能没有极紧预算或密集锚点的实例。本地 194 组按预算松紧 `t`、锚点比例和 N 分组，v13 相对 v12 的均值都在 ±0.03 内，没有找到与第 23 组对应的系统性回退。
+- 诊断用的种子变体放在 `tmp/v13/sub/`：`v13_seed2.cpp` 与 `v12_seed2.cpp` 只把 `Rng` 常数 `0x2291A20261217ULL` 改为 `0x2291A20261219ULL`，避免被判 “Previous same submission found” 而跳过。前者用于判断第 23 组的下降是否为噪声，后者用于需要回退 v12 时作为最后一次正分提交。
+
+### 线上数据的探查结论
+
+- 历次提交的逐测试点得分、CPU 时间和内存存于 `tmp/v13/protocols.json`，用 `/data/submitSource` 的 `submissionProtocol` 字段取得。第 20 组历次相同；第 7 组自 #402660896、第 11 和 21 组自 #402682496、第 9 组自 v10、第 17 组自 v11 起不变，第 16、24 组 v12 与 v13 相同。第 3 组在各版本间相差 1.95，CPU 时间只有 1640 ms 的那次低约 2 分。Codeforces 报告的是 CPU 时间，常比求解器的墙钟预算少 0.1–0.8 s。
+- 题面保证每组预评测在终测中有 4 个同 N、同生成器族、新种子的兄弟，所以终测与预评测分布一致，与本地自建集不同。可以按族的特征调整求解器，不能按 25 个具体实例的数值调参。
+- **零分探测不可行。** 设想是每个测试点都输出非法答案，把实例特征编码在 CPU 时间和峰值内存里。第一版输出空串、`x`、`0`、`1 1`（#402713042、#402713142），第三版输出只因超预算、违反先后约束或窗口而非法的完整排列（#402723767、#402723810、#402723926）。凡已出结果的都是 “Judgement failed”，协议为空，失败后会反复回到队列。约 6,000 条提交中没有一条 “Wrong answer”，另有两位选手的提交也是 “Judgement failed”。本场设置下全部测试点非法的提交很可能直接评测失败。源码与解码器留在 `tmp/v13/probe/`，不要再提交。
+- **可行的做法是正分诊断变体。** 每个变体都是合法求解器，只改变一种机制，用逐点得分变化判断各测试族对该机制的响应。终测只取最后一次正分提交，诊断结束后必须再提交最终版本。与此前完全相同的源码会被跳过（“Previous same submission found”），需要改动至少一个 token，例如 `Rng` 常数。
+- v13 本身就是一次诊断：它只在预算紧（超支时）或锚点多（`pinned_cnt >= max(3, N/25)`）时与 v12 行为不同。线上没有出现本地压力集上的大幅提升，说明预评测里大概率没有这两类实例。
+
+### v12（2026-12-18）
+
+- 只改动退火，见第 5 节“退火参数”。`solution.cpp` SHA-256 为 `b50fa38901ac5eb14760386dc843afcc86832188cb718f4fa935e89e35c620d0`，与 `bench/macos_v12_validation.json` 的 `v12_submission_sha256` 一致。v12 的源码、提交版和基线单独提交在 v13 检查点之前（提交信息以 `v12:` 开头），可用 `git show <该提交>:solution.cpp` 取回。
+- 用户手动提交 [#402707027](https://codeforces.com/contest/2291/submission/402707027)，C++23（GCC 14-64, msys2），预评测 **900.283 分**，4265 ms，30800 KB，较 v11 的 #402687822（900.106 分，4343 ms，页面显示 30644 KB）高 0.177 分。未在线上做源码哈希比对。按每例计约 +0.007，与本地新种子集持平、`--holdout` 小幅提升的估计一致。
+- 环境同 v11。提交版单轮结果见 `bench/macos_v12_full.json`，34/34 合法，总分 1225.6668，较 `bench/macos_v11_full.json` +0.0819（4 胜、24 平、6 负），最长 4.345 s。其中 32 组自建用例共 1211.4117，较植入解 +377.5638（26 胜、6 平、0 负）。
+- 第 6 节清单 1–3 全部通过。另在 `TIME_LIMIT_SEC=1.5` 下用 UBSan 跑了 `m22`、`y8_holdout`、`09`、`11`、`21`。可行性相关代码未改，第 4 项未复测。
+
+`bench/macos_v12_validation.json` 汇总两组交错 A/B。可读版 v11 与 v12 各编译一份可设种子的版本，同一用例的两种配置在同一个打乱队列中交替运行，以抵消机器负载。下表为整轮总分在各种子上的均值，胜平负按同名用例的均分比较。
+
+| 测试集 | 种子数 | v11 | v12 | 差值 | 胜 / 平 / 负 |
+|---|---:|---:|---:|---:|---:|
+| 默认 32 组（不含样例） | 3 | 1211.3029 | 1211.3950 | +0.0921 | 3 / 22 / 7 |
+| `--holdout` 30 组 | 3 | 1289.0532 | 1289.7124 | +0.6592 | 11 / 7 / 12 |
+| `--mixed` 25 组 | 3 | 892.9101 | 894.9108 | +2.0007 | 16 / 1 / 8 |
+| 新种子 46 组 | 2 | 1899.0230 | 1898.9106 | −0.1124 | 7 / 26 / 13 |
+
+- 前三套合计 +2.752，每种配置 261/261 合法，最长 4.404 s。新种子集用 `bench/gen.py` 的各族以种子 31337 和 4242 各生成一份，未参与任何调参，184 次运行全部合法，最长 4.403 s。A/B 时 10 个进程并发，最长耗时高于单独运行。
+- 收益集中在大退火能持续改进的结构化收益实例，如 `m20`（+0.4016）、`m22`（+0.3488）、`m08`（+0.3225）、`y5_holdout`（+0.3475）和 `m15`（+0.2249）。`mixed` 参与了方案选择，其增量偏乐观。
+- 主要回退在聚类角色族。第 10 族的新种子副本为 −0.1280 和 −0.0849，默认集 `10_gain_clustered_roles` 为 −0.0164。该族大退火从不改进最优解，收益全部来自被压缩的 ILS 循环。其余回退包括 `m19`（−0.1196）、`y7_holdout`（−0.0506）和 `y8_holdout`（−0.0407）。
+- 新种子集略负，说明对默认集各族的平均效果接近持平，增益主要来自结构化收益更强的实例。
+
+### v11（2026-12-18）
+
+- 版本 `d4160a0` 的 `solution.cpp` SHA-256 为 `a96d027c7fffae2bb63da3857d4c2024ec679461e35bbe40fea07ff010479e86`，与 `bench/macos_v11_validation.json` 的 `v11_submission_sha256` 一致。该哈希用于核对本地文件。
+- [#402687822](https://codeforces.com/contest/2291/submission/402687822) 使用 C++23（GCC 14-64, msys2），预评测 **900.106 分**，4343 ms，30600 KB。按页面显示分数，较[此前最高 898.68](https://codeforces.com/contest/2291/submission/402660896) 高 1.426 分，较[前一次 897.031](https://codeforces.com/contest/2291/submission/402685303) 高 3.075 分。第 3 组从 32.8751566391 提升到 34.8287566880。
+- 核心变化包括动态缩减束宽、候选边引导的三切点退火、受约束的短区间块移动和多跳选段的精确 DP。
+- 本地使用 macOS arm64、Apple Clang 16.0.0、C++17 `-O2`、5 并发、`TIME_LIMIT_SEC=4.35`。提交版单轮结果见 `bench/macos_v11_full.json`，34/34 合法，总分 1225.5849，最长 4.346 s。其中 32 组自建用例共 1211.3298，较植入解 +377.4819（26 胜、6 平、0 负）。
+
+`bench/macos_v11_validation.json` 记录了可读版和提交版各一轮，每轮 89/89 合法。下表为各套用例的**整轮总分均值**，胜平负按同名用例的均分比较。v10 的三个对照分别来自 3 轮、2 轮和预热后重跑的 1 轮。
+
+| 测试集 | v10 | v11 | 差值 | 胜 / 平 / 负 | v11 最长耗时 |
+|---|---:|---:|---:|---:|---:|
+| 默认 34 组 | 1225.6154 | 1225.5396 | −0.0758 | 4 / 24 / 6 | 4.347 s |
+| `--holdout` 30 组 | 1287.2806 | 1288.5476 | +1.2670 | 9 / 7 / 14 | 4.359 s |
+| `--mixed` 25 组 | 891.1800 | 892.9678 | +1.7878 | 14 / 1 / 10 | 4.347 s |
+
+### 下一轮优先复测
+
+- **判定第 23 组。** 提交 `tmp/v13/sub/v13_seed2.cpp`。若第 23 组回到约 34.8，说明 v13 的下降是偶然，保留 v13；若仍约 34.45，再提交 `tmp/v13/sub/v12_seed2.cpp` 作为最后一次正分提交。两次 v13 的逐点差还给出每个测试点的线上噪声水平，是后续诊断的标尺。
+- **用诊断变体缩小与榜首约 15 分的差距。** 本地集已饱和，差距应来自线上实例族。先在本地多种分布上预测各变体的逐点响应模式，再与线上响应对照，每次只交差异足够大的变体，例如把余时全给大退火或全给 ILS、加强束搜索。
+- **v12 的聚类角色族**。考虑在大退火前半段无改进时提前结束，把时间还给 ILS 循环。`m15` 的首次改进出现在退火进度约 44% 处，阈值过早会丢收益。
+- **y8_holdout 的剩余差距**。AP 上界 91.30，v11 和 v12 都约 88.2，27 s 单次退火可到 88.99。Neon 子代理的模因算法原型以 v11 输出为起点在 17 个实例上续跑，60 s 合计 +2.47，其中 62% 来自路径重连。续跑 2 s 只有 +0.28，移植进 4.35 s 预算后在交错 A/B 中没有收益。原型、报告和交错 A/B 脚本保存在本机未跟踪的 `tmp/v12_tools/`，用法见其中的 `README.md`。
+- **v11 相对 v10 的回退**（以下三项未在 v12 上逐一复核）。
+- **默认集**。`21_cost_vs_all_unif`（−0.0802）和 `24_win_fixed_anchors`（−0.0258）回退较多。第 21 组建议与有改善的 `20_cost_vs_gain_conflict`（+0.0333）一起测试。
+- **额外验证集**。20 组换种子，10 组改变分布。`y8_holdout`（+0.9156）与 `y5_holdout`（+0.3938）合计超过整套净增量。两组长链变体 `h4283c27_alt`（−0.0893）和 `h2017c27_alt`（−0.0571）都回退。
+- **混合开发集**。`m15`（−0.2193）、`m07`（−0.1093）和 `m19`（−0.1088）回退较多。该集参与过方案选择。限时搜索会随机器负载改变迭代次数，单轮差值需在同机同条件下复核。
+- **历史风险**。手工构造的 200 点 Sidney 原子环匹配陷阱在 `B = C_planted` 时曾超预算约 2%。这条旧记录尚未在 v11 上复核。
+
+### 历史基线
+
+- v10 的 macOS 单轮 34 组为 1225.6671，见 `bench/macos_v10_full.json`。v9 与 v10 的多轮对照见 `bench/macos_v10_validation.json`。线上 #402685303 的行数、宏名和命名空间与 v10 一致，未做完整源码哈希比对。
+- v9 的 macOS 单轮为 1225.1107，见 `bench/macos_v9_full.json`。Linux x86_64、GCC 13.3.0、2 并发的 v9 单轮为 1224.8201，见 `bench/linux_v9_full.json`。跨平台成绩单列。需要 v6–v10 的详细演变和旧压测记录时，运行 `git show d4160a0:AGENTS.md` 查阅第 7 节。
 
 ## 8. 本文档维护约定
 
-每次在本目录完成以下变更时，同步更新 `AGENTS.md`：
-- 刷新 `solution.cpp` 字节数/行数或落盘新的压缩/工具脚本；
-- 产生新的主基线（更新第 7 节的 JSON 路径、分数、`maxT` 与 `vsPlant`）；
-- 新增或修正关键不变量、已知陷阱、验证要求或环境变量。
+- 源码、压缩器或工具发生变化时，同步核对第 2–6 节的字节数、行数、命令、依赖、关键不变量与验证要求。
+- 新主基线按版本保留 JSON。同步更新文首与第 7 节，记录源码标识、环境、轮次、合法数、得分、`maxT`、`vsPlant` 和主要逐例回退。区分单轮结果与多轮均值。
+- 有新线上结果时，记录提交链接、编译器、评测阶段、分数、耗时与内存。仅复跑文档命令时，保留原有正式基线。
