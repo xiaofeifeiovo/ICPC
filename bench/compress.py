@@ -199,6 +199,43 @@ def compress_for_loops(toks: list[str], macro_names: dict[str, str]) -> list[str
     i = 0
     n = len(toks)
     while i < n:
+        # Pattern: ID . begin ( ) , ID . end ( )
+        if (
+            i + 9 <= n
+            and "allv" in macro_names
+            and ID_RE.match(toks[i])
+            and toks[i + 1] == "."
+            and toks[i + 2] == "begin"
+            and toks[i + 3] == "("
+            and toks[i + 4] == ")"
+            and toks[i + 5] == ","
+            and toks[i + 6] == toks[i]
+            and toks[i + 7] == "."
+            and toks[i + 8] == "end"
+            and i + 10 < n
+            and toks[i + 9] == "("
+            and toks[i + 10] == ")"
+        ):
+            out.extend([macro_names["allv"], "(", toks[i], ")"])
+            i += 11
+            continue
+        # Pattern: for ( int ID : EXPR )
+        if (
+            i + 7 < n
+            and toks[i] == "for"
+            and toks[i + 1] == "("
+            and toks[i + 2] == "int"
+            and ID_RE.match(toks[i + 3])
+            and toks[i + 4] == ":"
+            and "forr" in macro_names
+        ):
+            var = toks[i + 3]
+            r1 = extract_expr(i + 5, ")")
+            if r1 is not None and r1[0] and "," not in r1[0]:
+                e1, p1 = r1
+                out.extend([macro_names["forr"], "(", var, ","] + e1 + [")"])
+                i = p1 + 1
+                continue
         # Pattern: for ( int ID = EXPR1 ; ID OP EXPR2 ; ++/-- ID )
         if (
             i + 12 < n
@@ -257,31 +294,63 @@ def compress_for_loops(toks: list[str], macro_names: dict[str, str]) -> list[str
     return out
 
 
-def wrap_tokens_to_lines(toks: list[str], max_col: int = 210) -> list[str]:
+def wrap_tokens_to_lines(toks: list[str], max_col: int = 280) -> list[str]:
+    """Wrap tokens into lines <= max_col while preferring breaks after ';', '}', '{'
+    so GCC never emits -Wmisleading-indentation across line breaks."""
     lines = []
     cur = []
     cur_len = 0
     prev = ""
+    last_safe = -1  # index in cur right after ';', '}', or '{'
+    last_safe_len = 0
     for t in toks:
         sp = 1 if (prev and needs_space(prev, t)) else 0
-        # Prefer breaking after ';' or '}' or '{' when nearing max_col
         if cur and cur_len + sp + len(t) > max_col:
-            lines.append("".join(cur))
-            cur = [t]
-            cur_len = len(t)
-            prev = t
-        else:
-            if sp:
-                cur.append(" ")
-                cur_len += 1
-            cur.append(t)
-            cur_len += len(t)
-            prev = t
-            if cur_len >= max_col - 25 and t in (";", "}", "{"):
+            if last_safe >= 0:
+                lines.append("".join(cur[: last_safe + 1]))
+                rest = cur[last_safe + 1 :]
+                if rest and rest[0] == " ":
+                    rest = rest[1:]
+                cur = rest
+                cur_len = sum(len(x) for x in cur)
+                prev = cur[-1] if cur else ""
+                last_safe = -1
+                last_safe_len = 0
+                sp = 1 if (prev and needs_space(prev, t)) else 0
+                if cur and cur_len + sp + len(t) > max_col:
+                    lines.append("".join(cur))
+                    cur = [t]
+                    cur_len = len(t)
+                    prev = t
+                    if t in (";", "}", "{"):
+                        last_safe = 0
+                        last_safe_len = cur_len
+                    continue
+            else:
+                lines.append("".join(cur))
+                cur = [t]
+                cur_len = len(t)
+                prev = t
+                if t in (";", "}", "{"):
+                    last_safe = 0
+                    last_safe_len = cur_len
+                continue
+        if sp:
+            cur.append(" ")
+            cur_len += 1
+        cur.append(t)
+        cur_len += len(t)
+        prev = t
+        if t in (";", "}", "{"):
+            last_safe = len(cur) - 1
+            last_safe_len = cur_len
+            if cur_len >= max_col - 25:
                 lines.append("".join(cur))
                 cur = []
                 cur_len = 0
                 prev = ""
+                last_safe = -1
+                last_safe_len = 0
     if cur:
         lines.append("".join(cur))
     return lines
@@ -300,6 +369,8 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
         "forlt": "__LOOP_FORLT__",
         "forle": "__LOOP_FORLE__",
         "forge": "__LOOP_FORGE__",
+        "forr": "__LOOP_FORR__",
+        "allv": "__LOOP_ALLV__",
     }
     toks_with_loops = compress_for_loops(body_toks, sentinel_loops)
     id_counts = collections.Counter(t for t in toks_with_loops if ID_RE.match(t))
@@ -324,7 +395,7 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
                 return cand
 
     kw_alias_candidates = [
-        "int", "double", "return", "false", "true", "bool", "for", "else",
+        "if", "int", "double", "return", "false", "true", "bool", "for", "else",
         "const", "auto", "vector", "pair", "void", "static", "inline",
         "continue", "break", "push_back", "emplace_back", "begin", "end",
         "size", "first", "second", "min", "max", "sizeof", "long", "while",
@@ -332,7 +403,10 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
         "memset", "sort", "nth_element", "struct", "constexpr",
         "__builtin_ctzll", "__builtin_popcountll", "__builtin_ctz",
         "__builtin_popcount", "size_t", "uint8_t", "uint16_t", "uint32_t",
-        "int16_t", "int32_t", "clamp", "reverse", "rotate", "fill", "iota",
+        "int8_t", "int16_t", "int32_t", "int64_t", "uint64_t",
+        "clamp", "reverse", "rotate", "fill", "iota", "array", "assign",
+        "front", "back", "move", "make_pair", "fabs", "sqrt", "log", "exp",
+        "llabs", "abs", "llround", "expl",
     ]
 
     # Optimal 1-char vs 2-char slot allocation depends ONLY on occurrence count!
@@ -384,6 +458,8 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
         "forlt": lambda m: f"#define {m}(i,a,b) for(int i=(a);i<(b);++i)",
         "forle": lambda m: f"#define {m}(i,a,b) for(int i=(a);i<=(b);++i)",
         "forge": lambda m: f"#define {m}(i,a,b) for(int i=(a);i>=(b);--i)",
+        "forr": lambda m: f"#define {m}(i,v) for(int i:v)",
+        "allv": lambda m: f"#define {m}(v) v.begin(),v.end()",
     }
     for k, m in loop_macro_names.items():
         loop_defs.append(loop_templates[k](m))
@@ -452,9 +528,59 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
 
     # Layer-2 (and at most Layer-3 if needed) phrase macros — fast exact-savings greedy selector
     phrase_defs = []
+    phrase_items: list[tuple[str, list[str]]] = []
     macro_depth = {m: 1 for m in layer1_macros}
     fn_macros = set(loop_macro_names.values())
     lf, crlf, text = measure(toks, phrase_defs)
+
+    phrase_exp: dict[str, list[str]] = {}
+    for _k, _v in kw_macro_map.items():
+        phrase_exp[_v] = [_k]
+    for _k, _v in loop_macro_names.items():
+        phrase_exp[_v] = ["for", "(", ")"] if _k != "allv" else ["v", ".", "begin", "(", ")", ",", "v", ".", "end", "(" , ")"]
+
+    def expand_seq(seq: tuple[str, ...] | list[str]) -> list[str]:
+        out = []
+        for t in seq:
+            if t in phrase_exp:
+                out.extend(phrase_exp[t])
+            else:
+                out.append(t)
+        return out
+
+    def key_has_inner_semi(key: tuple[str, ...]) -> bool:
+        """True iff expanded key contains a top-level ';' followed by non-'}'/';' tokens."""
+        exp = expand_seq(key)
+        pdepth = 0
+        bdepth = 0
+        for idx_k, tk in enumerate(exp):
+            if tk == "(":
+                pdepth += 1
+            elif tk == ")":
+                if pdepth > 0:
+                    pdepth -= 1
+            elif tk == "{":
+                bdepth += 1
+            elif tk == "}":
+                if bdepth > 0:
+                    bdepth -= 1
+            elif tk == ";" and pdepth == 0 and bdepth == 0:
+                if idx_k > 0 and any(x not in ("}", ";") for x in exp[idx_k + 1 :]):
+                    return True
+        return False
+
+    def occ_stmt_safe(cur_toks: list[str], idx: int, key: tuple[str, ...], inner_semi: bool) -> bool:
+        if not inner_semi:
+            return True
+        exp = expand_seq(key)
+        if not exp or exp[0] == ")":
+            return False
+        if idx == 0:
+            return True
+        prev_exp = expand_seq([cur_toks[idx - 1]])
+        if prev_exp and prev_exp[-1] in (")", "else"):
+            return False
+        return True
 
     def run_phrase_pass(max_allowed_depth: int, min_save: int, max_len: int, max_added: int):
         nonlocal toks, lf, crlf, text
@@ -506,6 +632,11 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
 
             scored = []
             for ub, key, idxs in cands[:600]:
+                inner_semi = key_has_inner_semi(key)
+                if inner_semi:
+                    idxs = [idx for idx in idxs if occ_stmt_safe(toks, idx, key, True)]
+                    if len(idxs) < 2:
+                        continue
                 rep = join_tokens(list(key))
                 if len(rep) <= alias_len + 1:
                     continue
@@ -531,10 +662,11 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
                 L = len(key)
                 cur_n = len(toks)
                 cur_spans = compute_fn_spans(toks)
+                inner_semi = key_has_inner_semi(key)
                 idxs = []
                 i = 0
                 while i + L <= cur_n:
-                    if tuple(toks[i : i + L]) == key and span_safe(cur_spans, i, L):
+                    if tuple(toks[i : i + L]) == key and span_safe(cur_spans, i, L) and occ_stmt_safe(toks, i, key, inner_semi):
                         idxs.append(i)
                         i += L
                     else:
@@ -554,6 +686,8 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
 
                 mname = alloc_name()
                 phrase_defs.append(f"#define {mname} {rep}")
+                phrase_items.append((mname, list(key)))
+                phrase_exp[mname] = expand_seq(key)
                 macro_depth[mname] = 1 + max((macro_depth.get(t, 0) for t in key), default=0)
                 idx_set = set(idxs)
                 new_toks = []
@@ -576,17 +710,51 @@ def compress(src_path: Path, dst_path: Path, target_crlf: int = 62800) -> dict:
 
     # First try strictly depth <= 2 (max_len=22 captures long repeated formulas in ONE macro!).
     # Only allow depth 3 if strictly needed to hit target_crlf.
-    run_phrase_pass(max_allowed_depth=2, min_save=4, max_len=22, max_added=320)
+    run_phrase_pass(max_allowed_depth=2, min_save=4, max_len=22, max_added=340)
     if crlf > target_crlf:
-        run_phrase_pass(max_allowed_depth=3, min_save=3, max_len=22, max_added=160)
+        run_phrase_pass(max_allowed_depth=3, min_save=1, max_len=22, max_added=320)
 
-    # If still slightly above 64,200 CRLF, widen lines slightly to 400 (still < half old 867!)
-    if crlf >= 64200:
-        body_lines = wrap_tokens_to_lines(toks, max_col=400)
-        all_lines = new_preamble + kw_defs + loop_defs + phrase_defs + body_lines
-        text = "\n".join(all_lines) + "\n"
-        lf = len(text.encode("ascii"))
-        crlf = lf + len(all_lines)
+    # Optimal post-phrase bijective 1-char/2-char reassignment over all allocated short names
+    alloc_set = (
+        {noinl_short}
+        | set(user_map.values())
+        | set(kw_macro_map.values())
+        | set(loop_macro_names.values())
+        | {m for m, _ in phrase_items}
+    )
+    final_cnt = collections.Counter(t for t in toks if t in alloc_set)
+    for m, rhs in phrase_items:
+        final_cnt[m] += 1
+        for t in rhs:
+            if t in alloc_set:
+                final_cnt[t] += 1
+    for m in kw_macro_map.values():
+        final_cnt[m] += 1
+    for m in loop_macro_names.values():
+        final_cnt[m] += 1
+    final_cnt[noinl_short] += 3
+
+    ordered_alloc = sorted(alloc_set, key=lambda x: (-final_cnt[x], x))
+    pool = sorted(alloc_set, key=lambda x: (len(x), x))
+    perm = dict(zip(ordered_alloc, pool))
+
+    new_preamble = []
+    noinl_final = perm[noinl_short]
+    for line in preamble_lines:
+        s = line.strip()
+        if not s:
+            continue
+        new_preamble.append(line.replace("NOINL", noinl_final))
+    kw_defs = [f"#define {perm[alias]} {orig_kw}" for orig_kw, alias in kw_macro_map.items()]
+    loop_defs = [loop_templates[k](perm[m]) for k, m in loop_macro_names.items()]
+    phrase_defs = [
+        f"#define {perm[m]} {join_tokens([perm.get(t, t) for t in rhs])}"
+        for m, rhs in phrase_items
+    ]
+    toks = [perm.get(t, t) for t in toks]
+
+    # Keep line length strictly <= 280 chars per AGENTS.md GCC compile-speed invariant!
+    lf, crlf, text = measure(toks, phrase_defs)
 
     dst_path.write_text(text, encoding="ascii")
     return {
