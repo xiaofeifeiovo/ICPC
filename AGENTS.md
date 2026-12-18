@@ -1,0 +1,134 @@
+# AGENTS.md — Codeforces 2291A 工作区指南
+
+本目录用于开发、评测与维护 **Codeforces 2291A: Multi-Agent Collaboration Routing**（ICPC 2026 Online Challenge 2 powered by Huawei）的单文件 C++17 求解器。
+
+## 1. 题目与硬性约束
+
+- **评测限制**：单组输入，`5.0s`、`256 MB`、单线程 stdin/stdout、单文件 C++。
+- **源码体积上限**：Codeforces 限制 **65,536 字节（64 KB）**。网页粘贴会将 `\n` 转为 `\r\n`，因此 `solution.cpp` 必须同时满足 **LF 与 CRLF 均严格 `< 65,536` 字节**（`bytes + lines < 65536`）。
+- **核心模型**：
+  - `1 <= N <= 500`，`0 <= M <= 5000` 条 DAG 有向边（`pos(u) < pos(v)`），位置窗口 `l_i <= pos(i) <= r_i`。
+  - `Q_i, S_{i,j}, R_{i,j}` 为至多 3 位小数，求解器内按 `×1000` 存为精确整数；`S, R` 非对称。
+  - 预算约束 `Cost <= B`（`B <= 10^15`，`Cost <= 6.36e13 << INT64_MAX`）。
+  - 得分：`Points = 100 * quality * exp(-Cost/B) * exp(-0.002 * E)`（`U == 0` 时 `quality = 1`，否则 `(Q+G)/U`；非法/TLE/MLE/RE 记 0）。
+- **题面来源**：已保存在本地 `Problem - A - Codeforces.html`。Codeforces 有 Cloudflare 挑战，**禁止**尝试绕过。
+
+## 2. 目录结构与修改规范
+
+| 路径 | 角色 | 修改规则 |
+|---|---|---|
+| `solution_readable.cpp` | **唯一可读源码真源**（159,946 B，3,043 行） | 所有算法/Bug 修改必须在此进行 |
+| `solution.cpp` | **直接提交版**（63,775 B LF / 64,373 B CRLF，598 行） | 禁止手工编辑；必须由 `python3 bench/compress.py` 从 `solution_readable.cpp` 无损生成并验证等价性 |
+| `solution` | `solution.cpp` 编译产物（默认 `TIME_LIMIT_SEC = 4.35`） | 修改源码后重编 |
+| `local_scorer` | 官方评分器二进制 | 如需重编，从 `files/local_scorer.cpp` 编译 |
+| `samples/` | 官方样例 `sample{1,2}.{in,out}` | 只读 |
+| `bench/` | `compress.py`、`gen.py`、`run.py`、`manifest.json`、32 组 `cases/` 及 `*.json` 日志 | 可新增评测 JSON；勿随意覆盖既有基线 |
+| `Problem - A - Codeforces.html`、`Problem - A - Codeforces_files/`、`files/local_scorer.cpp`、`problem-a-local_scorer.zip` | 原始文件 | **只读，严禁修改或删除** |
+
+> **注**：无损压缩脚本已落盘至 `bench/compress.py`，修改 `solution_readable.cpp` 后直接运行 `python3 bench/compress.py` 即可重新生成 `solution.cpp` 并自动完成 `g++ -E -P` token 级双射等价校验。
+
+## 3. 常用命令
+
+```bash
+# 从 solution_readable.cpp 重新生成提交版并校验双射等价
+python3 bench/compress.py
+
+# 编译提交版（默认 TIME_LIMIT_SEC=4.35；快测用 -DTIME_LIMIT_SEC=1.8，超时压测用 0.08）
+g++ -O2 -std=c++17 -Wall -Wextra -Wshadow solution.cpp -o solution
+
+# 重编官方评分器
+g++ -O2 -std=c++17 files/local_scorer.cpp -o local_scorer
+
+# macOS 预热（重要：新编译的未签名二进制首次运行会被 Gatekeeper 拖慢约 1s，计时前必跑）
+./solution < bench/cases/01_edge_n1_q0.in > /dev/null
+
+# 单例运行与官方打分
+./solution < samples/sample1.in > /tmp/out && ./local_scorer samples/sample1.in /tmp/out
+
+# 全量 34 组基准评测（2 样例 + 32 bench），对比当前基线
+python3 bench/run.py ./solution --workers 6 --timeout 10.0 \
+  --json bench/new_full.json --compare bench/sol_final_full.json
+
+# 1.8s 快测（对比 v5.1 快测基线）与子集过滤
+python3 bench/run.py /tmp/sol_fast --workers 6 --timeout 8.0 \
+  --json bench/new_fast.json --compare bench/sol_v51_fast.json
+python3 bench/run.py ./solution --filter 14_risk
+
+# 检查提交体积（需 bytes + lines < 65536）
+wc -lc solution.cpp
+
+# 静态可移植性检查（要求全部 0 警告）
+g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
+g++ -O2 -std=c++20 -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
+g++ -O2 -std=gnu++17 -D_GNU_SOURCE -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
+g++ -O2 -std=gnu++20 -D_GNU_SOURCE -Wall -Wextra -Wshadow -fsyntax-only solution.cpp
+g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -pedantic -fsyntax-only solution.cpp
+g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -fsigned-char -fsyntax-only solution.cpp
+
+# UBSan + libc++ 硬化检查（注意：不要用 -fsanitize=address，本机 macOS 下 ASan 启动即 abort）
+g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
+  -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
+  -DTIME_LIMIT_SEC=0.12 solution.cpp -o /tmp/sol_ubsan
+```
+
+## 4. 环境、压缩与可移植性注意
+
+- **编译器差异**：本机为 macOS `arm64`，`g++` 实际为 **Apple Clang 16.0.0**（未安装 GNU GCC 13/14）。Codeforces 判题机为 GNU GCC，因此：
+  - 保持显式标准头文件（含 `<cstdlib>` 给 `llabs`/`abs`），不使用 `<bits/stdc++.h>`、`__int128` 或未含 `<climits>` 的 `INT64_MAX`。
+  - 始终使用 `std::move`（不要写未限定的 `move`）。
+  - 避免全局变量名与 `using namespace std;` 下标准库符号冲突。
+- **无损压缩硬规则**（`solution_readable.cpp` -> `solution.cpp`）：
+  - **严格在 token 列表上替换**，严禁对源码做原始字符串 `.replace()`（易粘连相邻标识符）。
+  - 必须使用纯标准 C++17 与纯 ASCII，禁止混淆解压/二进制块。
+  - 所有 `#define` 必须放在**全部 `#include` 与 `#ifndef TIME_LIMIT_SEC ... #endif` 之后**，且不得重定义 C++ 关键字或标准库符号。
+  - 禁用以 `_` 开头或含 `__` 的保留宏/标识符，禁用 `L, R, u, U, u8, I`，禁用 POSIX/glibc `<cmath>`/`<ctime>` 全局符号 `j0, j1, jn, y0, y1, yn, tm` 及 `unix, linux, WIN32`。
+  - 封装 `for (int i = a; i < b; ++i)` 宏时，仅在 `b` 不含顶层低优先级运算符（优先级 `<=` 关系运算符，如 `&&, ||, ?:, ,`）时替换。
+  - 每次生成后**必须**用 `g++ -E -P` 校验去头文件后的 token 级等价双射，并在确定性用例（`sample1, sample2, 01–05, 22, 30`）上确认与 `solution_readable.cpp` 输出一致。
+
+## 5. 求解器关键不变量与历史踩坑
+
+- **不变量**：
+  - `try_best` 与 `try_best_chk` 在写入 `best_pi` 前必须经过 `eval_orig` 全量校验。
+  - `FastIn` 在 `main()` 中保持 `static`，避免占用栈空间；`Dinic` 保持局部作用域后再递归。
+  - `propagate` 循环条件必须保留 `it == 0 || elapsed_sec() < tcap`，防止输入读取卡顿跳过首轮传播。
+  - `build_edf` 在 `no_constraints || no_win` 时跳过 `edf_check`（用 `min_element`）；其余情况每 4 次 oracle 检查 `elapsed_sec() > tcap`，且所有调用点必须传 `tcap`。
+  - Phase 0 仅在 `st.cost <= B && try_best_chk(st.pi)` 时提前退出；`!inits[idx].ok` 直接走 `soft_feas_sa`。
+  - 保留 `compute_sidney` 主阶段至少 `0.35s` 上限（否则 `18_cost_sidney_trap_dag` 可能失最优）。
+  - **CF GCC 13 编译速度不变量**（防止 CF `C++20 (GCC 13-64)` 出现 `Compilation process timed out.`）：
+    - 使用命名 `namespace sol`（勿改回匿名 `namespace {}`），并在大/中层非热叶函数上保留 `NOINL`（GCC 下展开为 `__attribute__((noinline, noclone))`），避免 GCC `-O2` 将全文件跨函数 mega-inline / IPA-CP 克隆进 `main()`。
+    - 保持 `build_edf`、`solve_parametric_dp` 为普通函数指针接口（勿改回函数模板），保持 `sort`/`nth_element` 统一复用 `pair<double, int>` 默认 `<`，不引入 `<queue>`，保持 `main()` / `phase_ap` / `run_lns` 分块拆函数。
+    - 压缩器 `bench/compress.py` 保持宏嵌套深度 `<= 3` 与单行长度 `<= 280` 字符，且短语宏不得在函数式循环宏调用 `fn(...)` 内部起止。
+- **已验证无效或曾导致回退的做法（勿重引入）**：
+  - 用 `std(w)` 替代 `top_edge_gain`（在稀疏的 `14_risk_planted_safe` 上偏小约 10 倍）。
+  - 放大 `win_pen` 或覆盖 `ap_seed_pure`。
+  - 将双峰 `(0, 1)` 节点全部抽离插入固定空隙（弱于当前的最佳亲和分带 + 2 轮 EM）。
+  - 在遍历 `inits` 时调用 `add_c`（迭代器失效）；或在 `cand_3opt` 中遗漏 `p < a` 分支。
+
+## 6. 修改后的最小验证清单
+
+1. 全标准 0 警告编译（含 `gnu++17/20 -D_GNU_SOURCE`、`-pedantic`、`-fsigned-char`）。
+2. `wc -lc solution.cpp` 确认 LF 与 CRLF 均 `< 65,536` 字节；若改动了源码，完成 `g++ -E -P` 等价校验。
+3. UBSan + `_LIBCPP_HARDENING_MODE_EXTENSIVE` 覆盖 `sample1, sample2` 与 `01, 04, 14, 17, 18, 22, 24, 27, 28, 30, 32`（0 错误、空 stderr、全 `valid: yes`）。
+4. 若触及 `build_edf` / `propagate` / Phase 0，在 `-DTIME_LIMIT_SEC=0.08` 下复测 `N=500` slack-1 对抗用例（含紧预算与强制耗尽 Phase 0 的 `B=1`）。
+5. 预热后跑完 34 组 `bench/run.py`（`34/34` 合法、`maxT <= 4.4s`），并在清理 `/tmp` 与根目录临时二进制/产物（如 `solution_*`、`*.dSYM`）后提交结果。
+
+## 7. 当前基线与已知差距
+
+- **基线记录**（2026-12-17，`bench/sol_v6_full.json`，`TIME_LIMIT_SEC = 4.35`，`solution.cpp` 63,775 B LF / 64,373 B CRLF，编译加速版）：
+  - `ALL-34`：`34/34` 合法，`sum = 1218.8090`，`maxT = 4.346s`，`meanT = 3.195s`（前序无 `NOINL` 基线 `bench/sol_final_full.json` 为 `1219.0155`）。
+  - `BENCH-32`：`32/32` 合法，`sum = 1204.5539`，`vsPlant = +370.7059`（`25W/6T/1L`，planted `833.8479`，`UB = 1488.78`）。
+  - 确定性/精确用例：`sample1, sample2, 01–05, 22, 30`（`0.004–0.028s`），以及达精确 UB 的 `16_cost_pure_unif`（`19.3104`）与 `18_cost_sidney_trap_dag`（`18.5042`）。
+  - 编译耗时（本机 Apple Clang `-O2 -std=c++20`）：`solution.cpp` 从 `3.225s` 降至 `1.944s`（`-40%`），预处理从 `0.183s` 降至 `0.091s`，单函数峰值优化耗时从 `218 ms`（`main`）降至 `38.2 ms`（`5.7x`）。
+  - 峰值内存：`32_all3_balanced_n500_b.in` 实测 RSS `14.58 MB`。
+  - 历史快测进展（`1.8s` `BENCH-32`）：`v1 1197.0199` -> `v2 1199.3762` -> `v3 1201.5937` -> `v4 1203.2724` -> `v5 1203.5766` -> `v5.1 1202.8201` -> `v6 1203.8743`。
+- **已知差距 / 潜在改进点**：
+  - `14_risk_planted_safe`：`65.5952` vs planted `66.0422`（`-0.4470`，`Risk = 10.89`），是唯一低于植入解的用例。
+  - `28_dag_max_m5000_sparse_s`：因 1 个固定节点触发 `has_pinned = true`，当前跳过了 gap-insertion 与 `ruin_recreate`（若继续提分可细化为按固定节点数判断，注意勿破坏 `24_win_fixed_anchors`）。
+  - 极端手工构造的 200 点 Sidney 原子环匹配陷阱且严格 `B = C_planted` 时，修复前压测启发式可能仍超预算约 2%（已保证不会在 `build_edf` 超时）。
+
+## 8. 本文档维护约定
+
+每次在本目录完成以下变更时，同步更新 `AGENTS.md`：
+- 刷新 `solution.cpp` 字节数/行数或落盘新的压缩/工具脚本；
+- 产生新的主基线（更新第 7 节的 JSON 路径、分数、`maxT` 与 `vsPlant`）；
+- 新增或修正关键不变量、已知陷阱、验证要求或环境变量。

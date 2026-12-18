@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Compiled C++ binaries & debug symbols
+/solution
+/local_scorer
+/a.out
+*.dSYM/
+*.o
+
+# Generated benchmark cases (~67 MB; regenerate via `python3 bench/gen.py`)
+bench/cases/
