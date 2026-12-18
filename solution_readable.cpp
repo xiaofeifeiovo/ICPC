@@ -85,12 +85,10 @@ struct Rng {
   inline int rr(int lo, int hi) { return lo + ri(hi - lo + 1); }
   inline double r01() { return (u64n() >> 11) * (1.0 / 9007199254740992.0); }
   inline double rlog() { double u = r01(); return log(u < 1e-18 ? 1e-18 : u); }
+  // One draw: the high half picks the rank band, the low half the rank.
   inline int pick_cand(int cnt) {
-    int r = ri(100);
-    if (r < 25) return ri(cnt < 3 ? cnt : 3);
-    if (r < 60) return ri(cnt < 12 ? cnt : 12);
-    if (r < 85) return ri(cnt < 30 ? cnt : 30);
-    return ri(cnt);
+    u64 x = u64n(); u32 r = (u32)(((x >> 32) * 100) >> 32);
+    return (int)(((x & 0xFFFFFFFFULL) * (u32)min(r < 25 ? 3 : (r < 60 ? 12 : (r < 85 ? 30 : cnt)), cnt)) >> 32);
   }
 };
 
@@ -2046,18 +2044,29 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     // the temperature at which a single new arc can still be accepted.
     bt = clamp(bt, 8e-5, 0.04); T0 = bt * t0 * 0.68; T1 = min(T0 * 0.4, max(1.5e-7, bt * 0.035 * t1));
   }
-  double lam = mu_lam, rho = st.cost > B ? max(50.0, mu_lam * 4.0) : max(18.0, mu_lam * 2.0), lg = 0.0, iq = 0.0;
+  // Exact linear penalty on overspend only. Its weight follows the share of
+  // infeasible samples, so the walk may cross a tight budget and come back.
+  double pen = st.cost > B ? 8.0 + 2.0 * mu_lam : 1.0 + mu_lam, lg = 0.0, iq = 0.0;
   auto slg = [&]() { i64 q = Q_s + st.G; lg = q > 0 ? log((double)q) : -30.0; iq = q > 0 ? 1.0 / q : 0.0; };
   slg();
   auto ep = [&](i64 g, i64 e, i64 c) -> double {
     if (pc) return -(double)c;
     double x = (g - st.G) * iq, lf = (iq > 0.0 && fabs(x) < 0.04) ? (lg + x * (1.0 - x * (0.5 - x / 3.0))) : (Q_s + g > 0 ? log((double)(Q_s + g)) : -30.0);
-    double t = lam + rho * ((c - B) * invB);
-    return lf - invB * c - 2.0e-6 * e - (t > 0.0 ? 0.5 * t * t / rho : 0.0);
+    return lf - invB * c - 2.0e-6 * e - (c > B ? pen * (c - B) * invB : 0.0);
   };
   double cf = ep(st.G, st.E, st.cost), T = T0, lr = log(T1 / T0), gs = 0.0; int gc = 0;
   i64 bc = st.cost; static int ba[MAXN + 2]; if (pc) copy_pi(ba, pi);
-  auto acc = [&](i64 dg, i64 de, i64 dc) -> bool { double nf = ep(st.G + dg, st.E + de, st.cost + dc); return nf >= cf || rng.rlog() * T < nf - cf; };
+  // log(u) for the Metropolis test comes from a table with linear
+  // interpolation; moves below -12T are rejected without a draw.
+  static double lgt[1025];
+  if (lgt[1] == 0.0) for (int q = 1; q <= 1024; ++q) lgt[q] = log(q / 1024.0);
+  auto acc = [&](i64 dg, i64 de, i64 dc) -> bool {
+    double d = ep(st.G + dg, st.E + de, st.cost + dc) - cf;
+    if (d >= 0.0) return true;
+    if (d < -12.0 * T) return false;
+    u64 x = rng.u64n(); int q = (int)(x >> 54); double f = (x & 0xFFFFFFFFULL) * 2.3283064365386963e-10;
+    return (q ? lgt[q] + f * (lgt[q + 1] - lgt[q]) : log((f + 1e-12) / 1024.0)) * T < d;
+  };
   auto done = [&]() {
     if (pc) { cf = -(double)st.cost; if (st.cost < bc) { bc = st.cost; copy_pi(ba, pi); } }
     else { slg(); cf = ep(st.G, st.E, st.cost); }
@@ -2069,7 +2078,9 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     if (acc(dg, de, dc) && st.can_shift_r(x, y, z)) { st.app_shift_r(x, y, z, dg, de, dc); done(); }
   };
   bool uc = !pc && has_ew();
-  int c1 = 350, c2 = 600, c3 = 860, c4 = c3 + (sym_ratio > 0.65 ? 240 : (sym_ratio > 0.35 ? 80 : 20));
+  // Long anneals favour block shifts over swaps; reversals of asymmetric
+  // routes are almost never accepted.
+  int c1 = 350, c2 = pinned_cnt >= max(3, N / 25) ? 600 : 900, c3 = 960, c4 = c3 + (sym_ratio > 0.65 ? 240 : (sym_ratio > 0.35 ? 80 : 0));
   int wt = c4 + (uc && !dense_pins ? 330 : 0);
   i64 og = st.G; int nu = vsz(unpinned_pos);
   auto pu = [&]() { return (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N); };
@@ -2080,14 +2091,14 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
   VI bad = uc ? get_worst_cuts(st, g_alpha(st.G), 44) : VI{};
   for (u64 i = 0; ; ++i) {
     if (pc && st.cost <= B) break;
-    if (!pc && (i & 63) == 0) { gs += (st.cost - B) * invB; ++gc; }
+    if (!pc && (i & 63) == 0) { gs += st.cost > B; ++gc; }
     if ((i & 4095) == 0) {
       double nw = elapsed_sec(); if (nw >= tcap) break;
       double pr = (nw - ts) / dur; T = T0 * exp(lr * pr);
       if (!pc && gc > 0) {
-        double gb = gs / gc; gs = 0.0; gc = 0; lam = clamp(lam + 0.35 * rho * gb, 0.0, 500.0);
-        if (gb > 0.0 || (pr > 0.88 && st.cost > B)) rho = min(1e7, rho * (pr > 0.88 ? 2.8 : 1.7));
-        else if (gb < -0.015) rho = max(8.0, rho * 0.82);
+        double fr = gs / gc; gs = 0.0; gc = 0;
+        if (pr > 0.88 ? (fr > 0.0 || st.cost > B) : fr > 0.3) pen = min(1e6, pen * (pr > 0.88 ? 1.6 : 1.25));
+        else if (fr < 0.08 && st.cost >= fB(0.97)) pen = max(0.25, pen * 0.85);
         cf = ep(st.G, st.E, st.cost);
       }
       if (uc && (i & 16383) == 0) bad = get_worst_cuts(st, g_alpha(st.G), 44);
@@ -2164,7 +2175,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     }
   }
   if (pc) { if (st.cost > bc) st.init(ba); }
-  else if (has_best && best_cost >= fB(0.94)) mu_lam = clamp(0.5 * mu_lam + 0.5 * lam, 0.0, 200.0);
+  else if (has_best && best_cost >= fB(0.94)) mu_lam = clamp(0.5 * mu_lam + 0.5 * pen, 0.0, 200.0);
   else mu_lam *= 0.5;
 }
 
@@ -2681,7 +2692,8 @@ NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   bool rzb = (dag_pair_lb >= fB(0.997)) || (pinned_cnt > N / 2);
   if (has_best && ((!apw && !dense_pins && !rzb) || sym_ratio > 0.65) && elapsed_sec() < TL * 0.72) {
     bool h = (sym_ratio > 0.65);
-    double u = h ? min(0.56, (TL - elapsed_sec()) * 0.34) : min(0.85, (TL - elapsed_sec()) * 0.37);
+    // One slow anneal beats restarts and the ILS loop on structured gains.
+    double u = h ? min(1.57, (TL - elapsed_sec()) * 0.75) : min(2.38, (TL - elapsed_sec()) * 0.81);
     if (u > 0.04) {
       State st; st.init(best_pi.data()); run_sa(st, elapsed_sec() + u, rng, h ? 0.65 : 0.55, h ? 0.15 : 0.30);
       if (st.cost > B && st.cost <= fB(1.04)) { ratio_repair(st.pi); st.rebuild_all(); }
