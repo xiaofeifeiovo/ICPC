@@ -88,7 +88,7 @@ struct Rng {
   // One draw: the high half picks the rank band, the low half the rank.
   inline int pick_cand(int cnt) {
     u64 x = u64n(); u32 r = (u32)(((x >> 32) * 100) >> 32);
-    return (int)(((x & 0xFFFFFFFFULL) * (u32)min(r < 25 ? 3 : (r < 60 ? 12 : (r < 85 ? 30 : cnt)), cnt)) >> 32);
+    return (int)(((x & 0xFFFFFFFFULL) * (u32)min(r < 30 ? 1 : (r < 65 ? 4 : (r < 90 ? 12 : cnt)), cnt)) >> 32);
   }
 };
 
@@ -2116,7 +2116,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     if (m < c1) {
       int a = pu(), u = pi[a], lo, hi, c; drg(u, lo, hi);
       if (lo >= hi) continue;
-      if (uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[u])) {
+      if (uc && rng.ri(100) < 88 && (cand_in_cnt[u] || cand_out_cnt[u])) {
         if ((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[u]) { c = pci(u); if (c < a) ++c; }
         else { c = pco(u); if (c > a) --c; }
         if (c < lo || c > hi) c = rng.rr(lo, hi);
@@ -2147,7 +2147,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
       }
       int u = pi[a], v = pi[b];
       if (c < 1) {
-        if (uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[v])) {
+        if (uc && rng.ri(100) < 88 && (cand_in_cnt[u] || cand_out_cnt[v])) {
           if ((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[v]) { int p = pci(u); c = p > b ? p : p + 1; }
           else { int p = pco(v); c = p < a ? p : p - 1; }
         } else c = (s && !rng.ri(2)) ? bad[rng.ri(s)] : rng.rr(L[u], R[v]);
@@ -2714,7 +2714,7 @@ NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   tcap = TL - 0.01;
   State cur; cur.init(has_best ? best_pi.data() : inits[0].pi.data());
   i64 lg = best_G; long double lp = best_pts; int sg = 0, rd = 0;
-  double tt[] = {0.30, 0.70, 1.35}; int tp[] = {0, 3, 7};
+  double tt[] = {0.25, 0.25, 0.25}; int tp[] = {0, 0, 0};
   while (elapsed_sec() < tcap) {
     ++rd;
     if (em && has_best && N >= 40 && elapsed_sec() + 0.14 < tcap) {
