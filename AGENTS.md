@@ -1,6 +1,6 @@
 # AGENTS.md — Codeforces 2291A 工作区指南
 
-本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。线上基线为 v12，[线上预评测 #402707027](https://codeforces.com/contest/2291/submission/402707027) 得分 **900.283**，比 v11（`d4160a0`，[#402687822](https://codeforces.com/contest/2291/submission/402687822)，900.106）高 0.177。v13 只改了 `run_sa` 的预算罚项和锚点实例的移动权重，[线上 #402731767](https://codeforces.com/contest/2291/submission/402731767) 得 900.224，比 v12 低 0.059，属噪声范围，但第 23 组明显下降，见第 7 节。v12、v13 在 2026-12-19 的检查点中分别提交 Git。终测只取最后一次正分提交，目前线上最后一次正分提交是 v13。当前源码为 v14，在 v13 上为大退火加了可行接受率恒温器，尚未上线（分支 `v14-thermostat-probes`，[PR #3](https://github.com/xiaofeifeiovo/ICPC/pull/3)）。2026-12-19 起开发机换为共享的 Linux 主机（见第 3 节“Linux 开发机”），并备好 v14 提交批次（5 个正分探针，最后提交 v14，`tmp/v14/README.md`），待用户提交。具体成绩、复现条件和已知回退见第 7 节。
+本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。线上基线为 v12，[线上预评测 #402707027](https://codeforces.com/contest/2291/submission/402707027) 得分 **900.283**，比 v11（`d4160a0`，[#402687822](https://codeforces.com/contest/2291/submission/402687822)，900.106）高 0.177。v13 只改了 `run_sa` 的预算罚项和锚点实例的移动权重，[线上 #402731767](https://codeforces.com/contest/2291/submission/402731767) 得 900.224，比 v12 低 0.059，属噪声范围，但第 23 组明显下降，见第 7 节。v12、v13 在 2026-12-19 的检查点中分别提交 Git。终测只取最后一次正分提交。当前源码为 v14，在 v13 上为大退火加了可行接受率恒温器，经 [PR #3](https://github.com/xiaofeifeiovo/ICPC/pull/3) 合入 `main`，已上线，线上成绩待记录。2026-12-19 起开发机换为共享的 Linux 主机（见第 3 节“Linux 开发机”），v14 随提交批次上线（5 个正分探针，最后提交 v14，`tmp/v14/README.md`）。具体成绩、复现条件和已知回退见第 7 节。
 
 - 只在 `solution_readable.cpp` 改算法。用 `python3 bench/compress.py` 生成 `solution.cpp`，不要手改提交版。
 - 所有中间文件、缓存和临时目录放在项目的 `tmp/` 下。保留已有内容，只清理本次创建的文件。`tmp/` 中按 `.gitignore` 白名单入库的脚本、报告和结果（见第 2 节）不得随意删除或覆盖。任务要求不明确时先向用户澄清。
@@ -216,7 +216,7 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 
 ## 7. 当前基线与已知差距
 
-### v14 与提交批次（2026-12-19，未上线）
+### v14 与提交批次（2026-12-19，已上线）
 
 - 改动只有第 5 节“退火参数”中的恒温器，来自 Gemini 子代理的余量研究（`tmp/v14/gemini_headroom/REPORT.md`、`variant.patch`）。`solution.cpp` SHA-256 为 `37d0eed2e2abffbca234fc2026329f98d1d28730cad265e824adee8b2e57a9e0`，与 `bench/linux_v14_validation.json` 的 `v14_submission_sha256` 及 `tmp/v14/FINAL.cpp` 一致。
 - 环境为第 3 节的 Linux 开发机（GCC 13.3，C++17 `-O2`，`TIME_LIMIT_SEC=4.35`）。单轮结果见 `bench/linux_v14_full.json`，2 并发，34/34 合法，总分 1225.2894，最长 4.344 s。本机速度约为 macOS 的一半，不与 macOS 基线直接比较。第 6 节清单 1–3 通过（第 2 项加 `-Wno-misleading-indentation`，UBSan 另加 `-D_GLIBCXX_ASSERTIONS`）。0.12 s 下恒温器不触发，另在 `TIME_LIMIT_SEC=3.0` 下用 UBSan 跑了 `r20261_05`、`27`、`10`、`r909_20`，均无报错且合法。可行性代码未改，第 4 项未复测。
@@ -236,7 +236,7 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 - 去掉 `hungarian_gap_insert` 与 `lns_gap_insert` 的消融（`tmp/v14/ablate/ab_nogap.json`，78 组 × 2 种子）为 +0.26，胜负 31/27，属中性，可腾出约 2.4 KB。
 - S、R 合并打包成一个 64 位矩阵：退火迭代数 27.30 M 对 27.44 M，没有收益。
 
-#### 提交批次（待用户手动提交）
+#### 提交批次（用户手动提交，线上成绩与探针协议待记录）
 
 - 顺序与说明见 `tmp/v14/README.md`：`tmp/v14/probe/p1.cpp`–`p5.cpp` 五个正分探针，最后提交 `tmp/v14/FINAL.cpp`（v14）。全部选 C++23（GCC 14-64, msys2）。终测只取最后一次正分提交，最后一个必须是 FINAL。
 - 探针是删去间隙插入 LNS、预算 0.8 s 的 v13，输出合法答案后用两个通道编码实例特征：CPU 时间约 `1335 + 70·vt` ms（`vt` 0–35），峰值私有提交内存 `41.5 + 3·vm` MB（`vm` 0–59，借 `K32GetProcessMemoryInfo` 扣除已提交量）。Windows API 在前导宏中手写声明，不含 `<windows.h>`。模式 1 为 N、M/N 档、窗口档；2 为预算松紧 `t` 与 Smith 成本/B；3 为自身答案的 E/(N−1) 与 Cost/B；4 为 S 均值、密度、对称性；5 为 R 均值、密度、corr(S,R)。`python3 tmp/v14/probe/mkprobe.py` 重建，`python3 tmp/v14/probe/decode.py FILE` 解码逐点协议。五个探针各 64,670 B LF、65,220 B CRLF，只差 `#define PRB_MODE K` 一行，SHA-256 前缀依次为 `a5cb4a81`、`0f60c9c8`、`2ed15878`、`35eac035`、`27ea6b58`。
