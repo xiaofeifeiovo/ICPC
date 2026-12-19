@@ -1,6 +1,6 @@
 # AGENTS.md — Codeforces 2291A 工作区指南
 
-本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。线上基线为 v12，[线上预评测 #402707027](https://codeforces.com/contest/2291/submission/402707027) 得分 **900.283**，比 v11（`d4160a0`，[#402687822](https://codeforces.com/contest/2291/submission/402687822)，900.106）高 0.177。v13 只改了 `run_sa` 的预算罚项和锚点实例的移动权重，[线上 #402731767](https://codeforces.com/contest/2291/submission/402731767) 得 900.224，比 v12 低 0.059，属噪声范围，但第 23 组明显下降，见第 7 节。v12、v13 在 2026-12-19 的检查点中分别提交 Git。终测只取最后一次正分提交，目前线上最后一次正分提交是 v13。当前源码为 v14，在 v13 上为大退火加了可行接受率恒温器，尚未上线。2026-12-19 起开发机换为共享的 Linux 主机（见第 3 节“Linux 开发机”），并备好 v14 提交批次（5 个正分探针，最后提交 v14，`tmp/v14/README.md`），待用户提交。具体成绩、复现条件和已知回退见第 7 节。
+本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。线上基线为 v12，[线上预评测 #402707027](https://codeforces.com/contest/2291/submission/402707027) 得分 **900.283**，比 v11（`d4160a0`，[#402687822](https://codeforces.com/contest/2291/submission/402687822)，900.106）高 0.177。v13 只改了 `run_sa` 的预算罚项和锚点实例的移动权重，[线上 #402731767](https://codeforces.com/contest/2291/submission/402731767) 得 900.224，比 v12 低 0.059，属噪声范围，但第 23 组明显下降，见第 7 节。v12、v13 在 2026-12-19 的检查点中分别提交 Git。终测只取最后一次正分提交，目前线上最后一次正分提交是 v13。当前源码为 v14，在 v13 上为大退火加了可行接受率恒温器，尚未上线（分支 `v14-thermostat-probes`，[PR #3](https://github.com/xiaofeifeiovo/ICPC/pull/3)）。2026-12-19 起开发机换为共享的 Linux 主机（见第 3 节“Linux 开发机”），并备好 v14 提交批次（5 个正分探针，最后提交 v14，`tmp/v14/README.md`），待用户提交。具体成绩、复现条件和已知回退见第 7 节。
 
 - 只在 `solution_readable.cpp` 改算法。用 `python3 bench/compress.py` 生成 `solution.cpp`，不要手改提交版。
 - 所有中间文件、缓存和临时目录放在项目的 `tmp/` 下。保留已有内容，只清理本次创建的文件。`tmp/` 中按 `.gitignore` 白名单入库的脚本、报告和结果（见第 2 节）不得随意删除或覆盖。任务要求不明确时先向用户澄清。
@@ -35,7 +35,9 @@
 - 只跟踪四个目录中的指定类型：`tmp/v12_tools/` 的 `.md`、`.py`、`.cpp`；`tmp/neon2/` 的 `.md`、`.py`、`.cpp`、`.json`；`tmp/v13/` 的 `.py`、`.sh`、`.json` 和 `local_features.txt`、`anchored.txt`、`anchored_list.txt`，其子目录只放行 `feat/` 的 `.py`、`.json`，`sub/` 与 `subsrc/` 的 `.cpp`，`probe/` 的 `.py`、`.cpp`；`tmp/v14/` 的 `.md`、`.cpp`，其子目录只放行 `probe/` 的 `.py` 与 `p1.cpp`–`p5.cpp`，`ablate/` 的 `.json`，`gemini_headroom/` 的 `.md`、`.py`、`.json`、`.patch`。
 - 其余内容一律忽略，包括 `tmp/check.*` 等任务目录、二进制、生成的输入集（如 `tmp/v12_tools/hold`、`mixed`，`tmp/neon2/targeted`）。新建的顶层子目录或子目录默认不入库，需要保留时同步修改 `.gitignore`。
 - 输入集需要时重新生成：`python3 tmp/v12_tools/mksets.py tmp/v12_tools`（hold/mixed）、`python3 tmp/v12_tools/mkfresh.py OUTDIR SEED`、`python3 tmp/v13/rgen.py OUTDIR COUNT SEED`、`tmp/neon2/gen_targeted.py`（Neon 定向压力集）。
-- 部分脚本写死了原 macOS 路径 `/Users/feifeixiao/Desktop/ICPC`：`tmp/neon2/gen_targeted.py`、`decompose.py`、`eval.py`，`tmp/v13/csize.py`、`probe/decode.py`、`probe/decode2.py`。在其他机器上使用前先改为本机项目路径。
+- 部分脚本写死了原 macOS 路径 `/Users/feifeixiao/Desktop/ICPC`：`tmp/neon2/gen_targeted.py`、`decompose.py`、`eval.py`，`tmp/v13/csize.py`、`probe/decode.py`、`probe/decode2.py`。`tmp/v14/gemini_headroom/` 的 `ab.py`、`build_pool.py`、`compute_bounds.py`、`run_sweep.py`、`analyze_headroom.py` 写死了 Linux 路径 `/home/feifeishomeserver/ICPC`。在其他机器上使用前先改为本机项目路径。
+- `tmp/v14/gemini_headroom/` 的输入集 `pool/`（48 组，其中 27 组为指向 `bench/cases/` 的符号链接）、`ab_chains/`、`ab_fresh_chains/` 不入库，可用 `build_pool.py` 重建。`run_sweep.py` 依赖的 `bin/v13_435`、`bin/v13_30s`、`bin/neon2` 已清理，复跑前按 `REPORT.md` 第 8 节重新编译。`tmp/v14/probe/decode.py` 把结果写到当前目录的 `decoded_v14.json`，应在 `$TMPDIR` 中运行。
+- `tmp/v12_tools/ab.py` 的汇总只按用例名首字符分组：数字开头算 `bench`，`h`、`y` 开头算 `hold`，其余都算 `mixed`。用 `--sets` 传入的其他目录（如 `rgen.py` 生成的 `r909_*`）会并入 `mixed`，各集合的分项需从输出 JSON 的 `res` 字段自行统计。
 
 ## 3. 构建与评测命令
 
@@ -51,7 +53,9 @@ export PYTHONDONTWRITEBYTECODE=1
 
 - 主机为 Intel i3-4170（Haswell，2 物理核 4 线程，L3 3 MB），GCC 13.3，常与其他任务（如 manim 渲染）共享，墙钟计时噪声大。所有计时评测最多 2 个并发进程，比较算法只用 `ab.py` 交错 A/B。单线程速度约为原 macOS 机的一半：v13 在本机 13 s 的得分约等于 macOS 4.35 s。`perf` 因 `perf_event_paranoid=4` 不可用。
 - 系统 Python 无 NumPy 与 pip。用 `uv venv tmp/.venv && uv pip install --python tmp/.venv/bin/python numpy scipy` 建虚拟环境，需要 NumPy 的生成器用 `tmp/.venv/bin/python` 运行。哈希用 `sha256sum` 代替 `shasum -a 256`。
-- GCC 13 对压缩版报 `-Wmisleading-indentation`（v13 共 26 条、v14 共 25 条，源于宏打包后的单行格式，非实际问题），第 6 节第 2 项在 GCC 下需加 `-Wno-misleading-indentation`。
+- GCC 13 对压缩版报 `-Wmisleading-indentation`（v13 共 26 条、v14 共 25 条，源于宏打包后的单行格式，非实际问题），本节与第 6 节的命令在 GCC 下都加 `-Wno-misleading-indentation`。
+- 长时间评测（一轮交错 A/B 约 15–20 分钟）放到后台，记下进程号，用 `wait PID` 或 `while kill -0 PID; do sleep 15; done` 等待。不要用 `pgrep -f 模式` 轮询：等待命令自身的命令行也含该模式，会一直匹配到自己而不退出。
+- 本机未配置 Git 身份。提交时只对单条命令指定，不改全局配置：`git -c user.name=xiaofeifeiovo -c user.email=143939721+xiaofeifeiovo@users.noreply.github.com commit ...`，与仓库已有提交的作者一致且不暴露个人邮箱。
 
 ### 首次检出或缺少本地数据
 
@@ -76,8 +80,8 @@ fi
   set -e
   python3 bench/compress.py
   wc -lc solution_readable.cpp solution.cpp
-  shasum -a 256 solution.cpp
-  g++ -O2 -std=c++17 -Wall -Wextra -Wshadow solution.cpp -o solution
+  sha256sum solution.cpp   # macOS: shasum -a 256 solution.cpp
+  g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -Wno-misleading-indentation solution.cpp -o solution
   g++ -O2 -std=c++17 solution_readable.cpp -o "$TMPDIR/readable"
   ./solution < bench/cases/01_edge_n1_q0.in > /dev/null
   "$TMPDIR/readable" < bench/cases/01_edge_n1_q0.in > /dev/null
@@ -86,20 +90,20 @@ fi
 
 ### 评测与对照
 
-macOS 首次启动新二进制可能有额外延迟，计时前先预热。`--workers 5` 同时评测 5 个独立进程，每个求解器仍为单线程。`--timeout 10` 只是本地进程的强制终止阈值。`run.py` 对运行超过 5 秒但输出合法的结果仍可标记 `valid` 并保留分数，必须另查 `maxT` 和 `>5s!`。
+macOS 首次启动新二进制可能有额外延迟，计时前先预热。`--workers N` 同时评测 N 个独立进程，每个求解器仍为单线程。Linux 开发机最多 `--workers 2`，原 macOS 机用 5。跨平台成绩不能直接比较，`--compare` 只用同机基线：Linux 为 `bench/linux_v14_full.json`，macOS 为 `bench/macos_v13_full.json`。`--timeout 10` 只是本地进程的强制终止阈值。`run.py` 对运行超过 5 秒但输出合法的结果仍可标记 `valid` 并保留分数，必须另查 `maxT` 和 `>5s!`。
 
 ```bash
 ./solution < samples/sample1.in > "$TMPDIR/sample.out" &&
   ./local_scorer samples/sample1.in "$TMPDIR/sample.out"
-python3 bench/run.py ./solution --workers 5 --timeout 10 \
-  --json "$TMPDIR/full.json" --compare bench/macos_v13_full.json
+python3 bench/run.py ./solution --workers 2 --timeout 10 \
+  --json "$TMPDIR/full.json" --compare bench/linux_v14_full.json
 ```
 
-`--holdout` 与 `--mixed` 互斥，各自生成独立输入并自动清理，均需 NumPy。`--filter` 匹配用例名或类别的子串。`--compare` 使用同一套用例的 `run.py --json` 原始输出，`*_validation.json` 是多轮汇总，不能直接传给它。
+`--holdout` 与 `--mixed` 互斥，各自生成独立输入并自动清理，均需 NumPy（Linux 上用 `tmp/.venv/bin/python bench/run.py ...`）。`--filter` 匹配用例名或类别的子串。`--compare` 使用同一套用例的 `run.py --json` 原始输出，`*_validation.json` 是多轮汇总，不能直接传给它。
 
 ```bash
-python3 bench/run.py ./solution --holdout --workers 5 --timeout 10 --json "$TMPDIR/holdout.json"
-python3 bench/run.py ./solution --mixed --workers 5 --timeout 10 --json "$TMPDIR/mixed.json"
+python3 bench/run.py ./solution --holdout --workers 2 --timeout 10 --json "$TMPDIR/holdout.json"
+python3 bench/run.py ./solution --mixed --workers 2 --timeout 10 --json "$TMPDIR/mixed.json"
 ```
 
 快速试验可缩短时间，仅与相同时间预算的版本比较。提交版保持默认 `TIME_LIMIT_SEC=4.35`。
@@ -112,7 +116,7 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 
 ## 4. 编译与无损压缩
 
-- 开发机为 macOS arm64，`g++` 实际为 Apple Clang 16.0.0。线上 v11、v12 均使用 C++23（GCC 14-64, msys2）。源码保持 C++17 和纯 ASCII，保留显式标准头文件，包括为 `llabs`、`abs` 引入的 `<cstdlib>`。使用 `std::move`，避免与标准库重名的全局变量。不用 `<bits/stdc++.h>`、`__int128` 或未含 `<climits>` 的 `INT64_MAX`。
+- v13 及以前的开发机为 macOS arm64，`g++` 实际为 Apple Clang 16.0.0；v14 起为 Linux GCC 13.3（第 3 节）。线上 v11–v13 均使用 C++23（GCC 14-64, msys2），v14 批次也按此提交。源码保持 C++17 和纯 ASCII，保留显式标准头文件，包括为 `llabs`、`abs` 引入的 `<cstdlib>`。使用 `std::move`，避免与标准库重名的全局变量。不用 `<bits/stdc++.h>`、`__int128` 或未含 `<climits>` 的 `INT64_MAX`。
 - GCC 13 曾出现编译超时。保留命名空间 `sol` 和中大型非热叶函数的 `NOINL`（GCC 下为 `noinline, noclone`），避免跨函数内联和克隆。`build_edf`、`solve_parametric_dp` 用普通函数指针。排序复用 `pair<double, int>` 默认比较，不引入 `<queue>`，保留 `main`、`phase_ap`、`run_lns` 的函数拆分。
 - 压缩仅操作 token 列表，严禁对原始源码做字符串 `.replace()` 或嵌入混淆解压、二进制块。生成的宏放在所有头文件和时间限制等前导条件编译块之后。不得重定义关键字或标准库符号。
 - 生成名称禁用 `_` 开头、包含 `__` 的标识符，以及 `L, R, u, U, u8, I, j0, j1, jn, y0, y1, yn, tm, unix, linux, WIN32`。循环宏的上界表达式不能含顶层优先级低于或等于关系运算符的运算，例如 `&&`、`||`、`?:`、逗号。短语宏不得在函数式循环宏调用内部起止。
@@ -168,30 +172,32 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 )
 ```
 
-2. **静态可移植性**。下列组合均应零警告。Apple Clang 的 C++23 检查不能覆盖 GNU GCC 的全部行为。
+2. **静态可移植性**。下列组合均应零警告。Apple Clang 的 C++23 检查不能覆盖 GNU GCC 的全部行为。GCC 下自动加 `-Wno-misleading-indentation`（见第 3 节）。
 
 ```bash
 (
   set -e
+  W="-Wall -Wextra -Wshadow -Werror"
+  g++ --version | grep -qi clang || W="$W -Wno-misleading-indentation"
   for standard in c++17 c++20 c++23; do
-    g++ -O2 -std="$standard" -Wall -Wextra -Wshadow -Werror -fsyntax-only solution.cpp
+    g++ -O2 -std="$standard" $W -fsyntax-only solution.cpp
   done
   for standard in gnu++17 gnu++20; do
-    g++ -O2 -std="$standard" -D_GNU_SOURCE -Wall -Wextra -Wshadow -Werror -fsyntax-only solution.cpp
+    g++ -O2 -std="$standard" -D_GNU_SOURCE $W -fsyntax-only solution.cpp
   done
   for option in -pedantic -fsigned-char; do
-    g++ -O2 -std=c++17 -Wall -Wextra -Wshadow -Werror "$option" -fsyntax-only solution.cpp
+    g++ -O2 -std=c++17 $W "$option" -fsyntax-only solution.cpp
   done
 )
 ```
 
-3. **UBSan 与 libc++ 硬化**。本机 ASan 启动曾直接中止，使用以下配置。13 组均需退出码为 0、求解器 stderr 为空、官方评分器返回 `valid: yes`。
+3. **UBSan 与标准库断言**。原 macOS 机 ASan 启动曾直接中止，使用以下配置。`_LIBCPP_HARDENING_MODE` 只对 libc++ 生效，`_GLIBCXX_ASSERTIONS` 只对 libstdc++ 生效，两者同时传入互不影响。13 组均需退出码为 0、求解器 stderr 为空、官方评分器返回 `valid: yes`。
 
 ```bash
 (
   set -e
   g++ -O1 -g -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all \
-    -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
+    -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE -D_GLIBCXX_ASSERTIONS \
     -DTIME_LIMIT_SEC=0.12 solution.cpp -o "$TMPDIR/ubsan"
   for input_file in samples/sample{1,2}.in bench/cases/{01,04,14,17,18,22,24,27,28,30,32}_*.in; do
     echo "$input_file"
@@ -203,8 +209,10 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 )
 ```
 
+0.12 s 下大退火和 ILS 循环基本不运行。改动这些阶段时，另用 `-DTIME_LIMIT_SEC=1.5` 至 `3.0` 编译 UBSan 版，在会触发改动路径的用例上复跑（v14 用了 `r20261_05`、`27`、`10`、`r909_20`）。
+
 4. **可行性与超时**。若改动 `build_edf`、`propagate` 或 Phase 0，另编译 `-DTIME_LIMIT_SEC=0.08`，复测 `N=500` 的 slack-1 紧预算和 `B=1` 两种对抗输入。前者需合法。后者故意无解，仅检查限时退出、无崩溃和输出完整排列，评分器应拒绝超预算结果。
-5. **完整评测**。预热后运行第 3 节的默认 34 组，要求 `34/34` 合法且 `maxT ≤ 4.4 s`。比较算法收益时同时查看 `--holdout`、`--mixed` 的逐例变化，记录编译器、时间预算、并发数和轮数。保留正式基线，清理本次创建的临时目录。
+5. **完整评测**。预热后运行第 3 节的默认 34 组，要求 `34/34` 合法且 `maxT ≤ 4.4 s`。Linux 上 `run.py` 用 `--workers 2`。比较算法收益时同时查看 `--holdout`、`--mixed` 的逐例变化，记录编译器、时间预算、并发数和轮数。保留正式基线，清理本次创建的临时目录。
 
 ## 7. 当前基线与已知差距
 
@@ -327,3 +335,4 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 - 调整 `.gitignore` 中 `tmp/` 的白名单时，同步更新第 2 节的入库范围说明。
 - 新主基线按版本保留 JSON。同步更新文首与第 7 节，记录源码标识、环境、轮次、合法数、得分、`maxT`、`vsPlant` 和主要逐例回退。区分单轮结果与多轮均值。
 - 有新线上结果时，记录提交链接、编译器、评测阶段、分数、耗时与内存。仅复跑文档命令时，保留原有正式基线。
+- 只在用户要求时提交 Git。每个版本在独立分支上提交并开 PR（v13 为 PR #1，`tmp/` 白名单说明为 PR #2，v14 为 PR #3），提交身份见第 3 节“Linux 开发机”。用户手动提交线上后，把逐点协议并入 `tmp/v13/protocols.json` 或新版本目录，并更新第 7 节。
