@@ -32,512 +32,517 @@
 #define j max
 #define w const
 #define t auto
-#define bn else
+#define bm else
 #define bM void
 #define z push_back
-#define ar static
-#define aL break
+#define ap static
+#define aK break
 #define ex continue
-#define dW inline
-#define po data
-#define nN clear
-#define iN long
-#define bt vector
-#define dZ second
-#define b4 emplace_back
-#define pr size
+#define dV inline
+#define pt data
+#define nR clear
+#define iP long
+#define bs vector
+#define dX second
+#define b3 emplace_back
+#define pw size
 #define bO while
 #define bW swap
-#define g1 sizeof
-#define nP begin
-#define pq empty
-#define ca first
+#define gh sizeof
+#define nT begin
+#define pv empty
+#define cZ first
 #define f2 reserve
-#define ps move
-#define dh memset
+#define px move
+#define dg memset
 #define dJ clamp
 #define dI struct
-#define eR fabs
-#define eE sort
+#define eP fabs
+#define eC sort
 #define f5 int16_t
-#define fk fill
-#define gR __builtin_popcountll
-#define gK resize
-#define gL reverse
-#define hu memcpy
-#define id nth_element
-#define iV uint8_t
-#define jX __builtin_ctz
-#define kA __builtin_ctzll
-#define kN constexpr
+#define fj fill
+#define gQ __builtin_popcountll
+#define gJ resize
+#define gK reverse
+#define hv memcpy
+#define ig nth_element
+#define iX uint8_t
+#define kB __builtin_ctz
+#define kC __builtin_ctzll
+#define kP constexpr
 #define d(i,n) for(int i=0;i<(n);++i)
 #define aR(i,a,b) for(int i=(a);i<=(b);++i)
-#define aD(i,v) for(int i:v)
-#define dx(i,n) for(int i=1;i<=(n);++i)
-#define br(i,a,b) for(int i=(a);i<(b);++i)
+#define aB(i,v) for(int i:v)
+#define dv(i,n) for(int i=1;i<=(n);++i)
+#define bq(i,a,b) for(int i=(a);i<(b);++i)
 #define cy(v) v.begin(),v.end()
-#define eZ(i,a,b) for(int i=(a);i>=(b);--i)
-#define al bK,cT,bL
-#define bH &&b2()<l
-#define dp &&b2()
-#define el Z,a1,bo
-#define cO C F,C N
-#define aT Y,k,D
-#define am }bU bM
+#define eX(i,a,b) for(int i=(a);i>=(b);--i)
+#define aj bK,cT,bL
+#define bH &&b1()<l
+#define dm &&b1()
+#define ek Z,a1,bn
+#define cN C F,C N
+#define aT Y,k,E
+#define ak }bU bM
 #define q )T h;
-#define at d(B,J)
-#define eG T h;
-#define dP b=dG(P.ew);
-#define ad aq[E]
-#define cq aA(C B=0;B
-#define an P.dv
-#define au ay[E]
+#define eF T h;
+#define as d(B,J)
+#define el b=dF(P.ew);
+#define ad ao[D]
+#define co aA(C B=0;B
+#define al P.dt
+#define at ax[D]
 #define a8 [p+2]
-#define bI d(E,J)
+#define bI d(D,J)
 #define bj X[G]
-#define iB P.X[G
-#define bD .po()
-#define aU .nN();
-#define aI a5[E]
-#define b9 aF.pp(
+#define iD P.X[G
+#define bC .pt()
+#define aU .nR();
+#define aH a5[D]
+#define b8 aN.pu(
 #define fP ;Z;Z&=Z-1)
-#define aM aB[E]
+#define aL aC[D]
 #define bi }bU W
-#define cp std::ps
-#define ek aA(C f=0;f<
-#define fu d(c,hS)aA(aO
-#define aN {C E=
-#define ak aF.nO
-#define gX P.ew,P.dX,an
-#define kp w C*X=P.X,*bN=P.bN;W fa=h
+#define cn std::px
+#define ei aA(C f=0;f<
+#define fu d(c,hT)aA(aO
+#define aM {C D=
+#define bG aN.nS
+#define gV P.ew,P.dW,al
+#define kr w C*X=P.X,*bN=P.bN;W fZ=h
 #define ab X[F]
-#define bY }bn A(
-#define d7 dx(G,J)
-#define eF A(an<=a7
-#define hE S bK,S cT,S bL
-#define ah [p+1]
-#define d8 ;}dW bM
-#define bR ;}dW
+#define bY }bm A(
+#define d7 dv(G,J)
+#define eE A(al<=a7
+#define hC S bK,S cT,S bL
+#define ag [p+1]
+#define d8 ;}dV bM
+#define bR ;}dV
 #define d9 X[F-1]
-#define gY S Y,S k,S D
-#define fQ aR(G,F,N)
+#define gW S Y,S k,S E
+#define ej aR(G,F,N)
 #define bS .c[c]
-#define bu [&](C
-#define kq D,el);S al;jU(P,el,al)
+#define bt [&](C
+#define ks E,ek);S aj;jW(P,ek,aj)
 #define n ;}A(
-#define aJ }}A(
-#define bC .pr()
-#define kn H l,e1&aF,W cW){W fa=h
+#define aI }}A(
+#define bB .pw()
+#define kp H l,dz&aN,W dG){W fZ=h
 #define dO X[N+1]
-#define ft bt<gj>&aE
-#define ej {C M=bN
-#define b7 X[N]
-#define b8 iO&P
-#define ko bV,b3))T m;A(b3
-#define dn b9 1,J
-#define n5 S aT;W a2;dg(aX,aT,a2);A(!a2
-#define eq F,N,al)
-#define av ar C
-#define er eQ.pt()
-#define ce bN[c]
-#define nA E]bS;Q;Q&=Q-1){C O=gl(c,Q)
-#define kw aA(C F=1;F<J bH;++F)
-#define nB (fM&&ak(100)<72&&(cv[E]||c1
-#define fT *(J+2))
-#define dT B].dZ
-#define nC aR(E,0,J)aR(O,0,J)
-#define kx ad*ay[O]-aq[O]*au
+#define ft bs<gi>&aE
+#define eh {C M=bN
+#define b6 X[N]
+#define b7 iQ&P
+#define kq bV,b2))T m;A(b2
+#define dl b8 1,J
+#define n9 S aT;W a2;df(aX,aT,a2);A(!a2
+#define cQ bN[c]
+#define au ap C
+#define eq F,N,aj)
+#define er eO.py()
+#define nE D]bS;Q;Q&=Q-1){C O=gk(c,Q)
+#define ky aA(C F=1;F<J bH;++F)
+#define nF (fM&&bG(100)<72&&(cv[D]||c1
+#define hD *(J+2))
+#define dS B].dX
+#define nG aR(D,0,J)aR(O,0,J)
+#define kz ad*ax[O]-ao[O]*at
 #define ae [B]]
-#define ai T m;
-#define bk iN H
-#define nD {A(D<1||D>J||(D>=F&&D<=N)
-#define ds .dy(E);
-#define dt d(B,G)
-#define bl fa=m
-#define iD aD(O,e2[E])
-#define dU D<=a7
-#define gZ lA(aE,a9
-#define ga ,Y,k);ez
-#define hF C el;py(F,
-#define cr P.bj
-#define fy cJ.nP()
-#define fU =nullptr
-#define n7 S&Y,S&k,S&G){w C*X=K.X
-#define cP ,hS)
-#define dr pv(P);
-#define dQ N-F+1
-#define eo dG(fb)
-#define dR H b,H
-#define kr a9[0]=a9[J+1]=J
-#define dS f0(dH
-#define n8 aD(O,(cf?cI[E]:c9[E]))
-#define cG .pq()
+#define ah T m;
+#define bk iP H
+#define nH {A(E<1||E>J||(E>=F&&E<=N)
+#define dq .dw(D);
+#define dr d(B,G)
+#define cp fZ=m
+#define iF aB(O,e0[D])
+#define dT E<=a7
+#define gX lF(aE,a9
+#define gY ,Y,k);ez
+#define hE C ek;q5(F,
+#define cq P.bj
+#define fy cI.nT()
+#define fS =nullptr
+#define nB S&Y,S&k,S&G){w C*X=K.X
+#define cO ,hT)
+#define dp q0(P);
+#define dP N-F+1
+#define eo dF(fa)
+#define dQ H b,H
+#define kt a9[0]=a9[J+1]=J
+#define dR f0(dH
+#define nC aB(O,(cd?cH[D]:bv[D]))
+#define cF .pv()
 #define c2 B+1]
 #define bJ :0.0
-#define fS .z(E);
-#define n9 ((!ak(2)&&cv[E])||!c1
-#define ks S&cj,S&jV,S&c8
-#define kt ;A(nQ(P,al,b)&&
-#define iC sqrt(s*r)
+#define fR .z(D);
+#define nD ((!bG(2)&&cv[D])||!c1
+#define ku S&ch,S&jX,S&c8
+#define kv ;A(nU(P,aj,b)&&
+#define iE sqrt(s*r)
 #define ba ;aA(C
-#define cQ G-1]
+#define cP G-1]
 #define fx |=1ULL<<
 #define ep F][N]
-#define eI =-1e30
-#define ku aD(c,cI[X[G]])
-#define kv q4(P,F,N,fc,b
+#define eH =-1e30
+#define kw aB(c,cH[X[G]])
+#define kx qA(P,F,N,fb,b
 #define aV [B])
 #define dA a[1]
-#define eH B][D]
-#define fv b2()>=l
-#define n6 X[D+1],X[D],X[D+1]
+#define eG B][E]
+#define fv b1()>=l
+#define nA X[E+1],X[E],X[E+1]
 #define fw end())
-#define bE [&](
-#define bZ aL;}
-#define dq .pu();
-#define fR .dw(E)
+#define bD [&](
+#define bZ aK;}
+#define dn .pz();
+#define fQ .du(D)
 #define em B][V]
 #define en ;using
-#define nF dh(fc+F,0,g1(char)*
-#define nG =-c;g4=j(g4,eR(c))
-#define nH ;bO(D>='0'&&D<='9'){
-#define eK iP[G]
-#define ct K.bm
+#define nJ dg(fb+F,0,gh(char)*
+#define nK =-c;g3=j(g3,eP(c))
+#define nL ;bO(E>='0'&&E<='9'){
+#define eJ iR[G]
+#define cr K.bl
 #define dB ;W a2
-#define es E][O]
-#define iH P.pz(el)
+#define es D][O]
+#define cs }}bm
+#define iJ P.q2(ek)
 #define v ;A(!
 #define c3 [V]]
-#define eL ,0,g1
-#define nI cU[E].f3(cE[O]cP)
-#define dC }}bn
-#define jN X+F,X+N+1
-#define dD bH;++
-#define dE F,N)
-#define eM ;A(aP
-#define jO aR(B,0,J)
-#define l1 K.Y,K.k,K.D
-#define l2 .g3(cE[E]cP;
-#define cu ;A(D
-#define cR ;}bn
-#define eN a[0]
-#define l3 cE[E].dw(O)
-#define eO K.cS
-#define dV P.ew
-#define cs {C F
-#define gf D=hT()
-#define ky aA(C V=0;V<g(
-#define kz P.lB(el,al);
+#define nM cU[D].f3(cD[O]cO)
+#define jP X+F,X+N+1
+#define dC bH;++
+#define dD F,N)
+#define eK ;A(aP
+#define jQ aR(B,0,J)
+#define l4 K.Y,K.k,K.E
+#define l5 .g2(cD[D]cO;
+#define ct ;A(E
+#define cR ;}bm
+#define eL a[0]
+#define eM K.cS
+#define l6 cD[D].du(O)
+#define dU P.ew
+#define cu {C F
+#define gc E=hU()
+#define l0 aA(C V=0;V<g(
+#define l1 P.lG(ek,aj);
 #define y ){A(
-#define bF 0.0,
-#define iF B]=0.5*(
-#define iG .dw(c)&&
-#define fz aq[O]
-#define pU (cV>s&&cV<r)?cV:((s>0.0&&r<1e8)
-#define pV j(0LL,a4(E,x)-ax[E])+j(0LL,a4
-#define nE aF.jT()*j(1e-4,hY*
-#define jK ].f3(dN cP
-#define jL E].z(O)
+#define bE 0.0,
+#define iH B]=0.5*(
+#define iI .du(c)&&
+#define fT gh(C)
+#define fz ao[O]
+#define pa (cV>s&&cV<r)?cV:((s>0.0&&r<1e8)
+#define nI aN.jV()*j(1e-4,hZ*
+#define jM ].f3(dN cO
+#define jN D].z(O)
 #define bT w C*
 #define bd C M=
 #define g0 aA(w t&
-#define jM aR(G,s,r)
-#define l0 aD(c,cI[E])
-#define hH ,W aH,H
-#define eJ a[2]
-#define pW (eO[D]-eO[N]);ez(d9,dO,d9,ab ga
-#define pX ;H ap;S df;C cA;A(q5(M,ap,df,cA)
-#define pY eN>dA){bW(eN,dA);bW(aw[0],aw[1
-#define gg eS*0.5
-#define pZ aD(O,(cf?cI[bA]:c9[bA]))--bK[O
-#define iE d(B,aK)
-#define hG -2.0e-6*
+#define jO aR(G,s,r)
+#define l2 aB(c,cH[D])
+#define hG ,W aG,H
+#define l3 ,0,gh(aq)hD
+#define eI a[2]
+#define pb (eM[E]-eM[N]);ez(d9,dO,d9,ab gY
+#define pc ;H an;S de;C c9;A(qB(M,an,de,c9)
+#define pd j(0LL,a4(D,x)-aw[D])+j(0LL,a4
+#define pe eL>dA){bW(eL,dA);bW(av[0],av[1
+#define gd eQ*0.5
+#define pZ aB(O,(cd?cH[b9]:bv[b9]))--bK[O
+#define iG d(B,aJ)
+#define hF -2.0e-6*
 #define bb g(J,
 #define bc P.X[
-#define cH 1.0,
-#define du G+1]
-#define gb d(O,J)
-#define gc f2(J)
-#define gd hW[E]
-#define ge ay[O]
-#define hR aT,a2)
-#define gh hV(cw,
-#define iK d(c,hS)
-#define jR Y=0,k=0
-#define nK bS fP jS(gl(c,Z))
-#define ph C hX=-1,jY=-1,jZ=-1;S cC=0,di
-#define nL ;A(O>ap){ap=O;
-#define eP cO,C D
-#define dF l9 bD
-#define pi *expl(-(bk)D/(bk)a7)*expl(-2.0e-6L*(bk
-#define iL }T fa;bi
-#define pj f bD+f bC,iQ);aD(E,f)gv[E]=cL++
-#define l7 ;at aN gk[B];
-#define l8 a9[a++]=cr;
-#define bv ,H l
+#define cG 1.0,
+#define ds G+1]
+#define gZ d(O,J)
+#define ga f2(J)
+#define gb hX[D]
+#define ge ax[O]
+#define hS aT,a2)
+#define gf hW(cw,
+#define iM d(c,hT)
+#define jT Y=0,k=0
+#define nO bS fP jU(gk(c,Z))
+#define pn C hY=-1,jZ=-1,ja=-1;S cB=0,dh
+#define nP ;A(O>an){an=O;
+#define eN cN,C E
+#define dE lE bC
+#define po *expl(-(bk)E/(bk)a7)*expl(-2.0e-6L*(bk
+#define iN }T fZ;bi
+#define pp f bC+f bB,iS);aB(D,f)gu[D]=cK++
+#define lC ;as aM gj[B];
+#define lD a9[a++]=cq;
+#define bu ,H l
 #define eu [F-1]
-#define iM b2()<l)
+#define iO b1()<l)
 #define ev C x=
-#define gi (f1+Y
-#define pk aU bI cs=i?c:E,N=i?E:c v eg[ep
-#define pl aR(G,N+1,D)A(G-iS<aB[bj]q fQ
-#define pm nC A(a2(E,O)){H c=i4(E,O,g4)
-#define nM aS(cr,iB+1],b)
-#define pn aA(C k=K.be;k>=0;k=dj[k].aQ)
+#define gg (f1+Y
+#define pq aU bI cu=i?c:D,N=i?D:c v ee[ep
+#define pr nG A(a2(D,O)){H c=i5(D,O,g3)
+#define nQ aS(cq,iD+1],b)
+#define ps aA(C k=K.be;k>=0;k=di[k].aQ)
 #define c4 bH){
-#define fZ .nP()
-#define fW aB[O]
-#define fX M+1)
-#define hJ l-b2()
+#define fY .nT()
+#define fV aC[O]
+#define fW M+1)
+#define hL l-b1()
 #define a0 )ex;
-#define b1 );}}
-#define pb ,ko&&ac>a6*1.15&&an<bX(0.995)&&
-#define pc {e0[cB[dT]=P;q6[D++]=cB[dT;
-#define jP q2,q1,q0
-#define pd &&!aC;++D)aC=hU(F+1,M-1,D)
-#define iI 1;bA=m
-#define iJ (w iO&K
-#define nJ aD(O,cI[E])A(
-#define l6 aR(M,K,k)
+#define b0 );}}
 #define et ;++f)
-#define fY a5[O]
-#define hK [p];ar
-#define hL g2[f].
-#define jQ aH&&q3()
-#define pe ej[dz[Z]ae;W aC=h;A(M>F+1)
-#define pf (gu>0&&fL>0)?iR[ak(fL)]:dn
-#define pg ;A(a>=M&&a<F)aC=hU(M,a,F)
-#define hM ay[F]
-#define hN cK[B].
-#define hO (C E,C
-#define hP px(aE,
-#define hQ ag.ey(
-#define fV ;}aJ
-#define l4 A(hU(s,r,
-#define l5 iO P;P.ey(
-#define hI pw[G]
-#define pa ,X,aT,l))aL;A(dU){fD(X);
-namespace rS{using namespace std en S=iN iN en aO=unsigned iN iN en kd=uint32_t en kX=int32_t en ln=chrono::steady_clock en aG=bt<C>en cM=bt<H>en cX=bt<pair<C,C>>en eh=bt<pair<H,C>>en cx=bt<bt<C>>;kN C p=500,qp=8,lo=64 en gw=array<C,p+2>;template<class fE>dW C o(w fE&O){
-T(C)O bC d8 ee(eh&O,C G,W K=h){C aQ=o(O);A(G<aQ)id(O fZ,O fZ+G,O.fw;A(K)eE(O fZ,O fZ+g(G,aQ));}ln::time_point o4;kN H dH=(H)TIME_LIMIT_SEC;dW H b2(){T chrono::duration<H>(ln::now()-o4).count()bR H f0(H D,H i){T g(D,b2()+i);}dI qm{ar kN size_t o7=1<<20;char N[o7];
-size_t B=0,aQ=0;dW char hT(y B>=aQ){aQ=fread(N,1,o7,stdin);B=0 v aQ)T 0;}T N[B++]bR S pt(){char gf;bO(D&&D<=' ')gf;S O=0 nH O=O*10+(D-'0');gf;}T O bR kX ml(){char gf;bO(D&&D<=' ')gf;kX O=0,a4=0;C i=0 nH O=O*10+(D-'0');gf n D=='.'){gf nH A(i<3){a4=a4*10+(D-'0');
-++i;}gf;}}bO(i<3){a4*=10;++i;}T O*1000+a4;}};dI e1{aO K[4];explicit e1(aO rQ=0x9e3779b97f4a7c15ULL){t fA=[](aO&Z){aO bo=(Z+=0x9e3779b97f4a7c15ULL);bo=(bo^(bo>>30))*0xbf58476d1ce4e5b9ULL;bo=(bo^(bo>>27))*0x94d049bb133111ebULL;T bo^(bo>>31);};d(B,4)K[B]=fA(rQ);
-}ar dW aO ok(aO Z,C G){T(Z<<G)|(Z>>(64-G))bR aO hf(){w aO e=ok(K[1]*5,7)*9,f=K[1]<<17;K[2]^=K[0];K[3]^=K[1];K[1]^=K[2];K[0]^=K[3];K[2]^=f;K[3]=ok(K[3],45);T e bR C nO(C aQ){T(C)(((kd)hf()*(aO)aQ)>>32)bR C pp(C s,C r){T s+nO(r-s+1)bR H jT(){
-T(hf()>>11)*(1.0/9007199254740992.0)bR H rL(){H E=jT();T log(E<1e-18?1e-18:E)bR C oR(C dd){aO Z=hf();kd e=(kd)(((Z>>32)*100)>>32);T(C)(((Z&0xFFFFFFFFULL)*(kd)g(e<25?3:(e<60?12:(e<85?30:dd)),dd))>>32 b1;dI af{aO c[qp];dW bM pu(){dh(c eL(c))d8 dy(C B){c[B>>6]fx(B&63)d8 gq(C B){
-c[B>>6]&=~(1ULL<<(B&63))bR W dw(C B)w{T(c[B>>6]>>(B&63))&1ULL d8 g3(w af&be,C dk){d(B,dk)c[B]|=be.c[B]bR W f3(w af&be,C dk)w{d(B,dk)A(c[B]&be.c aV ai eG}dW W pG(w af&be,C dk)w{aO F=0;d(B,dk)F|=c[B]&~be.c[B];T F==0 bR C rz(C dk)w{C D=0;d(B,dk)D+=gR(c aV;T D;
-}};C J,iz,hS;S i5,a7,lm,kb,ix,iu=0,eX=0,f1=0,lq=0;H a6=bF f8=0.0;dW H kO(){T(1.0+f8)*a6;}kX o6 ah,bf ah ah;f5 bw ah ah;S aq ah,ay ah,i6 ah,lG[p];C m7[p],m8[p],aB[p],a5[p];cX m9;af cE[p],cU[p];W eg[p][p],dL[p],jy a8;aG cI[p],c9[p],ef,iR;cX n0;C bh[p],hW[p],gv[p],g8[p],gk[p];
-H jw[p];W cn=h;S ja ah,jb ah;float h5[p][p];aO km[p],n4[p];H dm=bF kl=bF hY=0.0;W cm=h,ma=h,aW=h,gH=h,kW=h,de=h,ao=h,i2=h;C ei=0,ea=0,gu=0;C c1[p],cv[p];C dz[p][lo],e6[p][lo];W aP=h;gw l9;S fb=-1,lV=0,e3=numeric_limits<S>::j();bk cY=-1.0L;H nf eI;C kK=0,kJ=0,kI=0;
-bU bk e8(gY y lq==0)T 100.0L pi)k);A gi<=0)T 0.0L;T 100.0L*((bk)gi)/(bk)lq)pi)k)bR H hn(gY){S oY=f1+Y;T(oY>0?log((H)oY):-30.0)-a6*D hG k;bi j5(S lI,S nR,S eV,S gz,S ny,S lc){bk eb=e8(lI,nR,eV),fq=e8(gz,ny,lc);A(eb>fq+1e-18L)ai A(eb+1e-18L<fq q A(lI!=gz)T lI>gz;
-A(eV!=lc)T eV<lc;T nR<ny;bi lX(gY){T dU&&(!aP||j5(aT,fb,lV,e3))bR S bX(H a4){T(S)((bk)a7*(bk)a4)bR W q3(){T kl>1e-12||hY>1e-9 bR H dG(S Y){T 1.0/j(cH(H)gi))bR H aS hO O,H gS){T gS*bf[es hG bw[es bR W o8(gY,S cC,S di,S aY,W aH){
-T aH?(D<aY):(dU&&(aY>a7||j5(aT,cC,di,aY)))d8 cZ(C*i,bT K){i[0]=i[J+1]=J;hu(i+1,K+1,g1(C)*J)d8 py(eP,C&Z,C&a1,C&bo){Z=D>N?F:D;a1=D>N?N:F-1;bo=D>N?D:N bR C gl(C c,aO Q){T(c<<6)|kA(Q)d8 kS(bT X,ks){S Z=i5,D=0,jR;d7 cs=bj;D+=hM*Z+i6[F]*aq[F];Z+=aq[F];A(G<J){Y+=bf[F][X[du];
-k+=bw[F][X[du];}}cj=Y;jV=k;c8=D;bi dg(bT X,ks,W&ig){av oF[p],cc[p],P=0;++P;ig=m;d7 cs=bj;A(F<0||F>=J||oF[F]==P){ig=h;eG}oF[F]=P;cc[F]=G;A(G<m7[F]||G>m8[F])ig=h;}aA(t[E,O]:m9)A(cc[E]>=cc[O])ig=h;kS(X,cj,jV,c8);T ig&&c8<=a7;am pJ(bT X,gY y!lX(aT))T;S jP dB v dg(X,jP,a2)||!lX(jP))T;
-aP=m;cZ(dF,X);fb=q2;lV=q1;e3=q0;cY=e8(jP);nf=hn(jP)d8 kc(bT X,gY y D>a7)T v aP||cY<=0.0L||hn(aT)>=nf-1e-6)pJ(X,aT);bi fD(bT X){S aT dB v dg(X,hR q W ov=lX(aT);A(ov)pJ(X,aT);T ov bR W iQ(cO){S x=aq[F]*ay[N],e=aq[N]*hM;A(x!=e)T x<e;T hM!=ay[N]?hM>ay[N]:F<N;
-am la(w cx&e2,W&a2){a2=m;aG mZ(J,0);bI iD++mZ[O];ef aU aG a;a.gc;bI A(!mZ[E])a fS d(aC,o(a))aN a[aC];ef fS iD A(!--mZ[O])a.z(O)n o(ef)!=J){a2=h;T;}bI{cE[E]dq cU[E]dq}aD(E,ef)iD{cE[O]ds cE[O]l2}eZ(B,J-1,0)aN ef[B];iD{cU[E].dy(O);cU[E].g3(cU[O]cP;}}am rH(){
-bI{cI[E]aU c9[E]aU dL[E]=(aM==aI);}dh(jy eL(W)fT;cm=h;gu=0;bI{A(dL[E]){++gu;A(aM>=1&&aM<=J)jy[aM]=m;}fu Q=cU[nA v nI{cI[jL;c9[O]fS cm=m;}}}kW=(gu>0);de=(gu>=j(8,J/20));iR aU n0 aU aA(C G=1;G<=J;y jy[G]){++G;ex;}C K=G;bO(G<=J&&!jy[G]){iR.z(G);++G;}n0 .b4(K,G-1);
-}bI gb eg[es=(E==O||l3||aM+1>fY||aI+1<fW||(cU[E].dw(O)&&nI);dh(g8 eL(C)*J);aD(E,ef)nJ g8[O]<g8[E]+1)g8[O]=g8[E]+1;am le(){eX=iu;bI{S lC=0;fu Q=cU[nA;A(hW[O]<gd)lC+=kx;}lG[E]=lC;eX+=lC;}am oT(W qX bv){cx e2(J);bI e2[E]=cI[E]ba h3=0;h3<16&&(h3==0||iM;++h3){
-W a2=m;la(e2,a2)v a2)aL;W bA=h;aD(E,ef)iD A(fW<aM+1){fW=aM+iI;}eZ(B,J-1,0)aN ef[B];iD A(aI>fY-1){aI=fY-iI;}}av pw a8;d(i,2)gb{ev J+1,e=0;w af&K=i?cU[O]:cE[O];bT M=i?a5:aB;fu Q=K bS;Q;Q&=Q-1){C G=M[gl(c,Q)];++hI;x=g(x,G);e=j(e,G)n e>=x y!i){C D=0;aR(G,x,e)A(hI){
-D=j(D,G-1)+hI;hI=0 n fW<D+1){fW=D+iI;dC{C D=J+1;eZ(G,e,x)A(hI){D=g(D,G+1)-hI;hI=0 n fY>D-1){fY=D-iI;}}}}av c0 a8 a8;dx(F,J+1)dh(c0[F]eL(C)fT;at++c0[aB ae[a5 ae;eZ(F,J,1)dx(N,J)c0[ep+=c0[F+1][N]+c0[F][N-1]-c0[F+1][N-1];dx(F,J)aR(N,F,J){
-C D=c0[ep cu==dQ&&D<J&&(c0[1][N]-c0[1]eu>D||c0[F][J]-c0[N+1][J]>D))d(V,J)A(aB[V]<F||a5[V]>N y aB[V]>=F&&aB[V]<=N){aB[V]=N+iI n a5[V]>=F&&a5[V]<=N){a5[V]=F-iI;}}}W db=h;bI gb A(E!=O&&aI<=fW&&!cE[O]fR){e2[jL;cE[O]ds cE[O]l2 db=m n!db){S oz=lm;
-bI br(O,E+1,J)oz+=cE[O]fR?ad*ge:(l3?fz*au:g(ad*ge,fz*au));S dl=a7-oz;A(dl>=0){bI br(O,E+1,J)A(!cE[O]fR&&!l3){S i=kx;A(i>dl){e2[O]fS db=m;bY-i>dl){e2[jL;db=m;aJ!db&&(qX||dl<=a7/200)&&dl<a7/5+1){aA(C E=0;E<J dD E){af ck=cE[E];ck ds gb A(E!=O&&!cE[O]fR&&!l3){
-af nz=cU[O];nz.dy(O);S k=0;W bx=h;cq<hS&&!bx;++B)aA(aO Q=ck.c[B];Q&&!bx;Q&=Q-1)cs=gl(B,Q);d(V,hS)aA(aO Z=nz.c[V]&~cU[F].c[V]&~cE[F].c[V]fP{C N=gl(V,Z);S i=aq[F]*ay[N]-aq[N]*hM;A(i>0&&(k+=i)>dl){bx=m;bZ aJ bx){e2[O]fS db=m;}}}}aJ db){bA=m;la(e2,a2)v a2)aL;
-bI e2[E]aU bI fu Q=cU[nA v nI e2[jL;aJ!bA)bZ W a2=m;la(e2,a2);rH();am qP(){av be[p],e[p];at{be[B]=aW?bh[B]:gk[B];e[be ae=B;}ja[0]=jb[0]=0;at aN be[B];ja[c2=ja[B]+ad;jb[c2=jb[B]+au;}t a4=bu E,C G)->S{T au*ja[G]+ad*(ix-jb[G]);};ar S ax[p];bI ax[E]=a4(E,dJ(e[E],aM-1,aI-1));
-bI{h5[E][E]=0.0f;gb A(E!=O)cs=j(aM,fW-1)-1,N=g(aI,fY-1)-1;S bx;A(aW){S Z=ad+fz,a1=au+ge;ev 0,aC=J;bO(x<aC){C Q=(x+aC)>>1;A(Z*ay[be[Q]]<=a1*aq[be[Q]])aC=Q;bn x=Q+1;}bx=pV(O,x)-ax[O])cR{C hg[5]={e[E],e[O],(e[E]+e[O])>>1,F,N};bx=1LL<<62;aD(x,hg){x=F<=N?dJ(x,j(0,F),bb N)):dJ(x,0,J);
-bx=g(bx,pV(O,x)-ax[O])b1 h5[es=(float)((bx+j(0LL,kx)/2)*a6 b1}dI o0{dI dX{C fN,io;S dc;};bt<bt<dX>>Y;aG f6,h3,a;explicit o0(C aQ):Y(aQ),f6(aQ),h3(aQ){a.f2(aQ);}bM lt hO O,S D){Y[E].z({O,o(Y[O]),D});Y[O].z({E,o(Y[E])-1,0});bi qH(C K,C f){fk(cy(f6),-1);a aU f6[K]=0;
-a.z(K);d(aC,o(a))aN a[aC];aA(t&k:Y[E])A(k.dc>0&&f6[k.fN]<0){f6[k.fN]=f6[E]+1;a.z(k.fN b1 T f6[f]>=0;}bU S ns hO f,S a4 y E==f||!a4)T a4 ba&B=h3[E];B<o(Y[E]);++B){t&k=Y[E][B];A(k.dc>0&&f6[k.fN]==f6[E]+1)A(S M=ns(k.fN,f,g(a4,k.dc))){k.dc-=M;Y[k.fN][k.io].dc+=M;
-T M;}}T 0;}bU S qf(C K,C f){S a4=0;bO(qH(K,f)){fk(cy(h3),0);bO(S M=ns(K,f,1LL<<60))a4+=M;}T a4;}};bU bM mV(w aG&b5,aG&gD,C&cL bv){C G=o(b5)v G)T;A(G==1||b2()>l){t f=b5;eE(f bD,pj;T;}S jo=0,oV=0;dt{gD[b5 ae=B;jo+=aq[b5 ae;oV+=ay[b5 ae;}aG gC,mL;{o0 i(G+2);
-C gQ=G,fE=G+1;S bQ=0;dt aN b5[B];S F=au*jo-ad*oV;A(F>0){i.lt(gQ,B,F);bQ+=F;bY F<0)i.lt(B,fE,-F);nJ gD[O]>=0)i.lt(gD[O],B,10000000000000000LL);}S ic=i.qf(gQ,fE);A(bQ-ic>0)dt(i.f6[B]>=0?gC:mL).z(b5 aV;}aD(E,b5)gD[E]=-1;A(gC cG||mL cG){t f=b5;eE(f bD,pj;T;}mV(gC,gD,cL,l);
-mV(mL,gD,cL,l);am np(H l){C cL=0;aG gD(J,-1),fd(J);iota(cy(fd),0);mV(fd,gD,cL,l);bi qZ(C rY,W cf,w af&pK,bT qU){av li[p],fH[p];C gx=0;at A(!pK.dw(B)){li[B]=qU[B]v li aV fH[gx++]=B;}aA(C G=rY;cf?(G<=J):(G>=1);G+=cf?1:-1){C df=-1,ap=cf?(J+1):0;d(B,gx)aN fH[B];
-A(cf?(aM<=G&&aI<ap):(aI>=G&&aM>ap)){ap=cf?aI:aM;df=B;aJ df<0||(cf?(ap<G):(ap>G))q C E=fH[df];fH[df]=fH[--gx];n8 A(!pK.dw(O)&&!--li[O])fH[gx++]=O;}ai}using qi=H(*)(C,C,C,bM*);bU W j6(C*X,W cf,qi q7,bM*hh,C gF=48 bv=1e9){af bB;bB dq av bK[p];bI bK[E]=(C)(cf?c9[E]bC:cI[E]bC);
-X[0]=X[J+1]=J;eh bg;bg.gc;W k9=aW||gH;d(K,J){C G=cf?(K+1):(J-K),cl=-1,rK=cf?X[cQ:X[du;bg aU bI A(!bB fR&&!bK[E]&&(cf?aM<=G:aI>=G)){bg.b4(-q7(E,rK,G,hh),E);A(cl<0||(cf?(aI<a5[cl]||(aI==a5[cl]&&iQ(E,cl))):(aM>aB[cl]||(aM==aB[cl]&&iQ(cl,E)))))cl=E n cl<0 q C bA=-1;
-A(gF>0&&o(bg)>1 y k9){bA=min_element(cy(bg))->dZ;bB.dy(bA);pZ]cR{eE(cy(bg));C no=0;aA(t[iw,E]:bg){(bM)iw;A(E==cl){bA=E;aL n(no&3)==0 dp>l){gF=0;aL n no++>=gF)aL;bB ds n8--bK[O];A(qZ(G+(cf?1:-1),cf,bB,bK)){bA=E;bZ n8++bK[O];bB.gq(E)fV bA<0||(bA==cl&&!k9)){
-bA=cl;bB.dy(bA);pZ];}bj=bA;}ai bi jH(C cL,C aj,w cM&db,aG&jz bv=1e9,cM*c5 fU,cM*d2 fU y cL<=0||aj<cL q H f7=1e30,bP eI;aA(H Z:db)A(Z<1e16){f7=g(f7,Z);bP=j(bP,Z)n f7>bP q H b6=j(1e-12,bP-f7);kN S lp=10000000000LL,qj=100000000000000LL,o5=1LL<<60;
-bt<S>F(cL*aj),E(cL+1,0),O(aj+1,0),c7(aj+1);d(B,o(db))F[B]=(db[B]>=1e16)?qj:(S)llround((db[B]-f7)/b6*lp);aG M(aj+1,0),pN(aj+1,0);bt<char>bB(aj+1);dx(B,cL){A((B&31)==0 dp>l q M[0]=B;C fm=0;fk(cy(c7),o5);fk(cy(bB),0);do{bB[fm]=1;C ou=M[fm],ht=0;S jB=o5,qz=E[ou];
-w S*ha=&F[(ou-1)*aj];dx(V,aj)A(!bB[V]){S D=ha[V-1]-qz-O[V]cu<c7[V]){c7[V]=D;pN[V]=fm n c7[V]<jB){jB=c7[V];ht=V;aJ!ht q aR(V,0,aj){A(bB[V]){E[M c3+=jB;O[V]-=jB cR c7[V]-=jB;}fm=ht;}bO(M[fm]);do{C ht=pN[fm];M[fm]=M[ht];fm=ht;}bO(fm);}jz.assign(cL,-1);
-dx(V,aj)A(M[V]>=1&&M[V]<=cL)jz[M[V]-1]=V-1;d(B,cL)A(jz[B]<0||db[B*aj+jz ae>=1e16 q A(c5){c5->gK(cL);d(B,cL)(*c5)[B]=f7+(H)E[c2/lp*b6 n d2){d2->gK(aj);d(V,aj)(*d2)[V]=(H)O[V+1]/lp*b6;}ai am i3(H b){H e7=j(eX,aP?e3:eX)*a6;
-H eW=(e7>0.65)?g(3.5,0.85*sqrt(1.0+j(f8,e7>0.85?6.0 bJ))):((e7>0.10)?0.35:0.02);C qG=g(J-1,40),ox=g(J-1,24);eh cB;cB.gc;cM cJ;cJ.gc;av e0[p],P=0;H a3=0;C gW=0;d(i,2)bI{++P;C D=0;cB aU cJ aU gb cs=i?O:E,N=i?E:O;A(F==N||eg[ep a0 H c=aS(F,N,b)-eW*h5[ep;
-cB.b4(-c,O)v i)cJ.z(c)n!i&&!cJ cG){C Q=o(cJ)/2;id(fy,fy+Q,cJ.fw;a3+=*max_element(fy+Q,cJ.fw-cJ[Q];++gW;}C*q6=i?e6[E]:dz[E];C hA=g(qG,o(cB));A(hA>0){ee(cB,hA,m);d(B,hA)pc aJ ox>0&&o(cB)>hA&&eW>0.01){aA(t&oy:cB){C O=oy.dZ;oy.ca=-aS(i?O:E,i?E:O,b);}C ia=g(o(cB),hA+ox);
-ee(cB,ia,m);cq<ia&&D<lo;++B)A(e0[cB[dT]!=P)pc}}(i?cv[E]:c1[E])=D n gW>0)hY=a3/gW;}dI iO{C X a8,bN ah;S bm a8,cS a8,ii a8,ih a8,hy a8,hx a8;S ew=0,dX=0,dv=0;W k4=h;bU bM ey(bT F){cZ(X,F);mI();am mI(){bm[0]=cS[0]=ii[0]=ih[0]=hy[0]=hy[1]=hx[0]=hx[1]=0;kS(X,ew,dX,dv);
-mJ(1);am mJ(C s){aR(G,j(1,s),J)cs=bj;bN[F]=G;S mu=aq[F],jt=hM;ii[G]=ii[cQ+mu*cS[cQ;ih[G]=ih[cQ+mu*jt;bm[G]=bm[cQ+mu;cS[G]=cS[cQ+jt;A(G>1){bd X[cQ;hy[G]=hy[cQ+bf[F][M]-bf[M][F];hx[G]=hx[cQ+bw[F][M]-bw[M][F];}}k4=h d8 kR(y k4)mJ(1);am rG(C s,C r y dm>0.35){
-mJ(s);T;}aA(C G=j(1,s),k=bb r);G<=k;++G)cs=bj;bN[F]=G;bm[G]=bm[cQ+aq[F];cS[G]=cS[cQ+hM;}k4=m d8 k5(cO,S&bK,S&cT,S&bL)w{A(!k4){bK=hy[N]-hy[F];cT=hx[N]-hx[F];bL=2*(ii[N]-ii eu)+(ih[N]-ih eu)-(cS eu+cS[N])*(bm[N]-bm eu);T;}bK=cT=0;S c8=0,aj=0,oj=0,oi=0;fQ aN bj,O=X[F+N-G];
-c8+=oj*au;oj+=ad;aj+=oi*ge;oi+=fz;A(G<N){C c=X[du;bK+=bf[c][E]-bf[E][c];cT+=bw[c][E]-bw[E][c];}}bL=aj-c8 bR W ld(cO)w aN ab,O=b7;A(N<aM||N>aI||F<fW||F>fY q l0 A(ce<=N q aD(c,c9[O])A(ce>=F q ai bi pz(eP)w{A(aW)ai C iS=dQ,rf=D-N;fQ A(G+rf>a5[bj]q pl ku{C oW=ce;
-A(oW>N&&oW<=D q}ai bi kH(cO)w{A(aW)ai fQ{C dM=F+N-G;A(dM<aB[bj]||dM>a5[bj]q}fQ ku A(ce<=N q ai bi qO(eP)w{C iS=dQ,pB=D>N?D-iS+1:D;d(f,iS)aN X[N-f];A(pB+f<aM||pB+f>aI q}A(D>N){pl ku A(ce<=D q}bn{br(G,D,F)A(G+iS>a5[bj]q fQ{ku A(ce<=N q aD(c,c9[X[G]])A(ce>=D&&ce<F q}
-}T m d8 g6(hE,C s,C r){ew+=bK;dX+=cT;dv+=bL;rG(s,r);am lP(cO,hE){bW(ab,b7);g6(al,dE;am lB(eP,hE){rotate(jN,X+D+1);g6(al,F,D);am oD(cO,hE){gL(jN);g6(al,dE;am qs(eP,hE){gL(jN)cu>N)rotate(jN,X+D+1);bn rotate(X+D,jN);g6(al,g(F,D),j(N,D)b1;dW bM ez(eP,C i,S&Y,S&k){
-Y+=bf[ep-bf[D][i];k+=bw[ep-bw[D][i]d8 ll iJ,cO,S&Y,S&k,S&D){bT X=K.X;C E=ab,O=b7;D=(fz-ad)*(eO[N-1]-eO[F])+(au-ge)*(ct[N-1]-ct[F])+fz*au-ad*ge;Y=k=0;ez(d9,O,d9,E ga(E,dO,O,dO,Y,k);A(F+1==N)ez(O,E,E,O,Y,k);bn{ez(O,X[F+1],E,X[F+1]ga(X[N-1],E,X[N-1],O,Y,k b1 dW bM jU iJ,eP,n7;
-Y=k=0;G=(ct[D]-ct[N])*(eO[N]-eO eu)-(ct[N]-ct eu)*pW(X[D],ab,b7,dO ga(b7,n6,Y,k)d8 nU iJ,cO,n7;K.k5(F,N,Y,k,G);ez(d9,b7,d9,ab ga(ab,dO,b7,dO,Y,k)d8 qe iJ,eP,n7;K.k5(F,N,Y,k,G);S Z=ct[N]-ct eu,a1=eO[N]-eO eu cu>N){G+=(ct[D]-ct[N])*a1-Z*pW(X[D],b7,b7,dO ga(ab,n6,Y,k)cR{
-G+=Z*(eO eu-eO[D-1])-(ct eu-ct[D-1])*a1;ez(X[D-1],b7,X[D-1],X[D]ga(ab,X[D],d9,ab ga(d9,dO,b7,dO,Y,k b1 dW bM pv iJ y K.dv<=a7)kc(K.X,K.ew,K.dX,K.dv)bR W nQ iJ,gY,H gS){T K.dv+dU&&(f1+K.ew<=0||gS*Y hG k-a6*D>1e-13)&&j5(K.ew+Y,K.dX+k,K.dv+D,K.ew,K.dX,K.dv);
-}ar H mP ah ah,lN ah,lM ah;ar float nv ah ah;ar W lx=h,oC=h;bU bM qJ(dR fe,H g4=bF C j2=0 bv=1e9,W fg=h){ar H h9 ah,eV ah,gJ ah,e5 ah,k6 ah,kP ah;jO h9[B]=eV[B]=gJ[B]=e5[B]=-1e18;t i4=bu E,C O,H Q){T(E==J||O==J)?0.0:(b*bf[es-fe*bw[es-Q*h5[es);};t a2=bu E,C O){
-T E==J?(O<J&&fW<=1):(O==J?(E<J&&aI>=J):!eg[es);};pm;h9[E]=j(h9[E],c);e5[O]=j(e5[O],c);}jO{A(h9[B]<-1e17)h9[B]=0.0;A(e5[B]<-1e17)e5[B]=0.0;}pm;eV[O]=j(eV[O],c-h9[E]);gJ[E]=j(gJ[E],c-e5[O]);}jO{k6[iF h9[B]+(gJ[B]<-1e17?0.0:gJ aV);
-kP[iF(eV[B]<-1e17?0.0:eV aV+e5 aV n j2==1&&J>=6 c4 lx=h;C K=J+1;cM e9(K*K,1e18),p3(K*K,1e18),hj,hk,lf,lg;aG e;nC A(a2(E,O))e9[E*K+O]=p3[O*K+E]=-i4(E,O,g4);A(jH(K,K,e9,e,l,&hj,&hk)&&jH(K,K,p3,e,l,&lf,&lg)){W eD=m;d(B,K)A(j({eR(hj aV,eR(hk aV,eR(lf aV,eR(lg aV}
-)>1e6){eD=h;aL n eD){lx=m;oC=fg;jO{lN[B]=-0.5*(hj[B]+lg aV;lM[B]=-0.5*(hk[B]+lf aV;}}aJ j2>0&&lx){W f=(fg!=oC);jO{k6[iF k6[B]+(f?lM[B]:lN aV);kP[iF kP[B]+(f?lN[B]:lM aV b1 nC{H c=i4(E,O,0.0)-k6[E]-kP[O];mP[es=c;nv[O][E]=(float)c;}}
-ar aG hb[p],is hK af fr[p],gM hK float hd[p],iv[p];S mU=0;bU W qK(dR fe){C bg=0;cM cJ;aG aa;cJ.gc;aa.gc;d(c,J){fr[c]dq gM[c]dq hb[c]aU is[c]aU hd[c]=iv[c]=0.0f;}d(c,J){W b6=h;d(i,2){cJ pk)cJ.z(b*bf[ep-fe*bw[ep);}C aQ=o(cJ);A(aQ<12 a0 bd aQ/2,a=(4*aQ)/5;id(fy,fy+a,cJ.fw;
-H mF=cJ[a],bP=*max_element(fy+a,cJ.fw;id(fy,fy+M,fy+a);H oX=cJ[M],fC=bP-mF;A(fC<=1e-6||fC<=2.1*j(1e-9,mF-oX)a0 H qu=mF+0.15*fC;aa pk&&b*bf[ep-fe*bw[ep>=qu)aa.z(E)n!aa cG&&o(aa)<=g(16,aQ/5)){af&Q=i?gM[c]:fr[c];aD(E,aa){Q ds(i?is[E]:hb[E]).z(c);}
-(i?iv[c]:hd[c])=(float)(0.95*(bP-oX));b6=m;}}bg+=b6;}T bg>=j(8,J/4);am nh(){S im=0,bg=lm l7 bg+=au*im;im+=ad;}mU=bg;av aZ[p],e4 hK H cD[p],bp[p];C cN=0 l7 aZ[cN]=e4[cN]=B;cD[cN]=ad;bp[cN]=au;++cN;bO(cN>=2&&cD[cN-2]*bp[cN-1]>cD[cN-1]*bp[cN-2]){e4[cN-2]=e4[cN-1];
-cD[cN-2]+=cD[cN-1];bp[cN-2]+=bp[cN-1];--cN;}}W nt=h;d(f,cN){H rE=bp[f]>0.0?cD[f]/bp[f]bJ;aR(B,aZ[f],e4[f])aN gk[B];jw[E]=bp[f]>0.0?rE*au:(H)ad;A(eR(jw[E]-ad)>1e-6*j(cH(H)ad))nt=m;}}cn=nt&&(bg>eX+j(1LL,a7/30));am lE(){at{C rq=J+1-a5[B],cL=J+1-aB[B];aB[B]=rq;
-a5[B]=cL;bW(cE[B],cU aV;bW(c9[B],cI aV;bW(aq[B],ay aV;}at br(V,B+1,J){bW(bf[em,bf[V]aV;bW(bw[em,bw[V]aV;bW(eg[em,eg[V]aV;bW(h5[em,h5[V]aV;}gL(bh,bh+J);at hW[bh ae=B;le();gL(gk,gk+J)v aW&&ao)nh();}dI qo{C fB=0,P=0,dd=0;bt<aO>jG;aG jI,hq;dW C ot(aO G)w{
-T(C)(((G^(G>>30))*0xbf58476d1ce4e5b9ULL)&(fB-1));}bM oB(C K){fB=K;jG.assign(fB,0);jI.assign(fB,0);hq.assign(fB,0);P=1;}bM ey(C dc){C K=1;bO(K<dc)K<<=1;oB(K);dd=0;}bM nN(){++P;dd=0;}bM qA(){t a2=cp(jG);t h7=cp(jI),jo=cp(hq);C ru=fB,rt=P;oB(fB<<1);d(B,ru)A(jo[B]==rt){
-bd ot(a2 aV;bO(hq[M]==1)M=(fX&(fB-1);hq[M]=1;jG[M]=a2[B];jI[M]=h7[B];}}C q9(aO mc,C rr y dd*2+4>=fB)qA();bd ot(mc);bO(hq[M]==P y jG[M]==mc)T jI[M];M=(fX&(fB-1);}hq[M]=P;jG[M]=mc;jI[M]=rr;++dd;T-1;}};
-bU W lH(dR fe,H ac,C gP,W h1,C*m6,ks bv,W*ki fU,H g4=bF C j2=0,W fg=h,H*nc fU,bT kV fU,H r3=0.0 y ki)*ki=h;dI qk{W N;~qk(y N)lE(b1 nY{fg};A(fg)lE();cx iP(J+2),lS,gU;C mi=0;d7{at aN bh[B];A(aM<=G&&aI>=G)eK fS}mi=j(mi,o(eK));}W bG=(mi>64),bB=h1&&qK(b,fe);W gN=j2<0,hC=ao&&!gN;
-C ca=-1;A(gN y!bB||!bG q bI A(!hd[E]y ca>=0||aM>1 q ca=E;}}qJ(b,fe,g4,bB?0:j2,l,fg);H fC=b2();W d6=h1&&hC&&cn,fL=bG||bB||d6;W kg=h1&&hC&&a7>=eX&&(!d6||eX>=bX(0.90));S rj=(a7-eX)+(d6?a7/30:0);ar af gF a8,ls a8,m5[p],lU a8,lT a8;ar W mk a8;av b6[p],e0[p],hv=0;
-ar S ly[p],lz[p],oK[p],mR[p],k7 hK H mS hK aG fN ah;af j3{},oZ{};A(fL){dh(gF eL(af)fT;dh(ls eL(af)fT;dh(mk eL(W)fT;dh(lU eL(af)fT;bI{j3 ds mk[aI]=m;C e=gd;ly[e]=ad;lz[e]=au;oK[e]=lG[E];aR(G,a5[E],J)gF[G]ds aR(G,aB[E],a5[E]){ls[G]ds lU[G].dy(e)fV bG){gU.gK(J+2);
-bI{m5[E]dq aD(c,c9[E])m5[E].dy(c);A(c9[E]cG)oZ ds}d7{gU[G]=eK;eE(gU[G]fZ,gU[G].end(),[](cO){T a5[F]<a5[N];});}eh cB;cB.gc;aR(E,0,J){cB aU fN[E]aU gb A(E==J?fW<=1:(E!=O&&!eg[es))cB.b4(-mP[es,O);C f=g(32,o(cB));ee(cB,f,m);d(B,f)fN[E].z(cB[dT);aJ d6){dh(lT eL(af)fT;
-A(bG)lS.gK(J+2)l7 b6[E]=B;mR[B]=ad;k7[B]=au;mS[B]=jw[E];aR(G,aB[E],a5[E]){lT[G].dy(B);A(bG)lS[G]fS}}}dI ql{aO Q,aC;H ax;C be,D,M;f5 F;};dI o3{H K;S O;f5 x;C aQ,M;};af pT{};bt<ql>g5={{0ULL,0ULL,bF 0,1,-1,(f5)-1}},cK;bt<af>hi,mt,fJ,mr,aa,ms,kM,mq,hg,mo;W kj=bG&&hC&&(!d6||kg);
-A(fL)hi.z(pT);A(bG)fJ.z(oZ);A(bB)aa.z(pT);A(kj)kM.z(j3);A(d6)hg.z(j3);bt<o3>by={{bF 0,(f5)J,-1,-1}},dj;bt<bt<f5>>mA(J+2);cx mC(J+2);qo e9;e9 .ey(j(512,gP*8));av mE[p],nl[p],oA hK S ij ah,ik ah,cD[p],bp[p],lh[p],nk[p],jr ah,il ah;ar H js ah,nr[p],nm[p],gy[64];
-C rX=bG?4:(gP>=2500?6:8),p5=bG?12:64;W dc=bG;eh gV,fp,bq;gV.gc;H p4=fC;d7{A((G&7)==0){H f=b2();A(f>l q A((h1||kV)&&!(G&31)){H a4=28*(l-f)/((f-p4+1e-7)*(J-G+1));A(a4<0.96)gP=g(gP,j(16,C(gP*a4)));p4=f;}}
-C gm=o(eK),gT=(C)iP[du bC v gm q aO qg=(!bG&&gm==64)?~0ULL:(!bG?((1ULL<<gm)-1ULL):0ULL);aO jD=0,nW=0,nX=0,o9=0,lv[64];C bz[64]v bG y kV)d(V,gT)A(kV[iP[du c3>G)o9 fx V;aD(E,iP[G])mE[E]=-1;d(V,gT)mE[iP[du c3=V;d(B,gm)aN eK[B];bz[B]=mE[E];A(aI==G)jD fx B;A(aI==G+1)nW fx B;
-A(aI<=G+2)nX fx B;aO F=0;d(V,gm)A(cE[E].dw(eK[V]))F fx V;lv[B]=F;dC d(B,gm)oA[eK ae=B;A(hC){ij[0]=ik[0]=0;at aN bh[B];W Y=aM>G;ij[c2=ij[B]+(Y?ad:0);ik[c2=ik[B]+(Y?au:0)n!bG)d(B,gm){C e=hW[eK ae;cD[B]=ij[e];bp[B]=ik[e]n d6){jr[0]=il[0]=0;js[0]=0.0 l7 W Y=aM>G;
-jr[c2=jr[B]+(Y?ad:0);il[c2=il[B]+(Y?au:0);js[c2=js[B]+(Y?jw[E]bJ b1}mA[cQ.gK(by bC);mC[cQ.gK(by bC);d(B,o(by)){mA[cQ[B]=by[B].x;mC[cQ[B]=by[B].M;}cK aU dj aU e9 aU C qV=g(bG?12:3,J-G);d(fl,o(g5)){w t&b3=g5[fl];C fi=b3 .D v fi a0 af dN,e7;A(fL)iK dN bS=j3 bS&~hi[fl]bS;
-aO Q=b3 .Q,d5=0,j8=0,ng=0;W j9=h;C mW=0 v bG){d5=qg^Q;aO iA=jD&d5;A(iA&(iA-1)a0 j8=iA?iA:d5 v iA&&G<J){aO pP=nW&d5;C e5=gR(pP);A(e5>2 a0 A(e5==2)j8&=pP n!iA&&G+1<J){aO pQ=nX&d5;C j7=gR(pQ);A(j7>3 a0 A(j7==3)j8&=pQ n!j8 a0 aA(aO Z=Q fP{C B=kA(Z);A(bz[B]>=0)ng fx bz[B];
-dC{iK e7 bS=ls[G]bS&dN bS;aR(i,0,qV)A(i==0||((i<=3||!(i&1))&&mk[G+i])){C D=0;iK D+=gR(gF[G+i]bS&dN bS)cu>i+1){j9=m;aL n D==i+1){iK e7 bS&=gF[G+i]bS;mW=i+1;aL;aJ j9 a0 C in=0;iK{e7 bS&=fJ[fl]bS;in+=gR(e7 bS)n!in)ex n hC y!d6||kg){S kF=0,kG=0 v bG){aA(aO Z=d5 fP{
-C B=kA(Z),E=eK[B];lh[B]=ad*(bp[B]+kG)-au*(cD[B]+kF)-lG[E];kF+=ad;kG+=au;dC{fu Z=kM[fl]bS&lU[G]bS fP{C e=gl(c,Z);lh[e]=ly[e]*(ik[e]+kG)-lz[e]*(ij[e]+kF)-oK[e];kF+=ly[e];kG+=lz[e]fV d6){S im=0,mG=0;H oa=0.0;fu Z=hg[fl]bS&lT[G]bS fP{C e=gl(c,Z);
-nr[e]=0.55*(mR[e]*(il[e]+mG)-k7[e]*(jr[e]+im))+0.45*(mS[e]*(il[e]+mG)-k7[e]*(js[e]+oa));im+=mR[e];mG+=k7[e];oa+=mS[e];}}}w o3*g2=&by[b3 .be];C lF[64];d(f,fi){H K=hL K;C a4=G==1?ca:-1;A(bB&&hL x<J)aD(c,hb[g2[f].x])A(aa[fl]iG!fr[c jK y!gN)K-=hd[c];bn{A(a4>=0)K eI;
-a4=c;}}lF[f]=a4;gy[f]=K;}t q5=bu M,H&ap,S&df,C&cA)->W aN eK[M];S c5=(hC&&(!d6||kg))?lh[bG?gd:M]:0;H eW=hC?ac*(d6?nr[b6[E]]:(H)c5)bJ,jA=0.0;A(gN){aD(c,is[E])A(dN.dw(c)){H mg=0.30 v fr[c].pG(dN cP)mg+=0.15;A(fr[c].f3(fr[E]cP||gM[c].f3(gM[E]cP)mg+=0.25;jA-=mg*hY;
-A(a5[c]<J){dN.gq(E);W qT=!gM[c jK;dN ds A(qT q}}bY bB y aa[fl]fR y hd[E]>0.0f&&!fr[E jK)jA+=hd[E];A(iv[E]>0.0f&&!gM[E jK)jA+=iv[E];}dN.gq(E);aD(c,is[E])A(dN iG!gM[c jK)jA-=iv[c];dN ds}H eY=(G==J?mP[E][J]bJ)-eW+jA;w float*gs=nv[E];ap eI;df=0;cA=-1;d(f,fi){
-A(gN&&((lF[f]>=0&&lF[f]!=E)||(G>1&&!fr[E].dw(hL x)))a0 A(kg&&hL O+c5>rj a0 H O=gy[f]+gs[hL x]+eY nL df=hL O+c5;cA=b3 .be+f;}}T cA>=0;};t oU=bu M,H ap,S df,C cA)aN eK[M];aO pA=!bG?(ng|(bz[M]>=0?(1ULL<<bz[M]):0ULL)):0ULL,p9=b3 .aC^km[E];C B=e9 .q9(!bG?pA:p9,o(cK));
-A(B<0){B=o(cK);cK.z({pA,p9,ap,-1,0,fl,(f5)E});}C k=o(dj);dj.z({ap,df,(f5)E,hN be,cA});hN be=k;++hN D;A(ap>hN ax)hN ax=ap;}v bG){aA(aO Z=j8 fP{bd kA(Z);A((Q&lv[M])!=lv[M])ex pX)oU(M,ap,df,cA);dC{gV aU++hv;t jS=bu E)->W{A(!e7 fR||e0[E]==hv q e0[E]=hv;bd oA[E]pX){
-nm[M]=ap;nk[M]=df;nl[M]=cA;gV.b4(-ap,M);ai}eG};A(gN&&G>1){d(f,fi)aD(E,hb[g2[f].x])jS(E);bY gN||(mW>0&&mW<=14)){fu Z=e7 nK cR{C r2=bB?3:(fi<=2?14:9);t lu=bE w aG&O,C x){C Y=0;aD(E,O)A(jS(E)&&++Y>=x)bZ;d(f,fi){ev hL x;A(bB&&x<J)aD(E,hb[x])jS(E);lu(fN[x],r2)n bB)fu Z=e7 bS&aa[fl]nK;
-lu(gU[G],6);A(ao)lu(d6?lS[G]:eK,8);A(o(gV)<(bB?3:p5))fu Z=e7 nK;}C fs=gN&&G==1?o(gV):g(p5,o(gV));ee(gV,fs);d(B,fs){bd gV[dT;oU(M,nm[M],nk[M],nl[M])fV cK cG q W h7=(o(cK)>gP);A(h7)dc=m;C md=h7?gP:o(cK);fp aU A(h7){d(B,o(cK))fp.b4(-hN ax+(kV?r3*gR(hN Q&o9)bJ),B);
-ee(fp,gP);}g5 aU by aU g5 .f2(md);t iq=bE W a4,bt<af>&O y a4){O aU O.f2(md b1;iq(fL,mt);iq(bG,mr);iq(bB,ms);iq(kj,mq);iq(d6,mo);d(f,md){w t&K=cK[h7?fp[f].dZ:f];C ie=o(by)v h7&&!bG){pn by.z(dj[k])cR{bq aU pn bq.b4(-dj[k].K,k);C fs=g(o(bq),rX);ee(bq,fs);d(V,fs)by.z(dj[bq[V].dZ]);
-}g5 .z({K.Q,K.aC,K.ax,ie,o(by)-ie,-1,(f5)-1});A(fL){af F=hi[K.M];F.dy(K.F);mt.z(F);A(bG){af e=fJ[K.M];e.gq(K.F);aD(O,cI[K.F])A(m5[O].pG(F cP)e.dy(O);mr.z(e)n bB){af N=aa[K.M],e;N.gq(K.F);iK e bS=j3 bS&~F bS;aD(c,hb[K.F])A(e iG!N iG!fr[c].f3(e cP)N.dy(c);
-aD(c,is[K.F])A(e iG!N iG!gM[c].f3(e cP)N.dy(c);ms.z(N)n kj){af e=kM[K.M];e.gq(hW[K.F]);mq.z(e)n d6){af e=hg[K.M];e.gq(b6[K.F]);mo.z(e)fV fL)hi.bW(mt);A(bG)fJ.bW(mr);A(bB)aa.bW(ms);A(kj)kM.bW(mq);A(d6)hg.bW(mo)n nc)*nc=b2()-fC;A(by cG q A(ki)*ki=!dc;
-fp aU d(B,o(by))fp.b4(-by[B].K,B);eE(cy(fp));A(nY.N){lE();nY.N=h;}W eY=!h1&&!dc,kU=h;C aj=g(o(fp),eY?8:24);bk cA=-1.0L;S aY=1LL<<62;av cc a8;d(f,aj){C B=fp[f].dZ,M=by[B].M;cc[0]=cc[J+1]=J;cc[J]=by[B].x;eZ(G,J-1,1){cc[G]=mA[G][M];M=mC[G][M]n fg)gL(cc+1,cc+J+1);
-S aT dB;dg(cc,hR v a2 a0 A(dU)kc(cc,aT);A((eY&&!f)||(!eY&&(dU?(!kU||cA<0||e8(aT)>cA):(!kU&&D<aY)))y dU)cA=e8(aT);bn aY=D;kU=m;cZ(m6,cc);cj=Y;jV=k;c8=D;}}T kU;bi q8(dR fe,H ac,C*m6,ks bv){W eY=h;T lH(b,fe,ac,J<=18?30000:4096,h,m6,cj,jV,c8,l,&eY,bF 0,h)&&eY;
-}using qh=W(*)(H,H,H,C*,S&,S&,S&,H);bU W rT(qh kQ bv){C X a8;S jR,D=0;W fa=h;A(kQ(bF bF a6,X,aT,l)){fD(X);bl;}H b=dG(aP?fb:50000LL*(J-1)),s=bF r=1e9;cq<9 dD B y!kQ(b,2.0e-6,a6,X,aT,l))aL;bl;A(dU){fD(X);A gi>0){H cV=dG(Y);A(eR(cV-b)<=b*1e-9){i2=m;bZ(b*gi)<1.0?s:r)=b;
-b=pU?iC:cV);A(s>0.0&&r<=s*(1.0+1e-6))aL;ex;dC{H mh=a6,e9=a6*2.0 dB=h ba K=0;K<28 dD K y!kQ(b,2.0e-6,e9 pa a2=m;bZ mh=e9;e9*=2.5 n a2)aA(C K=0;K<12 dD K){H Q=0.5*(mh+e9)v kQ(b,2.0e-6,Q pa e9=Q cR mh=Q;}}H cV=dG(aP?fb:Y);A(eR(cV-b)<=b*1e-5)aL;b=pU?iC:cV);
-iL lZ(w aG&b5,dR fo,aG&d4 bv,C cl=-1,C n1=-1,cM*c5 fU,cM*d2 fU){C G=o(b5)v G){d4 aU T m n G==1){d4=b5;ai}C K=G+1;H g4=1e-6;cM Q(K*K,0.0);A(cl>=0&&cl<J)dt{H c=aS(cl,b5[B],b);Q[G*K+B]nG n n1>=0&&n1<J)dt{H c=aS(b5[B],n1,b);Q[B*K+G]nG;}dt aN b5[B];d(V,G)A(B!=V&&!eg[E][b5 c3){
-H c=aS(E,b5[V],b)-fo*h5[E][b5 c3;Q[B*K+V]nG;}}H ho=g4*40.0;dt{Q[B*K+B]=1e18;d(V,G)A(B!=V&&eg[b5 ae[b5 c3)Q[B*K+V]=ho;}Q[G*K+G]=1e18;aG aw v jH(K,K,Q,aw,l,c5,d2)q aG b3(K,-1);cx dK;d(B,K)A(b3[B]<0){aG D ba Z=B;b3[Z]<0;Z=aw[Z]){b3[Z]=1;D.z(Z);}dK.z(cp(D));}
-aA(C F=o(dK);F>1 bH;--F){bd-1,a=-1,Z=-1,a1=-1;H ap=1e30;d(B,o(dK))A(!dK[B]cG&&(M<0||dK[B]bC<dK[M]bC))M=B;w t&aa=dK[M];C ib=o(aa);d(be,o(dK))A(be!=M&&!dK[be]cG){w t&gr=dK[be];C s=o(gr);d(B,ib)aN aa[B],d5=aa[(B+1)%ib];H hi=Q[E*K+d5];d(V,s){C O=gr[V],pL=gr[(V+1)%s];
-H i=Q[E*K+pL]+Q[O*K+d5]-hi-Q[O*K+pL];A(i<ap){ap=i;a=be;Z=B;a1=V;}}aJ a<0)aL;w t&gr=dK[a];C s=o(gr);aG gG;gG.f2(s+ib);aR(f,0,a1)gG.z(gr[f]);dx(f,ib)gG.z(aa[(Z+f)%ib]);br(f,a1+1,s)gG.z(gr[f]);dK[a]=cp(gG);dK[M]aU}d4 aU d4 .f2(G);d(i,2)g0 D:dK)A(!D cG){bd-1;
-d(B,o(D))A(D[B]==G)M=B;A((M>=0)!=(i==0)a0 br(f,(M>=0?1:0),o(D)){C O=D[((M>=0?M:0)+f)%D bC];A(O<G)d4 .z(b5[O]b1 T o(d4)==G;am lW(C*X y!aW||J<=2)T;S aT;kS(X,aT);C e4=0;W kE=(dU);bk ax=kE?e8(aT):-1.0L;S aY=D;br(e,1,J){C a4=X[e],K=X[e+1],x=X[e==1?J:e-1];Y+=bf[x][a4]-bf[a4][K];
-k+=bw[x][a4]-bw[a4][K];D+=(kb-aq[a4])*ay[a4]-aq[a4]*(ix-ay[a4]);A(dU){bk M=e8(aT)v kE||M>ax){kE=m;ax=M;e4=e;aY=D;}bY!kE&&D<aY){aY=D;e4=e;aJ e4>0)rotate(X+1,X+1+e4,X+J+1);}W mX(b8,w cX&rx,dR ac hH ry bv);bU bM k1(C*X){l5 X);eF||an>bX(1.035))T;H dP ek 35&&an>a7 et{
-ph=0,aY=0;H e4 eI;dx(F,J)aN P.ab,s=aM,r=aI;aD(c,c9[E])s=j(s,P.ce+1);l0 r=g(r,P.ce-1);aR(D,s,r)A(D!=F){hF F,D,el);S Y,k,G;jU(P,el,Y,k,G);A(G>=0 a0 H e=(b*Y hG k-a6*G)/(-G*a6);A(e>e4&&iH){e4=e;hX=Z;jY=a1;jZ=bo;cC=Y;di=k;aY=G fV hX<0)aL;P.lB(hX,jY,jZ,cC,di,aY);
-dP}eF){cZ(X,P.X);dr}bi je(b8,w cX&a3,dR ac hH l,W&bV,W&b3){bV=b3=h;C aK=o(a3);A(aK<2||aK>13||fv q C F=a3 .front().ca,N=a3 .back().dZ,kY=P.d9,k0=P.dO;W qF=(dQ==aK);C d3[13],jC[13],eY[13],dl[13],ch[13];S ed[13],co[13];ar af eD[13],hc[13];aO gT[13]={},nw[13]={
-};iE{C Z=a3[B].ca,a1=a3[dT;d3[B]=a1-Z+1;jC[B]=bc Z];eY[B]=bc a1];ed[B]=P.bm[a1]-P.bm[Z-1];co[B]=P.cS[a1]-P.cS[Z-1];ev F,e=N-d3[B]+1;eD[B]dq hc[B]dq d(f,d3[B])aN bc Z+f];x=j(x,aM-f);e=g(e,aI-f);eD[B]ds hc[B]l2}dl[B]=x;ch[B]=e;}iE d(V,B)A(eD[V].f3(hc[B]cP){
-gT[B]fx V;nw[V]fx B n qF)iE{dl[B]=j(dl[B],F+gR(gT aV);ch[B]=g(ch[B],N-gR(nw aV);A(dl[B]>ch[B]q}av aX a8,eT a8;S cC=dV,di=P.dX,aY=an;W f4=h;t cd=bE bT a){W fA=m;d(f,aK)A(a[f]!=f){fA=h;aL n fA){b3=m;T;}cZ(aX,P.X);bd F;d(f,aK)aR(G,a3[a[f]].ca,a3[a[f]].dZ)aX[M++]=cr;
-n5)T cu>a7)bV=m;A(o8(aT,cC,di,aY,aH)){cC=Y;di=k;aY=D;f4=m;cZ(eT,aX b1;t lK=bu B,C V)->H{T aH?0.0:aS(B==aK?kY:eY[B],V==aK+1?k0:jC[V],b);};{H i4[14][14],pM[14],fO[14];iE{pM[B]=lK(aK,B);fO[B]=lK(B,aK+1);d(V,aK)i4[em=B==V?-1e18:lK(B,V);}C gQ=1<<aK;w H eS eI;ar H as[(1<<13)*13];
-ar iV bs[(1<<13)*13];av jk[1<<13];ar S jl[1<<13];fk(as,as+gQ*aK,eS);jk[0]=0;jl[0]=0;br(Q,1,gQ){ev Q&-Q,B=jX(x);jk[Q]=jk[Q^x]+d3[B];jl[Q]=jl[Q^x]+ed[B];}iE A(!gT[B]&&F>=dl[B]&&F<=ch aV as[(1<<B)*aK+B]=pM[B];br(Q,1,gQ-1){bd F+jk[Q],dN=(gQ-1)^Q;W j9=h ba Z=dN fP A(M>ch[jX(Z)]){
-j9=m;aL n j9 a0 w H*ha=&as[Q*aK];C gx[14],D=0 ba Z=Q fP{ev jX(Z);A(ha[x]>gg)gx[D++]=x n!D a0 S rm=jl[Q]ba Z=dN fP aN jX(Z);A(M<dl[E]||M>ch[E]||(Q&(C)gT[E])!=(C)gT[E]a0 H eW=-ac*rm*co[E],ap=eS;C aZ=-1;d(f,D){ev gx[f];H O=ha[x]+i4[x][E]nL aZ=x;aJ aZ>=0){C B=(Q|(1<<E))*aK+E;
-A(ap+eW>as aV{as[B]=ap+eW;bs[B]=(iV)aZ;}}}}C a4=gQ-1,x=-1;H ap=eS;iE A(as[a4*aK+B]>gg&&as[a4*aK+B]+fO[B]>ap){ap=as[a4*aK+B]+fO[B];x=B n x<0 q C a[14]ba f=aK-1,D=a4;f>=0;--f){a[f]=x;bd bs[D*aK+x];D^=1<<x;x=M;}cd(a)n!f4 q hu(P.X+F,eT+F,g1(C)*(dQ));P.g6(cC-dV,di-P.dX,aY-an,dE;
-dr ai bi rW(b8,w cX&a3,H b hH l){W bV=h,b3=h;A(aH)T je(P,a3,bF a6,m,l,bV,b3);H ac=an>=bX(0.96)?kO():a6;A(je(P,a3,b,ac,h,l pb je(P,a3,b,j(a6,ac*0.35),h,l,ko||!bV q aA(H Q:{2.5,8.0,25.0,90.0}y fv)aL;A(je(P,a3,b,ac*Q,h,l,ko||!bV)bZ eG}bU cX oM(cO,aG b0){eE(cy(b0));
-b0 .erase(unique(cy(b0)),b0 .fw;cX mT;C D=F;aD(Z,b0)A(Z>=D&&Z<N){mT.b4(D,Z);D=Z+1;}mT.b4(D,N);T mT;}bU cX m1(w b8,cO,C aK,H b,W aH,e1&aF,C mm){C gB=dQ;aK=g(aK,gB);eh fh;fh.f2(gB-1);br(G,F,N)aN cr,O=iB+1];H K=aH?0.0:(aS(E,O,b));A(mm!=0&&ad*ge>fz*au)K-=(kx)*a6*20.0;
-A(mm==2)K+=nE 0.6);fh.b4(K,G);}aG b0;A(mm==3&&o(fh)>aK-1){C mB=g(o(fh),3*(aK-1));ee(fh,mB);d(B,mB)bW(fh[B],fh[b9 B,mB-1)])cR ee(fh,aK-1);d(B,aK-1)b0 .z(fh[dT);T oM(F,N,cp(b0));}bU C rR(w b8,w cX&rF,cX&d4,W*cb){dh(cb eL(W)fT;d4 aU af mz,d5;mz dq d5 dq C ip=0;
-aA(t[K,k]:rF y o(d4)>=130)aL;A(K<1||k>J||K>k||cb[K-1]||cb[k+1]a0 C gB=k-K+1;A(o(d4)+1>J-(ip+gB)+1 a0 W cz=h;l6 aN bc M];A(cb[M]||dL[E]||mz fR){cz=m;aL;aJ cz a0 af lY,bx;lY dq bx dq l6 aN bc M];lY ds bx l2 bx.g3(cU[E]cP n bx.f3(d5 cP a0 d4 .b4(K,k);d5 .g3(lY cP;
-mz.g3(bx cP;ip+=gB;l6 cb[M]=m;}eE(cy(d4));T ip;bi mX(b8,w cX&ha,dR ac hH bP bv){ar W cb a8;cX aZ;C ip=rR(P,ha,aZ,cb),G=o(aZ);A(G<2 q A(kW)aR(M,aZ.front().ca,aZ.back().dZ)A(dL[bc M]]q av cg a8,m3 ah,cj[p],oE[p],na[p],fG a8,lw a8,eQ a8;ar S cD[p],bp[p],ed a8,co a8,ke a8,kf a8;
-C Q=0;dx(M,J)A(!cb[M]){m3[bc M]]=Q;cg[Q++]=bc M];}C cF=Q+1;A(G>cF q fk(fG,fG+cF,-1)ba M=1,B=0,Y=0;M<=J;++M y B<G&&M==aZ[B].ca){cj[B]=Y;fG[Y]=B++n!cb[M])++Y;}C s=0,r=Q;A(kW){eZ(Y,cj[0]-1,0)A(dL[cg[Y]]){s=Y+1;bZ br(Y,cj[G-1],Q)A(dL[cg[Y]]){r=Y;bZ}C aj=r-s+1;
-A(aj<G q dt{t[K,k]=aZ[B];cD[B]=P.bm[k]-P.bm[K-1];bp[B]=P.cS[k]-P.cS[K-1];ev s,e=r;l6{aD(c,c9[P.X[M]])A(P.ce<K)x=j(x,m3[c]+1);aD(c,cI[P.X[M]])A(P.ce>k)e=g(e,m3[c]);}oE[B]=x;na[B]=e;}ed[0]=ke[0]=co[Q]=kf[Q]=0;d(B,Q){ed[c2=ed[B]+aq[cg ae;ke[c2=ke[B]+(fG[B]>=0?cD[fG ae:0);
-}eZ(B,Q-1,0){co[B]=co[c2+ay[cg ae;kf[B]=kf[c2+(fG[c2>=0?bp[fG[c2]:0);}aA(C Y=0,F=0;Y<cF;++Y){lw[Y]=Y+1+F;A(fG[Y]>=0)F+=aZ[fG[Y]].dZ-aZ[fG[Y]].ca+1;}cM hv(G*aj,1e18);C oP=g(ip,10);dt{t[K,k]=aZ[B];C qI=bc K],d0=bc k];aR(Y,oE[B],na[B]){A(!aW&&Y!=cj aV{W a2=m;
-aR(f,0,k-K)aN bc K+f];A(lw[Y]+f+oP<aM||lw[Y]+f-oP>aI){a2=h;aL;aJ!a2 a0}C oS=Y?cg[Y-1]:J,bs=Y<Q?cg[Y]:J;H bg=aH?0.0:(aS(oS,qI,b)+aS(d0,bs,b)-aS(oS,bs,b));H bV=ed[Y]+bP*(ke[Y]-(cj[B]<Y?cD[B]:0));H jt=co[Y]+bP*(kf[Y]-(cj[B]>Y?bp[B]:0));
-hv[B*aj+(Y-s)]=-(bg-ac*(bp[B]*bV+cD[B]*jt)b1 aG lR v jH(G,aj,hv,lR,l)q W fA=m;dt A(lR[B]+s!=cj aV fA=h;A(fA q fk(eQ,eQ+cF,-1);dt eQ[lR[B]+s]=B;av aX a8;aX[0]=aX[J+1]=J;bd 1;d(Y,cF){A(eQ[Y]>=0)aR(Z,aZ[eQ[Y]].ca,aZ[eQ[Y]].dZ)aX[M++]=bc Z];
-A(Y<Q)aX[M++]=cg[Y]n M!=J+1 q n5||!o8(aT,gX,aH)q P.ey(aX);dr ai}aG h0(w b8,H b,C mf);bU W q4(b8,cO,w char*fc,dR ac,W&bV,W&b3){bV=b3=h;C d3=dQ;A(d3<3 q av ck[p],da[p],bz[p],cV hK S jp ah,jq ah;bd 0,a=0;fQ(fc[G]?ck[M++]:da[a++])=cr v M||!a||(fX*(a+1)>32768 q jp[0]=jq[0]=0;
-d(B,M){jp[c2=jp[B]+aq[ck ae;bz[B]=0;}d(V,a){jq[V+1]=jq[V]+aq[da c3;cV[V]=0 n cm)d(B,M)d(V,a){A(cE[ck ae.dw(da[V]))bz[B]=V+1;bn A(cE[da c3 .dw(ck aV)cV[V]=j(cV[V],B+1);}C cg=a+1,mx=(fX*cg*2;w H eS eI;ar H as[65536];ar iV bs[65536];fk(as,as+mx,eS);
-C kY=P.d9,k0=P.dO v bz[0]&&aB[ck[0]]<=F&&F<=a5[ck[0]])as[cg*2]=aS(kY,ck[0],b)v cV[0]&&aB[da[0]]<=F&&F<=a5[da[0]])as[3]=aS(kY,da[0],b);aR(B,0,M)aR(V,0,a){A((!B&&!V)||(B==M&&V==a)a0 C ax=(B*cg+V)*2;H iW=B?as[ax]:eS,iX=V?as[ax+1]:eS;
-W ie=iW>gg,eA=iX>gg v ie&&!eA a0 C bQ=F+B+V,qx=B?ck[B-1]:J,qy=V?da[V-1]:J;S bL=jp[B]+jq[V];t oh=bu c,C cK){H ap=ie?iW+aS(qx,c,b):eS;iV d0=0;A(eA){H O=iX+aS(qy,c,b)nL d0=1;}}H pC=ap-ac*(ay[c]*bL);A(pC>as[cK]){as[cK]=pC;bs[cK]=d0;}};
-A(B<M&&V>=bz[B]&&aB[ck ae<=bQ&&bQ<=a5[ck ae)oh(ck[B],((B+1)*cg+V)*2);A(V<a&&B>=cV[V]&&aB[da c3<=bQ&&bQ<=a5[da c3)oh(da[V],(B*cg+V+1)*2+1);}C ho=(M*cg+a)*2;H hm=as[ho]>gg?as[ho]+aS(ck[M-1],k0,b):eS;H jD=as[ho+1]>gg?as[ho+1]+aS(da[a-1],k0,b):eS;A(hm<gg&&jD<gg q C K=jD>hm,g5=M,nn=a;
-av aX a8;cZ(aX,P.X);W fA=m;eZ(G,N,F){iV bQ=bs[(g5*cg+nn)*2+K];C O=K?da[--nn]:ck[--g5];A(O!=cr)fA=h;aX[G]=O;K=(C)bQ n fA){b3=m;eG}n5 q A(D>a7){bV=m;eG}eF&&!j5(aT,gX)q hu(P.X+F,aX+F,g1(C)*d3);P.g6(Y-dV,k-P.dX,D-an,dE;dr ai bi ri(b8,cO,w char*fc,dR l){H ac=an>=bX(0.99)?kO():a6;
-W bV=h,b3=h;A(kv,ac pb kv,j(a6,ac*0.35),ko||!bV q H s=ac,r=ac*2.5 ba K=0;K<5 dD K y kv,r,bV,b3))ai A(!bV)aL;s=r;r*=3.0 n!bV)aA(C K=0;K<4 dD K){H h4=iC;A(kv,h4,bV,b3))ai(bV?s:r)=h4;}eG bi rd(b8,H&b bv,e1&aF,W cW y J<6||fv q kp;ar char fc a8;t mN=bE cO y!ri(P,F,N,fc,b,l)q bl;
-dP ai};t mw=bE cO,C Z,C a1){F=j(1,F);N=bb N);ev dQ,M=a1-Z+1,a=x-M;A(x<4||M<1||a<1||(fX*(a+1)>32000 q nF x);aR(G,Z,a1)fc[G]=1;T mN(dE;};C aK=(aW||ei>=80)?g(75,j(16,J/4)):g(48,j(12,ei/2));ek(cW?10:6)bH et{t i9=h0(P,b,16)dB=h;cq<g(o(i9),f?4:(cW?8:5))&&!a2 dD B){
-C Q=i9[B],F=j(1,Q-aK+1),N=bb Q+aK),E=X[Q],O=X[Q+1];d(V,g(3,c1[E]))ej[dz[E]c3;A(M>Q&&M-Q<=125)N=j(N,bb M+6));}d(V,g(3,cv[O]))ej[e6[O]c3;A(M<=Q&&Q-M<=125)F=g(F,j(1,M-6));}bO((Q-F+2)*(N-Q+1)>32000 y Q-F>N-Q)++F;bn--N n mw(F,N,F,Q)){a2=m;bZ ky 2,c1[E])&&!a2 dD V)ej[dz[E]c3;
-A(M<Q&&Q-M<=85){C a=31000/(Q-fX-2,Z=j(1,M-12);a2=mw(Z,bb Q+g(aK,j(8,a-(M-Z)))),M,Q-1 b1 ky 2,cv[O])&&!a2 dD V)ej[e6[O]c3;A(M>Q+1&&M-Q-1<=85){C a=31000/(M-Q)-2,a1=bb M+12);a2=mw(j(1,Q-g(aK,j(8,a-(a1-fX))+1),a1,Q+1,M-1)fV!a2)aL n cm&&!de)ek(cW?4:2)bH et aN X[dn)],D=E;
-aG bA={E};bO(o(bA)<36&&!c9[D]cG){D=c9[D][ak(o(c9[D]))];bA.z(D);}D=E;bO(o(bA)<36&&!cI[D]cG){D=cI[D][ak(o(cI[D]))];bA.z(D);}bd o(bA);A(M<3 a0 C s=J,r=1;aD(Z,bA){s=g(s,bN[Z]);r=j(r,bN[Z]);}C Q=bb M+30000/(fX),F=j(1,s-j(0,Q-(r-s+1))/2),N=bb F+Q-1);F=j(1,N-Q+1);
-nF(dQ));aD(Z,bA)A(bN[Z]>=F&&bN[Z]<=N)fc[bN[Z]]=1;mN(dE n iM{bd g(24,j(6,J/20)),Q=bb M+28000/(fX),F=Q>=J?1:dn-Q+1),N=bb F+Q-1);eh O;O.f2(dQ);fQ O.b4(aS(X[cQ,bj,b)+aS(bj,X[du,b)+nE 0.5),G);C G=g(M,o(O)/2);A(G>=2){ee(O,G);nF(dQ));dt fc[O[dT]=1;mN(dE;}iL nb(b8,cO,dR rn bv){
-C Q=dQ;A(Q<8||Q>180||fv q A(!aW){fQ A(aB[cr]>F||a5[cr]<N q af i;i dq fQ aN cr;A(i fR q i.g3(cU[E]cP;}}aG b5(P.X+F,P.X+N+1),b6 v lZ(b5,b,rn,b6,l,P.d9,P.dO)q av aX a8;cZ(aX,P.X);d(B,Q)aX[F+B]=b6[B];S aT dB v dg(aX,hR q eF&&!j5(aT,gX)q P.ey(aX);dr ai}bU aG h0(w b8,H b,C ra y J<2)T{
-};eh O;O.f2(J-1);br(G,1,J)A(!(dL[cr]&&dL[iB+1]]))O.b4(nM,G);A(O cG)br(G,1,J)O.b4(nM,G);C fs=g(ra,o(O));ee(O,fs,m);aG e;e.f2(fs);d(B,fs)e.z(O[dT);T e;}dI qn{iO&K;H b,mf;C d1[7]={},rV=0;W f3(C aQ,H jE){C hs=C(min_element(d1,d1+aQ)-d1);C F=d1[hs];S oH=ct[F],bL=0;
-C oN[7],oO[7];br(B,1,aQ){C Z=d1[(hs+1)%aQ],a1=J;d(V,aQ)A(d1[V]>Z&&d1[V]<a1){a1=d1[V];hs=V n a1==J q oN[B]=Z;oO[B]=a1;bL+=(oH-ct[Z])*(eO[a1]-eO[Z]);oH+=ct[a1]-ct[Z]n jE<=a6*bL||K.dv+bL>a7 q gw a;cZ(a bD,K.X);br(B,1,aQ)aR(V,oN[B]+1,oO[B])a[++F]=K.X[V]v fD(a bD)q K.ey(a bD);
-b=dG(K.ew);ai bi oe(C aQ,H jE y(++rV&511)==0 dp>=mf)ai C G=d1[aQ-1],E=K.bj;jE-=aS(E,K.X[du,b);A(aQ>=5&&(aQ&1)){H i=jE+aS(E,K.X[d1[0]+1],b);A(i>0.0&&f3(aQ,i))T m n aQ>=7 q d(B,g(aQ<3?12:5,c1[E])){C O=dz[E][B],N=K.bN[O]-1 v N||find(d1,d1+aQ,N)!=d1+aQ a0 H cF=jE+aS(E,O,b);
-A(cF<0 a0 d1[aQ]=N;A(oe(aQ+1,cF))ai}eG}bM rM(){aA(C G:h0(K,b,160)y b2()>=mf)T;d1[0]=G;oe(1,0.0 b1};bU W qw(b8,H&b,W gs,eP)nD q bT X=P.X;t lD=bE){dr dP ai};S al;hF N,D,el)cu>N?(D<=a5[b7]):(D>=aB[ab])){jU(P,el,al)kt iH){kz T lD();aJ gs&&N>F&&(D>N?(D<=a5[ab]):(D>=aB[b7]))){
-qe(P,F,N,D,al)kt P.qO(F,N,D)){P.qs(F,N,D,al);T lD();aJ gs&&D>N+1&&N>F){S Y,k,G;P.k5(eq;P.k5(N+1,D,Y,k,G);bK+=Y;cT+=k;bL+=G;ez(d9,b7,d9,ab,bK,cT);ez(ab,X[D],b7,dO,bK,cT);ez(dO,n6,bK,cT)kt P.kH(dE&&P.kH(N+1,D)){gL(P.X+F,P.X+N+1);gL(P.X+N+1,P.X+D+1);P.g6(al,F,D);
-P.kR();T lD(b1 eG bi rN(b8 bv,C az=18 y J<4 q kp,gs=(dm>0.35);A(gs)P.kR();H dP t cz=h0(P,b,16);t hU=bE eP){T qw(P,b,gs,F,N,D);};t cd=bu s,C r,W hB)aN X[s],O=X[r];d(V,g(az,cv[E])){C a=bN[e6[E]c3;l4 a>r?a:a+1))ai}d(V,g(az,c1[O])){C a=bN[dz[O]c3;l4 a<s?a:a-1))T m n hB){
-aD(D,cz)l4 D>r?D:D+1))ai l4 1)||hU(s,r,J))ai}eG};kw{C Z=ab;d(B,g(az,c1[Z]))pe aC=cd(F+1,M-1,m);bn A(M<F&&B<g(az,8)){aD(D,cz)A(!aC&&D>=M&&D<F)aC=hU(M,D,F)v aC&&M>1)ky az,c1[X[M-1]])&&!aC;++V){C a=bN[dz[X[M-1]]c3-1 pg n!aC&&F<J)ky az,cv[X[F+1]])&&!aC;++V){C a=bN[e6[X[F+1]]c3 pg;
-aJ aC){bl;bZ}}ek g(o(cz),18)bH et cs=cz[f];A(F<1||F>=J a0 C Z=ab;d(B,g(8,c1[Z]))pe{aA(C D=M;D<=J pd ba D=1;D<=F pd;bY M<F)aA(C a=M;a<F&&!aC;++a)aC=hU(M,a,F);A(aC){bl;bZ}}aA(C N=2;N<=J dD N){C O=b7;d(B,g(az,cv[O]))ej[e6[O]ae;A(M<N-1&&cd(M+1,N-1,h)){bl;bZ}}
-T fa d8 qd(w b8,eP,C a[3],C aw[3],S&bK,S&cT,S&bL){eN=F;dA=N;eJ=D;aw[0]=bc D];aw[1]=P.ab;aw[2]=P.b7;A(pY])n dA>eJ){bW(dA,eJ);bW(aw[1],aw[2])n pY]);}t kT=bu B){T B==eN?aw[0]:(B==dA?aw[1]:(B==eJ?aw[2]:P.X aV);};C b3[6]={eN-1,eN,dA-1,dA,eJ-1,eJ};C d5=(C)(unique(b3,b3+6)-b3);
-bK=cT=0;d(f,d5){C G=b3[f];bK+=bf[kT(G)][kT(G+1)]-bf[cr][iB+1]];cT+=bw[kT(G)][kT(G+1)]-bw[cr][iB+1]];}S eA=P.bm[dA-1]-P.bm[eN],eb=P.cS[dA-1]-P.cS[eN],h6=P.bm[eJ-1]-P.bm[dA],c0=P.cS[eJ-1]-P.cS[dA];t ni=bu r1,C n2,C n3){
-T aq[r1]*(eb+c0+ay[n2]+ay[n3])+aq[n2]*(c0+ay[n3])+ay[n2]*eA+ay[n3]*(eA+h6);};bL=ni(aw[0],aw[1],aw[2])-ni(bc eN],bc dA],bc eJ])bR W qN(w b8,w C a[3],w C aw[3]y!cm)ai t dM=bu c){T c==aw[0]?eN:(c==aw[1]?dA:(c==aw[2]?eJ:P.ce));};d(f,3){
-aD(c,cI[aw[f]])A(dM(c)<=a[f]q aD(c,c9[aw[f]])A(dM(c)>=a[f]q}ai bi rO(b8 bv,C az=14 y J<3 q kp;H dP aA(C F=1;F<=J dD F){C iU=ab;A(dL[iU]a0 d(qD,g(az,cv[iU])){C N=bN[e6[iU][qD]]+1;A(N<1||N>J||N==F||N<aB[iU]||N>a5[iU]a0 C hB=b7;A(dL[hB]a0 d(qE,g(az,cv[hB])){
-C D=bN[e6[hB][qE]]+1 cu<1||D>J||D==F||D==N||D<aB[hB]||D>a5[hB]a0 C fM=X[D];A(F<aB[fM]||F>a5[fM]||dL[fM]a0 C a[3],aw[3];S al;qd(P,F,N,D,a,aw,al)kt qN(P,a,aw)){bc eN]=aw[0];bc dA]=aw[1];bc eJ]=aw[2];P.g6(al,eN,eJ);dr dP bl;goto rp;}}}rp:;iL hZ(b8 hH l,W g9=h){
-kp;H dP t i8=bE){eF){dr dP}};t kD=bE hE)->W{A(aH)T bL<0;A(an+bL>a7 q T an>a7||nQ(P,al,b);}ba bQ=0;bQ<4 dD bQ){W f4=h;C rl=(aH||g9)?g(J-1,20):g(J-1,6)ba F=1;F<=J dD F)aN ab v jQ){ph=0,aY=0;H ax eI;t iT=bu D y D<1||D>J||D==F||D<aM||D>aI)T;hF F,kq v kD(al))T;
-H K=b*bK hG cT-a6*bL;A(K>ax&&iH){ax=K;hX=Z;jY=a1;jZ=bo;cC=bK;di=cT;aY=bL;}};d(B,cv[E])ej[e6[E]ae;iT(M<F?M+1:M);}d(B,c1[E])ej[dz[E]ae;iT(M>F?M-1:M)n hX>0){P.lB(hX,jY,jZ,cC,di,aY);i8();f4=bl;ex;}}aA(C d3=(aH||g9?1:2);d3<=rl&&F+d3-1<=J;++d3){C N=F+d3-1,O=b7;
-W c7=h;t jg=bu D)->W nD||(D>N?D>fY:D<aM)q hF N,kq v kD(al)||!iH q kz i8();ai};A(aH||g9){C b6=(J>250&&d3>5)?2:1,gE=bb fY),iZ=j(1,aM);br(G,F,N)gE=g(gE,a5[bj]+N-G);aR(G,N+1,gE)A(G-d3<aB[bj]){gE=G-1;bZ aA(C D=N+1;D<=gE&&!c7;D+=b6)c7=jg(D);aR(G,F+1,N)iZ=j(iZ,aB[bj]-(G-F));
-eZ(G,F-1,iZ)A(G+d3>a5[bj]){iZ=G+1;bZ aA(C D=F-1;D>=iZ&&!c7;D-=b6)c7=jg(D)cR{cq<g(cv[E],24)&&!c7;++B)ej[e6[E]ae;c7=jg(M>N?M:fX;}cq<g(c1[O],24)&&!c7;++B)ej[dz[O]ae;c7=jg(M<F?M:M-1);aJ c7){f4=bl;bZ}}kw aN ab,ia=bb aI);aR(N,F+1,ia)A(aB[b7]<=F){S al;ll(P,eq;A(kD(al)&&P.ld(dE){
-P.lP(eq;i8();f4=bl;E=ab;ia=bb aI)fV!jQ&&(!de||g9||kI<=0)c4 W aC=rN(P,l,de?10:(g9?20:14));A(aC){f4=bl;i8();}kI=aC?0:2;bY kI>0)--kI;A((dm>0.45||aH||g9||kK<=0)c4 P.kR();W aC=h;t mv=bE cO y N<=F+1||N>a5[ab]||F<aB[b7]q S al;nU(P,eq;A(kD(al)&&P.kH(dE){P.oD(eq;P.kR();
-i8();aC=f4=bl;ai}eG}v aH&&dm>0.45){kw aN ab;d(B,g(24,c1[E]))ej[dz[E]ae;A(M>F+1&&mv(F+1,M))aL;A(M<F-1&&mv(M+1,F))bZ aJ!aC||g9||aH)kw aR(N,F+2,J){A(N>a5[ab])aL;mv(dE;}kK=aC?0:5;bY kK>0)--kK v jQ&&(de||ma||g9||kJ<=0)c4 W aC=rO(P,l,(de||ma)?16:10);A(aC){f4=bl;
-i8();}kJ=aC?0:5;bY kJ>0)--kJ v f4)bZ T fa;bi rb(b8,H&b,kn;A(aW){ar w C rP[]={2,3,4,6,8};ek(cW?22:10)bH et{C b6=b9 bb 22),bb cW?160:95)),F;A(ao&&f<6&&J>=30){C az=rP[ak(5)],rk=b9 1,az-1)*J/az;F=dJ(rk-b6/2+b9-8,8),1,J-b6+1)cR F=dn-b6+1);H fo=(ao&&(f&1))?(f%4==1?0.35:1.5)bJ;
-A(nb(P,F,F+b6-1,b,fo,l)){bl;dP}dC{cX jd ba K=1;K<=J;){af i{};C k=K;bO(k<=J&&!i.dw(bc k])&&!dL[bc k]]){i.g3(cU[bc k]]cP;++k n k-1>=K+1)jd.b4(K,k-1);K=(k==K)?K+1:k;}ek g(o(jd),cW?16:6)bH et{t[F,N]=jd[ak(o(jd))];A(dQ<8 a0 A(dQ>100){F=b9 F,N-80);N=F+80;}
-H fo=ao?(f%3==0?0.0:(f%3==1?0.35:1.2))bJ;A(nb(P,F,N,b,fo,l)){bl;dP}}iL rc(b8 hH&b,kn;H ac=an>=bX(0.99)?kO():a6;t pI=bE w cX&aZ,H bP y aZ bC<2)T;A(mX(P,aZ,b,aH?a6:ac,aH,bP,l)||(!aH&&an>=bX(0.90)bH&&mX(P,aZ,b,j(a6*4.0,ac*3.5),h,bP,l))){bl;dP}};C s=1,r=J;A(kW){
-C Q=0;aA(t[K,k]:n0)A(k-K+1>Q){Q=k-K+1;s=K;r=k n Q<10 q}C eD=r-s+1,jJ=g(eD/3,aW?(cW?120:70):g(40,j(6,ei/2)));A(jJ<2 q t dk=bu G){T aS(iB-1],cr,b)+nM;};cX aZ;eh O;t my=bE eh&a,C G,H bP){ee(a,G);aZ aU dt aZ.b4(a[dT,a[dT);pI(aZ,bP);};A(ao&&!aH){
-jM O.b4((aq[cr]*(H)ix+ay[cr]*(H)kb)*(1.0+0.05*aF.jT()),G);eE(cy(O))v ak(2))my(O,g(eD,jJ*2),0.5);bn{bd j(4,eD/3);eh K;d(B,M)K.b4(dk(O[dT),O[dT);my(K,g(M,b9 10,28)),1.0);aJ!aH c4 O aU jM O.b4(dk(G)+nE 0.4),G);my(O,g(eD,jJ*2),1.0)n iM{C N=!ak(3)&&eD>=24?2:1;
-aZ aU aA(C G=s;G+N-1<=r;G+=N+1)aZ.b4(G,G+N-1)ba B=o(aZ)-1;B>0;--B)bW(aZ[B],aZ[ak(B+1)]);A(o(aZ)>jJ)aZ.gK(jJ);pI(aZ,ak(2)?1.0 bJ);iL re(b8 hH&b,kn;t cd=bE w cX&a3 y b2()<l&&rW(P,a3,b,aH,l)){bl;dP}};A(J>=3 c4 C aK=bb cW?12:10),jc=j(2,aK/2);cX a3 ba F=1;F<=J-aK+1 bH;
-F+=jc){a3 aU br(G,F,F+aK)a3 .b4(G,G);cd(a3)n J>aK){a3 aU aR(G,J-aK+1,J)a3 .b4(G,G);cd(a3);aJ J>12 c4 cd(m1(P,1,J,cW?13:12,b,aH,aF,0));cd(m1(P,1,J,12,b,aH,aF,1));t i9=h0(P,b,24);ek g(o(i9),cW?10:4)bH et{aG b0={i9[f]};C rU=aW?J:g(120,j(20,ei/2))ba V=0;V<o(b0)&&o(b0)<12;
-++V){d(i,2)aN bc b0[V]+i],count=i?cv[E]:c1[E];d(B,g(count,10)){bd i?P.bN[e6[E]ae:P.bN[dz[E]ae-1;A(M&&M<J&&abs(M-i9[f])<=rU&&find(cy(b0),M)==b0 .fw{b0 .z(M);bZ}aJ o(b0)<4 a0 eE(cy(b0));cd(oM(b0 .front()+1,b0 .back(),b0));}ek(cW?16:8)bH et{C b6=b9 bb 18),J),F=dn-b6+1);
-cd(m1(P,F,F+b6-1,cW?b9 11,13):11,b,aH,aF,f%4));}iL ir(b8,W aH,kn;H dP A(!jQ&&J>=6 bH y rd(P,b,g(l,b2()+(hJ)*0.55),aF,cW))bl;A((aW||ei>=60)bH&&rb(P,b,g(l,b2()+(hJ)*0.45),aF,cW))bl n!de&&J>=10 bH&&(aW||ei>=20)&&rc(P,aH,b,l,aF,cW))bl;A(re(P,aH,b,l,aF,cW))bl;
-T fa;am oL(b8 bv,e1&aF){av ag a8,eW[p];cZ(ag,P.X);t nV=bu&gA,C&ec,S&D){gA=ec=0;S Y,k;d7 cs=ag[G];eW[F]=G;gA+=j(0,aB[F]-G)+j(0,G-a5[F]);}bI nJ eW[E]>=eW[O])++ec;kS(ag,aT);};C gA,ec;S D;nV(gA,ec,D);t jC=bu B,C M,S Z){T(Z>a7?(Z-a7)*a6*100.0 bJ)+B*5.0+M*20.0;
-};H by=jC(gA,ec,D),cd=b2()ba B=0;!aP;++B y(B&255)==0 dp>=l)aL;H fE=2.0*pow(2.5e-4,g(cH(b2()-cd)/j(1e-4,l-cd)));C F=dn),N=dn);A((gA||ec)&&ak(4)){ek 8&&F>=aB[ag[F]]&&F<=a5[ag[F]]et{C G=dn);A(G<aB[ag[G]]||G>a5[ag[G]])F=G;}N=dJ(b9 aB[ag[F]],a5[ag[F]]),1,J)n F==N a0 bW(ag[F],ag[N]);
-C cK,dM;S aj;nV(cK,dM,aj);H dj=jC(cK,dM,aj);A(dj<=by||aF.rL()*fE<by-dj){gA=cK;ec=dM;D=aj;by=dj v gA&&!ec&&dU&&fD(ag)){P.ey(ag);T;dC bW(ag[F],ag[N]);}am mO(b8 bv,e1&aF,H jf=cH H hA=cH W aH=h){H cd=b2(),lk=l-cd;A(lk<=0.002||J<=2)T;bT X=P.X,*bN=P.bN;t jx=bu E){
-T bN[e6[E][aF.oR(cv[E])]];};t gI=bu E){T bN[dz[E][aF.oR(c1[E])]];};H fF,jW;A(aH){fF=j(cH 0.02*a7/j(1,J));jW=1e-4 cR{H d0=j(hY*0.55,kl*0.7),hm=hn(gX);cM cF;ek 350&&cF bC<180 et cs=dn),E=ab,D;A(cv[E]&&(f&1)){D=jx(E)cu<F)++D;bY c1[E]){
-D=gI(E)cu>F)--D cR D=b9 aM,aI)cu==F||D<aM||D>aI a0 hF F,kq;H hl=hn(dV+bK,P.dX+cT,an+bL)-hm;A(hl<-1e-9&&hl>-0.2)cF.z(-hl)n cF bC>=16){C a=o(cF)/2;id(cF fZ,cF fZ+a,cF.fw;d0=cF[a]*0.55;}d0=dJ(d0,8e-5,0.04);fF=d0*jf*0.68;jW=g(fF*0.4,j(1.5e-7,d0*0.035*hA));}
-H i0=an>a7?8.0+2.0*f8:1.0+f8,fn=bF mb=0.0;t oJ=bE){S a=f1+dV;fn=a>0?log((H)a):-30.0;mb=a>0?1.0/a bJ;};oJ();t g2=bE gY)->H{A(aH)T-(H)D;H Z=(Y-dV)*mb,gC=(mb>0.0&&eR(Z)<0.04)?(fn+Z*(1.0-Z*(0.5-Z/3.0))):gi>0?log((H)gi)):-30.0);T gC-a6*D hG k-(D>a7?i0*(D-a7)*a6 bJ);
-};H kL=g2(gX),fE=fF,gE=log(jW/fF),lJ=0.0;C hT=0,ka=0,m4=0;W jh=aH||lk<=1.0;S aY=an;av cw a8;A(aH)cZ(cw,X);ar H iY[1025];A(iY[1]==0.0)dx(a,1024)iY[a]=log(a/1024.0);t lr=bE hE)->W{H i=g2(dV+bK,P.dX+cT,an+bL)-kL;A(i>=0.0)ai A(i<-12.0*fE q aO Z=aF.hf();C a=(C)(Z>>54);
-H a4=(Z&0xFFFFFFFFULL)*2.3283064365386963e-10;T(a?iY[a]+a4*(iY[a+1]-iY[a]):log((a4+1e-12)/1024.0))*fE<i;};t lj=bE y!jh)++m4;A(aH){kL=-(H)an;A(an<aY){aY=an;cZ(cw,X);dC{oJ();kL=g2(gX);}dr};t he=bE eP)nD||(D>N?D>a5[b7]:D<aB[ab]))T;hF N,kq;A(lr(al)&&iH){kz lj(b1;
-W fM=!jQ;C eV=350,e5=gu>=j(3,J/25)?600:900,j7=960,nj=j7+(dm>0.65?240:(dm>0.35?80:0));C r0=nj+(fM&&!de?330:0);S cj=dV;C fL=o(iR);t mD=bE){T pf);};t nu=bu E,C&s,C&r){s=aM;r=aI;A(cm){aD(c,c9[E])s=j(s,ce+1);l0 r=g(r,ce-1 b1;aG cz=fM?h0(P,dG(dV),44):aG{};aA(aO B=0;
-;++B y!jh)++ka;A(aH&&an<=a7)aL v aH&&(B&63)==0){lJ+=an>a7;++hT n(B&4095)==0){H dk=b2();A(dk>=l)aL;H bs=(dk-cd)/lk v jh&&ka>=16384 y bs<0.08&&m4<ka*0.06&&fF<0.04){fF=g(0.04,fF*1.65);gE=log(jW/fF)cR jh=m;ka=m4=0;}fE=fF*exp(gE*bs)v aH&&hT>0){H cb=lJ/hT;lJ=0.0;
-hT=0;A(bs>0.88?(cb>0.0||an>a7):cb>0.3)i0=g(1e6,i0*(bs>0.88?1.6:1.25));bn A(cb<0.08&&an>=bX(0.97))i0=j(0.25,i0*0.85);kL=g2(gX)n fM&&(B&16383)==0)cz=h0(P,dG(dV),44)v aH&&(B&65535)==0&&llabs(dV-cj)>j(5000LL,(f1+cj)/25)){cj=dV;i3(dG(dV)b1 C Q=ak(r0);A(Q<eV)cs=mD(),E=ab,s,r,D;
-nu(E,s,r);A(s>=r a0 A nB[E])){A n9[E]){D=jx(E)cu<F)++D cR{D=gI(E)cu>F)--D n D<s||D>r)D=b9 s,r)cR{C i=ak(2)?J:bb j(8,ei/2));D=b9 j(s,F-i),g(r,F+i));}he(F,F,D);bY Q<e5)cs,N,D=-1,e=ak(100),K=o(cz)v aW&&!aH&&e>=48){C aC=b9 2,bb 4<<ak(4))),M=dn-aC+1);he(M,b9 M,M+aC-2),M+aC-1);
-ex;bY fM&&K&&e<28){C G=cz[ak(g(K,18))],Z=bj v c1[Z]a0 bd gI(Z);A(M>G+1){F=G+1;N=M-1;bY M<G){C a=K>=2&&!ak(2)?cz[ak(K)]:b9 M,G-1);F=M;N=(a>=M&&a<G)?a:b9 M,G-1);D=G cR ex;bY K>=3&&e<60){ev ak(100)<70?g(K,18):K,Z=cz[ak(x)],a1=cz[ak(x)];A(Z==a1 a0 A(Z>a1)bW(Z,a1);
-F=Z+1;N=a1 cR{C Z=ak(100),x=b9 2,j(2,g(J-1,Z<45?5:(Z<78?20:j(2,J/3)))));F=dn-x+1);N=F+x-1;}C E=ab,O=b7 cu<1){A nB[O])){A n9[O]){bd jx(E);D=M>N?M:M+1 cR{bd gI(O);D=M<F?M:M-1;dC D=(K&&!ak(2))?cz[ak(K)]:b9 aM,fY);}he(F,N,D);bY Q<j7)cs=mD(),E=ab,s,r;nu(E,s,r);
-A(s>=r a0 C N=(!ak(5)&&F<r)?F+1:(nB[E]))?(n9[E])?jx(E)+1:gI(E)-1):b9 s,r));A(N<s||N>r||N==F a0 A(F>N)bW(dE;A(N>a5[ab]||F<aB[b7]a0 S al;ll(P,eq;A(lr(al)&&P.ld(dE){P.lP(eq;lj();}bY Q<nj)cs=mD();A(F>=J a0 ev bb a5[ab]);
-A(x<=F a0 C N=(fM&&dm>0.45&&ak(100)<70&&F>1&&c1[d9])?gI(d9):b9 F+1,ak(2)?g(x,F+j(4,g(60,ei))):x);A(N<=F||N>x||F<aB[b7]a0 S al;nU(P,eq;A(lr(al)&&P.kH(dE){P.oD(eq;lj();dC{C Z=dn-1)v c1[X[Z]]a0 C a1=gI(X[Z])-1;A(a1==Z||!a1||!c1[X[a1]]a0 C bo=gI(X[a1])-1;A(Z<a1 y bo>a1)he(Z+1,a1,bo);
-bn A(bo<Z)he(bo+1,Z,a1);bY a1<bo&&bo<Z)he(a1+1,bo,Z);aJ aH y an>aY)P.ey(cw);bY aP&&e3>=bX(0.94))f8=dJ(0.5*f8+0.5*i0,bF 200.0);bn f8*=0.5;am rJ(b8 bv,e1&aF){eF)T;hZ(P,m,f0(l,0.14),m);eF)T;ir(P,m,f0(l,0.14),aF,m);eF)T;mO(P,l,aF,cH cH m);eF){dr T n iM hZ(P,m,l,m);
-am r4(b8,e1&aF,C m2 y J<8||m2<=0)T;A(aW&&dm>0.5&&J>=16&&ak(3)!=0){C eb=b9 2,J/3),c0=b9 eb+2,2*J/3),pE=b9 c0+2,J-2);av a9 a8;kr;C a=1;dx(G,eb)l8 aR(G,pE+1,J)l8 aR(G,c0+1,pE)l8 aR(G,eb+1,c0)l8 S cF,dj,aj dB;dg(a9,cF,dj,aj,a2);A(a2&&aj<=bX(1.04)){P.ey(a9);dr T;
-}}C lO=0,fL=o(iR);S p1=bX(1.04);ek m2*14&&lO<m2 et{S al v de&&!ak(2)){C gB=b9 1,g(j(1,J/6),30)),F=dn-gB+1),N=F+gB-1,D=b9 aB[P.ab],a5[P.b7])cu>=F&&D<=N a0 hF N,D,el);A(iH){jU(P,el,al);A(an+bL<=p1){kz dr++lO;}dC cs=pf-1);C E=P.ab,r=bb aI);A(cm)l0 A(P.ce-1<r)r=P.ce-1;
-A(F>=J||dL[E]||r<=F a0 C N=b9 F+1,r);A(dL[P.b7]a0 A(P.ld(dE){ll(P,eq;A(an+bL<=p1){P.lP(eq;dr++lO;}}}}am i1(bT X){ar char bV[1<<16];char*M=bV;d7{A(G>1)*M++ =' ';C O=bj+1,iy=0;char f[8];bO(O){f[iy++]=(char)('0'+O%10);O/=10;}bO(iy)*M++ =f[--iy];}*M++ ='\n';
-fwrite(bV,1,(size_t)(M-bV),stdout);}dI gj{gw X;S jR,D=0 dB=h,fK=h;bk b0=-1;C ci=0;};dI o2{H fH,qR;};dI o1{H fH;bT ro;};H nT hO,C,bM*M){C Q=*(bT)M;T Q==0?-(H)aI*1e6-gd:Q==1?(H)aM*1e6+gd:Q==2?-(H)gd:Q==3?(H)gd:Q==4?-(H)gv[E]:(H)gv[E];}H qa hO bs,C G,bM*M){w t&D=*(w o2*)M;
-T(bs<J?aS(bs,E,D.fH)bJ)-D.qR*0.002*gv[E]/J+(aI-G<5?1e-4/j(1,aI-G+1)bJ);}H qY hO bs,C,bM*M){w t&D=*(w o1*)M;T((bs<J&&D.ro[bs]==E)?10.0 bJ)+(bs<J?aS(bs,E,D.fH)bJ)-0.0004*(ao?(H)gv[E]:0.5*(aM+aI))/J;}H qb hO,C,bM*M){T-gv[E]+((e1*)M)->jT()*100.0;am lA(ft,bT F,C ci){
-gj K;cZ(K.X bD,F);K.ci=ci;dg(K.X bD,l1,K.a2)v K.a2)T;K.fK=K.dU;A(K.fK){K.b0=e8(l1);kc(K.X bD,l1);}aE.z(cp(K))bR W qQ(w gj&F,w gj&N){T F.fK!=N.fK?F.fK>N.fK:(F.fK?F.b0>N.b0:F.D<N.D);am m0(ft){br(B,1,o(aE)){gj G=cp(aE aV;C V=B;bO(V>0&&qQ(G,aE[V-1])){aE[V]=cp(aE[V-1]);
---V;}aE[V]=cp(G);}am og(ft,bT a9,dR l,C ci,C fi,W qB){S aT dB;dg(a9,hR;A(a2){gZ,ci);T;}av aX a8,bQ[p],dM[p];A(cm){H ac=ao?(qB?a6*3.0:a6)bJ;d(i,2){cZ(aX,a9);d7 bQ[aX[G]]=G;C K=i?-1:1;at aN ef[i?J-1-B:B],Q=i?J+1:0,M=bQ[E];aD(c,(i?cI[E]:c9[E]))Q=i?g(Q,bQ[c]):j(Q,bQ[c]);
-A(i?(M>Q):(M<Q)){C N=Q,e=i?j(1,aM):bb aI);H ax eI;S ed=0,co=0 ba a=M+K;i?(a>=e):(a<=e);a+=K){C c=aX[a];ed+=aq[c];co+=ay[c];A(i?(a<=Q):(a>=Q)){C Z=i?aX[a-1]:c,a1=i?c:aX[a+1];S bL=i?(ad*co-au*ed):(au*ed-ad*co);H bg=aS(Z,E,b)+aS(E,a1,b)-aS(Z,a1,b)-ac*bL;A(bg>ax){
-ax=bg;N=a;}}}aA(C G=M;G!=N;G+=K){aX[G]=aX[G+K];bQ[aX[G]]=G;}aX[N]=E;bQ[E]=N;}}dg(aX,hR;A(a2 y D>a7&&ao)k1(aX);lA(aE,aX,ci)fV fi>0){fk(dM,dM+J,-1);br(G,1,J)A(!eg[a9[G]][a9[du])dM[a9[G]]=a9[du;o1 hh{b,dM};
-A(j6(aX,m,qY,&hh,fi,l))lA(aE,aX,ci b1 bU S mM(ft,w aG&fd,H b,C ci bv,cM*rv fU,cM*rw fU y fv)T-1;aG jv v lZ(fd,b,bF jv,l,-1,-1,rv,rw))T-1;S Y=0;cq+1<J;++B)Y+=bf[jv ae[jv[c2];av a9 a8;kr;at a9[c2=jv[B];A(aW){lW(a9);gZ,ci);A(dm>0.7){gL(a9+1,a9+J+1);lW(a9);gZ,ci+100);
-dC og(aE,a9,b,l,ci,40,h);T Y;am px(ft,w cx&hp,dR l,C ci,H fo y fv)T;av a9 a8;kr;bd 1;g0 Y:hp){aG K;C k=M>1?a9[M-1]:-1;A(o(Y)<=1||!lZ(Y,b,fo,K,l,k,-1))K=Y;aD(E,K)a9[M++]=E n M==J+1)og(aE,a9,b,l,ci,(!gH||!cm)?32:0,m);am oQ(ft,dR l,w cM&c5,w cM&d2){W oq=(o(c5)>=J&&o(d2)>=J);
-ar W cb[p];C mp=0;at{cb[B]=((ay[B]*kb+aq[B]*ix)*a6<0.02);mp+=cb[B];}cM nd=c5,ne=d2;t k2=bE cx gn,H ac,C ci,H fo,W qv=h y!oq||gn bC<2||fv)T;av i7[p];S cD[32],bp[32],bm[32],co[32];H h2[32],hr[32],eA[32],h6[32]ba c6=0;c6<4 dD c6){C bz=o(gn);A(bz<2||bz>32)aL;
-d(D,bz){cD[D]=bp[D]=0;aD(E,gn[D]){i7[E]=D;cD[D]+=ad;bp[D]+=au;}}bm[0]=co[bz-1]=0;br(D,1,bz)bm[D]=bm[D-1]+cD[D-1];eZ(D,bz-2,0)co[D]=co[D+1]+bp[D+1];W k9=(c6==0&&mp>0&&mp<J/2);cx p8(bz);C c7=0;bI{d(D,bz)h2[D]=hr[D]=eA[D]=h6[D]eI;gb A(O!=E&&(!k9||!cb[O])){C D=i7[O];
-H hD=aS(O,E,b)+nd[O],kk=aS(E,O,b)+ne[O];A(hD>h2[D]){hr[D]=h2[D];h2[D]=hD;bY hD>hr[D])hr[D]=hD;A(kk>eA[D]){h6[D]=eA[D];eA[D]=kk;bY kk>h6[D])h6[D]=kk;}C aY=i7[E];H ax eI;d(D,bz)A(h2[D]>-1e29){S rs=cD[D]-(i7[E]==D?ad:0),X=bp[D]-(i7[E]==D?au:0);
-H qq=(qv&&hr[D]>-1e29)?(0.5*(h2[D]+hr[D]+eA[D]+h6[D])):(h2[D]+eA[D]);H bg=qq-ac*a6*(au*(bm[D]+(rs>>1))+ad*(co[D]+(X>>1)));A(bg>ax){ax=bg;aY=D;}}c7+=(aY!=i7[E]);p8[aY]fS}gn aU aA(t&Y:p8)A(!Y cG)gn.z(cp(Y))v c7)aL n gn bC>=2)hP gn,b,l,ci,fo);};cx a3;cq<J;){
-C V=B+1;bO(V<J&&aq[bh ae*ay[bh c3==aq[bh c3*ay[bh ae)++V;a3 .b4(bh+B,bh+V);B=V n a3 bC>=2&&a3 bC<=32){hP a3,b,l,31,0.0);A(a3 bC<=16 y oq c4 C K=J+1;cM Q(K*K,0.0),hj,hk;aG e;at{Q[B*K+B]=1e18;d(V,J)A(B!=V)Q[V*K+B]=-aS(B,V,b);}Q[J*K+J]=1e18;A(jH(K,K,Q,e,l,&hj,&hk))at{
-nd[iF c5[B]+hk aV;ne[iF d2[B]+hj aV;}}k2(a3,cH 30,bF h);k2(a3,cH 130,bF m b1 aA(C az:{2,3,4,6,8,12,16})A(az*3<=J c4 cx cC;d(B,az)cC.b4(bh+B*J/az,bh+(B+1)*J/az);hP cC,b,l,32+az,0.25);A(az<=3 bH)hP cC,b,l,160+az,1.8);A((az==2&&iu<bX(0.75))||(az>=3&&az<=8)){
-k2(cC,cH 140+az,0.35,h);A(az<=6)k2(cC,2.2,150+az,0.6,h)n az==8)aA(C a4=0;a4<3 dD a4){H dc=(a4==0?0.005:(a4==1?0.02:0.06))*a7;cx gW;cq<J;){aG Y;S nZ=0,op=0,in=0;bO(B<J)aN bh[B];S gU=ad*op-au*nZ v Y cG&&in+gU>dc)aL;in+=gU;nZ+=ad;op+=au;Y fS++B;}
-gW.z(cp(Y))n gW bC>=2&&gW bC<=40)hP gW,b,l,170+a4,0.4 b1 am rA(ft,H&b bv){aG fd(J);iota(cy(fd),0);cM c5,d2,ji,jj;S gz=mM(aE,fd,b,20,l,&c5,&d2);A(gz>=0&&b*(f1+gz)<0.94 c4 H s=b,r=g(b*25.0,dG(gz));bk cA=aP?cY:-1.0L;cq<(aW?7:4)&&r>s*(aW?1.015:1.05)bH;++B){H Q=iC;
-S Y=mM(aE,fd,Q,29,l,&ji,&jj);A(Y<0)aL;(Q*gi)<1.0?s:r)=Q eM&&cY>cA){cA=cY;c5=ji;d2=jj;}}b=iC;A(aW bH&&mM(aE,fd,b,29,l,&ji,&jj)>=0){c5=cp(ji);d2=cp(jj);aJ aW&&ao&&J>=20)oQ(aE,b,l,c5,d2)v aW c4 t iT=bE w cx&hp,C jf y hp bC<2||fv)T;bd 1,bP=0;g0 Y:hp){C K=o(Y),r=M+K-1;
-bP=j(bP,K);aD(E,Y)A(aM>r||aI<M)T;M=r+1 n M!=J+1||bP<4)T;hP hp,b,l,jf,ao?0.25 bJ);A(ao&&bP>=24 c4 cx a3;W b6=h;g0 Y:hp){C K=o(Y);W mY=(K>=24);A(mY&&cm){af i{};aD(E,Y)i.g3(cU[E]cP;aD(E,Y)A(i fR){mY=h;aL;aJ!mY){a3 .z(Y);ex;}b6=m;t F=Y;eE(F bD,F bD+K,iQ);a3 .b4(F fZ,F fZ+K/2);
-a3 .b4(F fZ+K/2,F.fw n b6)hP a3,b,l,jf+2,0.35 b1;C os=0 v gH){av fI a8,fJ a8;dh(fI eL(C)fT;dh(fJ eL(C)fT;at{++fI[aB ae;++fJ[a5 ae;}d7{fI[G]+=fI[cQ;fJ[G]+=fJ[cQ;}cx jF;C ec=0;d7 A(fI[G]==G&&fJ[G]==G){aG N;at A(aB[B]>ec&&a5[B]<=G)N.z(B);jF.z(cp(N));ec=G n jF bC>=2&&jF bC<=40){
-os=o(jF);iT(jF,50);aJ cm c4 C Q=*max_element(g8,g8+J);A(Q>=1&&Q<=30&&Q+1!=os){cx fn(Q+1);at fn[g8 ae.z(B);iT(fn,56);aJ ao&&J>=20&&iz<=J&&gH&&!cn bH)oQ(aE,b,f0(l,0.22),c5,d2 b1 W hz(bT h8,bT hw,H b);bU bM rB(ft,H b,W c6,e1&aF){av a9 a8,eT a8;
-H l=dS*0.56,ea<=64?g(0.95,dH*0.25):g(1.32,dH*0.34));W qW=(!aW&&(c6||(ao&&ea<=64)))||(aW&&c6&&ao);A(qW c4 H cw=aP?eo:b,me=0.02;S jR,D=0;W kh=h;C qM=j(512,96000000/j(1,J*36));t hV=bE H gS,H ac,C qL,W h1,C qt,H rh,C qr,W fg,C*pD fU y fv q W E=h;
-H nx=0.0 v lH(gS,2.0e-6,ac,g(qL,qM),h1,a9,aT,l,&E,rh,qr,fg,&nx)q me=j(0.008,nx)cu>a7&&ao){k1(a9)dB;dg(a9,hR;}gZ,qt);kh=E;A(pD)cZ(pD,a9);ai};A(ea<=64){C gp=dJ(450000/j(1,J*j(8,ea)),220,900);H mj=(c6&&ao)?0.5 bJ,mn=ao?a6 bJ;C j4=c6?2:0;t kB=bE H F){T c6?F bJ;
-};W f9=hV(kB(cw),mn,gp,m,70,mj,c6?1:0,h,eT);H gt=me eM)cw=eo;C ff=gp v kh c4 ff=dJ((C)(gp*((hJ)*0.45/gt)),gp+120,ea<=40?18000:4000);f9=hV(kB(cw),mn,ff,m,71,mj,j4,h,eT)||f9 eM)cw=eo n f9&&kh&&dU c4 H kC=dG(Y);W qC=(a7==eX);cq<(c6?3:1)bH;
-++B y!hV(kB(kC),a6,j(3000,ff),qC,73+B,bF 0,h)||!kh||D>a7)aL v c6){i2=m;bZ H cV=dG(Y);A(eR(cV-kC)<=kC*1e-7){i2=m;bZ kC=cV;aJ!i2 c4 C lb=dJ((C)(gp*((hJ)*0.85/gt)),220,g(ff,2400));A(hV(kB(cw),mn,lb,m,72,mj,j4,m)&&f9)hz(eT,a9,cw);
-A(ao&&c6 c4 gh a6*3.0,g(1100,gp*2),m,76,cH 2,h)eM&&e3>=bX(0.96)bH)gh a6*10.0,g(900,gp*2),m,77,cH 2,h);}dC{H qc=l;l=f0(l,0.52);W p2=!aW&&hV(b,bF 1400,m,78,bF-1,h);l=qc;C go=aW?180:(cn?320:(ea<=120?640:380));H rD=mU>bX(0.95)?5.0:(mU>bX(0.85)?2.0:1.0);
-H jm=ao?(cn?a6*rD:a6)bJ,rg=ao?(cn?0.0:0.75)bJ;bk cc=aP?cY:-1.0L;W f9=gh jm,go,m,70,rg,cn?0:1,h,eT);H gt=me;S p0=D;W rZ=f9&&cc>0.0L&&(aW?(D>a7||e8(aT)<cc*0.992L):((!cn||p2)&&dU&&e8(aT)<cc*0.975L))eM)cw=eo v rZ c4 H e=hJ;
-C nS=(C)(go*(e*0.45/gt)),ic=(C)(go*(e*0.80/gt)),ff=go,j4=cn?0:2;H p7=cn?((!f9||p0>a7)?jm*1.8:j(a6,jm*(p0<bX(0.995)?0.65:0.80))):jm;H p6=ao?(cn?0.0:1.0)bJ;A(nS>=go+60||(cn&&ic>=220)){ff=dJ(nS,g(ic,cn?220:go+60),g(ic,cn?1400:2200));f9=gh p7,ff,m,71,p6,j4,h,eT)||f9 eM)cw=eo;
-}H gJ=hJ;A(gJ>=gt*0.40){C lb=dJ((C)(go*(gJ*0.85/gt)),180,g(ff,cn?1100:1600));A(gh p7,lb,m,72,p6,j4,m)&&f9)hz(eT,a9,cw)n ao&&!cn&&aP&&e3>=bX(0.96)bH)gh a6*3.5,g(1000,ff),m,76,cH 2,h);A(de&&aP&&ao&&!p2){l=dS*0.64,1.05)dB=gh 2*a6,800,m,79,cH 2,m,eT);
-A(gh 2*a6,720,m,79,cH 2,h)&&a2)hz(eT,a9,cw b1 aJ aE cG){gj K;K.X[0]=K.X[J+1]=J;at K.X[c2=ef[B];dg(K.X bD,l1,K.a2);aE.z(cp(K));}m0(aE)v aP){oT(m,dS*0.52,0.15));le();A(cm)np(dS*0.56,0.12));H fq=dS*0.62,0.22)ba a=0;a<3 dp<fq;++a){C Q=a==0?4:(a==1?2:5);
-A(j6(a9,a<2,nT,&Q,128,fq))gZ,80+a);}m0(aE)ba e=0;!aP dp<dH*0.90;++e){C hs=g(e,o(aE)-1);l5 aE[hs].X bD)v aE[hs].a2)oL(P,dS*0.94,0.6),aF);bn{rJ(P,dS*0.90,0.45),aF);eF&&fD(P.X))aL;A(e>=2&&!aP)oL(P,dS*0.94,0.6),aF)n e>=6&&!aP dp<dH*0.88&&j6(a9,m,qb,&aF,32,dS*0.90,0.08))){
-gZ,85+e);m0(aE)fV aP&&ao&&e3>=bX(0.988)){H ax=bF hm=hn(fb,lV,0);g0 aa:aE)A(!aa.fK&&aa.a2&&aa.D>e3){H nq=(aa.D-e3)*a6,hl=hn(aa.Y,aa.k,0)-hm;A(nq>1e-4&&hl>0.0)ax=j(ax,hl/nq);}f8=dJ(ax-cH bF 40.0);A(e3>=bX(0.995))f8=j(f8,3.0);}bi hz(bT h8,bT hw,H b){av g7 a8,lL[p][2],fC[p][2],a9 a8;
-ar S cC[p][2],di[p][2],aY[p][2];ar int8_t pF[p][2],bA[p];C Q=0,i=0;g7[0]=0;aO pR=0,pS=0,hc=0,on=0;d7{pR^=km[h8[G]];pS^=km[hw[G]];hc+=n4[h8[G]];on+=n4[hw[G]];A(pR==pS&&hc==on)g7[++Q]=G n Q<2 q S pO=i5;d(B,Q){C s=g7[B]+1,r=g7[c2;jM A(h8[G]!=hw[G]){++i;bZ d(D,2){
-bT a=D?hw:h8;S Z=pO,aa=0,jR;jM aN a[G];aa+=au*Z+i6[E]*ad;Z+=ad;A(G<r){Y+=bf[E][a[du];k+=bw[E][a[du];}}cC[eH=Y;di[eH=k;aY[eH=aa;lL[eH=a[s];fC[eH=a[r];}jM pO+=aq[h8[G]]n i<2 q kr;W fa=h;bk cA=aP?cY:-1.0L;t mH=bE H ac,S&c8,W&eB)->W{t iw=bu B,C D){T b*cC[eH hG di[eH-ac*aY[eH;
-};H as[2]={iw(0,0),iw(0,1)};br(B,1,Q){H b5[2];d(D,2){H iW=as[0]+aS(fC[B-1][0],lL[eH,b),iX=as[1]+aS(fC[B-1][1],lL[eH,b);pF[eH=iX>iW;b5[D]=j(iW,iX)+iw(B,D);}as[0]=b5[0];as[1]=b5[1];}C D=as[1]>as[0],e0=0;eZ(B,Q-1,0){bA[B]=(int8_t)D;e0|=1<<D;A(B)D=pF[eH n e0!=3){
-c8=0;eB=h;eG}d(B,Q)hu(a9+g7[B]+1,(bA[B]?hw:h8)+g7[B]+1,g1(C)*(g7[c2-g7 aV);S Y,k dB;dg(a9,Y,k,c8,a2);eB=a2&&c8<=a7;A(eB){kc(a9,Y,k,c8);bk M=e8(Y,k,c8);A(M>cA){cA=M;bl;}}T a2;};S c8=0;W eB=h;A(mH(a6,c8,eB)&&!eB&&c8>a7){H s=a6,r=a6*2.5 ba K=0;K<10&&!eB;++K){
-mH(r,c8,eB)v eB){s=r;r*=3.0;aJ eB)d(K,6){H h4=iC;mH(h4,c8,eB);(eB?r:s)=h4;}}T fa;am rI(C ju bv){gw of=l9,d4,s,r,oc;C ob=ju<2?13:22;W io=ju&1;d7 aN of[G];oc[E]=io?J+1-G:G;s[E]=aM;r[E]=aI;aM=j(aM,G-ob);aI=g(aI,G+ob);}S aT;H gS=eo;
-H ac=io&&e3>bX(0.99)?g(kO(),5*a6):a6 dB=lH(gS,2e-6,ac,ju<2?480:300,h,d4 bD,aT,l,nullptr,bF 0,io,nullptr,oc bD,hY*(ju<2?0.12:0.23));bI{aM=s[E];aI=r[E]n a2)hz(d4 bD,of bD,gS);am rC(ft,H b,W c6,e1&aF y c6)i3(aP?eo:b);C d0=(!aE cG&&aE[0].fK)?aE[0].ci:0;bt<gw>gO eM)gO.z(l9);
-g0 aa:aE y!aa.fK&&aP)ex dB=m;g0 K:gO){C i=0;d7 i+=(K[G]!=aa.bj);A(i<j(4,J/10)){a2=h;aL;aJ a2){gO.z(aa.X);A(gO bC>=4)aL;aJ gO cG)gO.z(aE[0].X);bt<pair<bk,gw>>bq;t k3=bE w b8 y an>a7)T;H F=dG(dV);g0 k:bq)hz(P.X,k.dZ bD,F);bk b0=e8(gX);C h4=j(6,J/15),fI=-1,bx=J+1,fO=-1;
-d(B,o(bq)){C i=0;d7 i+=(bq[dT[G]!=cr);A(i<bx){bx=i;fI=B n fO<0||bq[B].ca<bq[fO].ca)fO=B;}t e0=bE){gw Z;cZ(Z bD,P.X);T make_pair(b0,Z);};A(bx<h4 y fI>=0&&b0>bq[fI].ca+1e-12L)bq[fI]=e0();bY o(bq)<6)bq.z(e0());bn A(fO>=0&&b0>bq[fO].ca+1e-12L)bq[fO]=e0();};H l=dS*0.54,0.24);
-cq<o(gO)bH;++B){H K=f0(l,B?0.045:0.12);l5 gO[B]bD);eF){hZ(P,h,b2()+(K-b2())*0.55,h);ir(P,h,K,aF,h);k3(P);aJ aP&&c6)i3(eo);W lQ=((d0>=20&&d0<60)||(d0>=120&&d0<180))&&aW&&!ao&&dm<=0.70;W mQ=(eX>=bX(0.997))||(gu>J/2)eM&&((!lQ&&!de&&!mQ)||dm>0.65)dp<dH*0.72){
-W aC=(dm>0.65);H E=aC?g(1.57,(dH-b2())*0.75):g(2.38,(dH-b2())*0.81);A(E>0.04){l5 dF);mO(P,b2()+E,aF,aC?0.65:0.55,aC?0.15:1.5);A(an>a7&&an<=bX(1.04)){k1(P.X);P.mI();}eF dp<dH-0.05){hZ(P,h,dS-0.04,0.08),h);
-k3(P)n c6)i3(eo b1 H oG=(lQ||mQ)?0.06:(de?0.16:0.22),ch=(lQ||mQ)?0.12:(de?0.28:0.45);l=dH-0.01;iO ag;hQ aP?dF:aE[0].X bD);S fn=fb;bk kZ=cY;C a3=0,eC=0;H mx[]={0.30,0.70,1.35};C iy[]={0,3,7};bO(iM{++eC;A(c6&&aP&&J>=40 dp+0.14<l y!aW&&ea>25&&eC%4==2&&eC<16)rI(eC/4,f0(l,0.26));
-A(ei>=50&&eC%5==1&&eC<18&&(aW||eC>1)){hQ dF);qn{ag,eo,f0(l,0.065)}.rM(b1 H gC=hJ;A(gC<0.012)aL;H K=g(0.24,gC),it=b2()+K;A(a3>=2&&eC%3==2&&bq bC>=2){aG Y;d(B,o(bq))A(!aP||bq[B].ca>=cY*0.985L)Y.z(B);A(Y bC>=2)hQ bq[Y[ak(o(Y))]].dZ bD);bn A(aP)hQ dF);bY aP)hQ dF);
-C G=(eC-1)%3,bQ=iy[G]+(a3>=3?g(10,a3):0);A(bQ>0&&eC>1)r4(ag,aF,g(bQ,j(4,g(20,J/8))));H gy=(a3>=3&&eC%3==0)?j(ch,0.42):ch;bk fq=cY;A(gy>0.04)mO(ag,b2()+K*gy,aF,mx[G],0.25);W oI=aP&&cY>fq+1e-12L;fq=cY;A(ag.dv>a7&&ag.dv<=bX(1.04)){k1(ag.X);ag.mI()n ag.dv<=a7 dp<it){
-hZ(ag,h,b2()+(it-b2())*0.50,a3>=2||eC==1);ir(ag,h,it,aF,m);k3(ag);bY aP dp<it){hQ dF);ir(ag,h,it,aF,m);k3(ag);}W hD=aP&&cY>fq+1e-12L;A(oI||(gy>=0.12&&hD&&bQ>0))ch=g(0.65,ch*1.25+0.06);bn A(gy>0.04)ch=j(oG,ch*0.78);A(hD&&!oI&&!bQ)ch=j(oG,ch*0.88)eM&&cY>kZ+1e-12L){
-kZ=cY;a3=0;A(c6&&llabs(fb-fn)>j(2000LL,(f1+fn)/50)){fn=fb;i3(eo);dC{++a3 eM c4 hQ dF);hZ(ag,h,f0(l,0.05),a3%2==0);ir(ag,h,f0(l,0.06),aF,m);A(cY>kZ+1e-12L){kZ=cY;a3=0;aJ a3>=8)a3=0;}}av a9 a8;A(aW&&aP){cZ(a9,dF);lW(a9);fD(a9)n aP){S aT dB v dg(dF,hR){aP=h;
-g0 aa:aE)A(fD(aa.X bD))bZ}}}C main(){using namespace rS;o4=ln::now();ar qm eQ;J=(C)er;A(J<=0)T 0;i5=er;a7=er;hS=(J+63)>>6;a6=1.0/a7;at{o6[B]=eQ.ml();aq[B]=er;ay[B]=er;i6[B]=er;f1+=o6[B];lm+=ay[B]*i5+i6[B]*aq[B];kb+=aq[B];ix+=ay[B];}lq=f1+100000LL*(J-1);at d(V,J)bf[em=eQ.ml();
-at d(V,J)bw[em=(f5)eQ.ml();iz=(C)er;m9 .gK(iz);d(B,iz)aN(C)er-1,O=(C)er-1;m9[B]={E,O};cI[jL;c9[O]fS}at{m7[B]=aB[B]=(C)er;m8[B]=a5[B]=(C)er n J==1){C M[3]={1,0,1};i1(M);T 0 n J==2){C eb[4]={2,0,1,2},c0[4]={2,1,0,2};fD(eb);fD(c0);i1(aP?dF:eb);T 0;}
-e1 aF(0x2291A20261217ULL^(aO)(J*1000003+iz)^(aO)a7);at{km[B]=aF.hf();n4[B]=aF.hf();}iota(bh,bh+J,0);eE(bh,bh+J,iQ);S mK=0;{S hh=i5,od=i5;iu=0;at aN bh[B],O=bh[J-1-B];gd=B;iu+=au*hh+i6[E]*ad;hh+=ad;mK+=ge*od+i6[O]*fz;od+=fz;}}ao=((mK-iu)*a6>0.002)||(mK>a7);
-oT(h,g(dH*0.08,0.25));le();S pH=0;at pH+=a5[B]-aB[B]+1;ei=(C)(pH/J);ma=(ei<=j(12,J/5));ea=0;d7{C D=0;at A(aB[B]<=G&&a5[B]>=G)++D;ea=j(ea,D);}gH=m;cq<J&&gH;++B)A(m7[B]>1||m8[B]<J)gH=h;aW=!cm&&gH;H ow=1.0/j(cH(H)(f1+50000LL*(J-1)));{H ol=0,om=0,oo=0,f7=1e30,bP eI;
-C dd=0,jc=J>200?2:1;cq<J;B+=jc)aA(C V=B+1;V<J;V+=jc){H F=aS(B,V,ow),N=aS(V,B,ow);ol+=F+N;om+=F*F+N*N;oo+=eR(F-N);f7=g({f7,F,N});bP=j({bP,F,N});dd+=2 n dd){H Q=ol/dd,k8=sqrt(j(bF om/dd-Q*Q));kl=k8>1e-12?k8:(bP-f7);dm=k8>1e-12?dJ(1.0-(oo/(dd/2))/(1.5*k8),bF 1.0)bJ;
-}}W fj=(kl>1e-12)v fj){cq<J&&!fj;++B)d(V,J)A(B!=V&&(bf[em||bw[em)){fj=m;aL;aJ J<=18||ea<=14){rT(q8,g(dH*0.50,1.5))eM&&i2){i1(dF);T 0;aJ cm)np(dS*0.20,0.35));bn at gv[B]=hW[B];bt<gj>aE;C a9 a8;H l=dS*0.22,0.30);hu(gk,cm?ef bD:bh,g1(C)*J);S aY=1LL<<62;
-d(B,6)A((B<4||cm)&&(B<2||iM&&j6(a9,!(B&1),nT,&B,B<2?0:64,l)){gZ,B+1)v aE cG&&aE.back().D<aY){aY=aE.back().D;hu(gk,a9+1,g1(C)*J);aJ!aW&&ao)nh();A(fj)qP();S gG=0;at{kX Q=0;d(V,J)A(!eg[em)Q=j(Q,bf[em);gG+=Q;}H b=dG(gG);A(fj){i3(b);H qS[]={bF 0.25,cH 4.0,16.0}
-;cq<(ao?5:2)dp<dH*0.22;++B){o2 D{b,qS[B]};A(j6(a9,m,qa,&D,32,dH*0.25))gZ,10+B);aJ!fj&&aP&&e3<=eX){i1(dF);T 0;}l=dS*0.30,0.50);A(fj bH)rA(aE,b,l);rB(aE,b,fj,aF)eM&&i2){i1(dF);T 0;}rC(aE,b,fj,aF);i1(aP?dF:aE[0].X bD);T 0;}
+#define pg ,kq&&ac>a6*1.15&&al<bX(0.995)&&
+#define ph {dy[cA[dS]=P;qC[E++]=cA[dS;
+#define jR q8,q7,q6
+#define pi aR(G,N+1,E)A(G-i6<aC[bj]q
+#define pj &&!aD;++E)aD=hV(F+1,M-1,E)
+#define iK 1;b9=m
+#define iL (w iQ&K
+#define nN aB(O,cH[D])A(
+#define lB aR(M,K,k)
+#define fX a5[O]
+#define hM [p];ap
+#define hN g1[f].
+#define jS aG&&q9()
+#define pk eh[dx[Z]ae;W aD=h;A(M>F+1)
+#define pl (gt>0&&fL>0)?iT[bG(fL)]:dl
+#define pm ;A(a>=M&&a<F)aD=hV(M,a,F)
+#define hO ax[F]
+#define hP cJ[B].
+#define hQ (C D,C
+#define hR q4(aE,
+#define hH af.ey(
+#define fU ;}aI
+#define l7 A(hV(s,r,
+#define l8 iQ P;P.ey(
+#define hI q1[G]
+#define pf ,X,aT,l))aK;A(dT){fD(X);
+#define l9 ,aN,dG))cp
+#define hJ bG(2)
+#define lA )){cp;el}
+#define hK q3[E]
+namespace rS{using namespace std en S=iP iP en aO=unsigned iP iP en kf=uint32_t en kZ=int32_t en ls=chrono::steady_clock en aF=bs<C>en cL=bs<H>en cW=bs<pair<C,C>>en ef=bs<pair<H,C>>en cx=bs<bs<C>>;kP C p=500,qv=8,lt=64 en gv=array<C,p+2>;template<class fE>dV C o(w fE&O){
+T(C)O bB d8 ec(ef&O,C G,W K=h){C aQ=o(O);A(G<aQ)ig(O fY,O fY+G,O.fw;A(K)eC(O fY,O fY+g(G,aQ));}ls::time_point o8;kP H dH=(H)TIME_LIMIT_SEC;dV H b1(){T chrono::duration<H>(ls::now()-o8).count()bR H f0(H E,H i){T g(E,b1()+i);}dI qs{ap kP size_t oB=1<<20;char N[oB];
+size_t B=0,aQ=0;dV char hU(y B>=aQ){aQ=fread(N,1,oB,stdin);B=0 v aQ)T 0;}T N[B++]bR S py(){char gc;bO(E&&E<=' ')gc;S O=0 nL O=O*10+(E-'0');gc;}T O bR kZ mq(){char gc;bO(E&&E<=' ')gc;kZ O=0,a4=0;C i=0 nL O=O*10+(E-'0');gc n E=='.'){gc nL A(i<3){a4=a4*10+(E-'0');
+++i;}gc;}}bO(i<3){a4*=10;++i;}T O*1000+a4;}};dI dz{aO K[4];explicit dz(aO rQ=0x9e3779b97f4a7c15ULL){t fA=[](aO&Z){aO bn=(Z+=0x9e3779b97f4a7c15ULL);bn=(bn^(bn>>30))*0xbf58476d1ce4e5b9ULL;bn=(bn^(bn>>27))*0x94d049bb133111ebULL;T bn^(bn>>31);};d(B,4)K[B]=fA(rQ);
+}ap dV aO op(aO Z,C G){T(Z<<G)|(Z>>(64-G))bR aO hg(){w aO e=op(K[1]*5,7)*9,f=K[1]<<17;K[2]^=K[0];K[3]^=K[1];K[1]^=K[2];K[0]^=K[3];K[2]^=f;K[3]=op(K[3],45);T e bR C nS(C aQ){T(C)(((kf)hg()*(aO)aQ)>>32)bR C pu(C s,C r){T s+nS(r-s+1)bR H jV(){
+T(hg()>>11)*(1.0/9007199254740992.0)bR H rL(){H D=jV();T log(D<1e-18?1e-18:D)bR C oW(C dc){aO Z=hg();kf e=(kf)(((Z>>32)*100)>>32);T(C)(((Z&0xFFFFFFFFULL)*(kf)g(e<25?3:(e<60?12:(e<85?30:dc)),dc))>>32 b0;dI aq{aO c[qv];dV bM pz(){dg(c,0,gh(c))d8 dw(C B){c[B>>6]fx(B&63)d8 gp(C B){
+c[B>>6]&=~(1ULL<<(B&63))bR W du(C B)w{T(c[B>>6]>>(B&63))&1ULL d8 g2(w aq&be,C dj){d(B,dj)c[B]|=be.c[B]bR W f3(w aq&be,C dj)w{d(B,dj)A(c[B]&be.c aV ah eF}dV W pL(w aq&be,C dj)w{aO F=0;d(B,dj)F|=c[B]&~be.c[B];T F==0 bR C rz(C dj)w{C E=0;d(B,dj)E+=gQ(c aV;T E;
+}};C J,j3,hT;S i7,a7,lr,kd,j2,ix=0,eV=0,f1=0,lv=0;H a6=bE f8=0.0;dV H kQ(){T(1.0+f8)*a6;}kZ oA ag,bf ag ag;f5 bw ag ag;S ao ag,ax ag,i8 ag,lM[p];C mC[p],mD[p],aC[p],a5[p];cW mE;aq cD[p],cU[p];W ee[p][p],dL[p],k0 a8;aF cH[p],bv[p],ed,iT;cW n4;C bh[p],hX[p],gu[p],g8[p],gj[p];
+H jy[p];W cl=h;S jc ag,jd ag;float h3[p][p];aO ko[p],n8[p];H eD=bE kn=bE hZ=0.0;W ck=h,mf=h,aW=h,fo=h,kY=h,dd=h,am=h,i3=h;C eg=0,eY=0,gt=0;C c1[p],cv[p];C dx[p][lt],e4[p][lt];W aP=h;gv lE;S fa=-1,lb=0,e1=numeric_limits<S>::j();bk cX=-1.0L;H nj eH;C kM=0,kL=0,kK=0;
+bU bk e6(gW y lv==0)T 100.0L po)k);A gg<=0)T 0.0L;T 100.0L*((bk)gg)/(bk)lv)po)k)bR H ho(gW){S oc=f1+Y;T(oc>0?log((H)oc):-30.0)-a6*E hF k;bi j7(S lO,S nV,S eS,S gy,S o2,S li){bk eZ=e6(lO,nV,eS),fq=e6(gy,o2,li);A(eZ>fq+1e-18L)ah A(eZ+1e-18L<fq q A(lO!=gy)T lO>gy;
+A(eS!=li)T eS<li;T nV<o2;bi ld(gW){T dT&&(!aP||j7(aT,fa,lb,e1))bR S bX(H a4){T(S)((bk)a7*(bk)a4)bR W q9(){T kn>1e-12||hZ>1e-9 bR H dF(S Y){T 1.0/j(cG(H)gg))bR H aS hQ O,H gR){T gR*bf[es hF bw[es bR W oC(gW,S cB,S dh,S aY,W aG){
+T aG?(E<aY):(dT&&(aY>a7||j7(aT,cB,dh,aY)))d8 cY(C*i,bT K){i[0]=i[J+1]=J;hv(i+1,K+1,fT*J)d8 q5(eN,C&Z,C&a1,C&bn){Z=E>N?F:E;a1=E>N?N:F-1;bn=E>N?E:N bR C gk(C c,aO Q){T(c<<6)|kC(Q)d8 kU(bT X,ku){S Z=i7,E=0,jT;d7 cu=bj;E+=hO*Z+i8[F]*ao[F];Z+=ao[F];A(G<J){Y+=bf[F][X[ds];
+k+=bw[F][X[ds];}}ch=Y;jX=k;c8=E;bi df(bT X,ku,W&ii){au oK[p],cb[p],P=0;++P;ii=m;d7 cu=bj;A(F<0||F>=J||oK[F]==P){ii=h;eF}oK[F]=P;cb[F]=G;A(G<mC[F]||G>mD[F])ii=h;}aA(t[D,O]:mE)A(cb[D]>=cb[O])ii=h;kU(X,ch,jX,c8);T ii&&c8<=a7;ak pO(bT X,gW y!ld(aT))T;S jR dB v df(X,jR,a2)||!ld(jR))T;
+aP=m;cY(dE,X);fa=q8;lb=q7;e1=q6;cX=e6(jR);nj=ho(jR)d8 ke(bT X,gW y E>a7)T v aP||cX<=0.0L||ho(aT)>=nj-1e-6)pO(X,aT);bi fD(bT X){S aT dB v df(X,hS q W oz=ld(aT);A(oz)pO(X,aT);T oz bR W iS(cN){S x=ao[F]*ax[N],e=ao[N]*hO;A(x!=e)T x<e;T hO!=ax[N]?hO>ax[N]:F<N;
+ak lg(w cx&e0,W&a2){a2=m;aF me(J,0);bI iF++me[O];ed aU aF a;a.ga;bI A(!me[D])a fR d(aD,o(a))aM a[aD];ed fR iF A(!--me[O])a.z(O)n o(ed)!=J){a2=h;T;}bI{cD[D]dn cU[D]dn}aB(D,ed)iF{cD[O]dq cD[O]l5}eX(B,J-1,0)aM ed[B];iF{cU[D].dw(O);cU[D].g2(cU[O]cO;}}ak rH(){
+bI{cH[D]aU bv[D]aU dL[D]=(aL==aH);}dg(k0,0,gh(W)hD;ck=h;gt=0;bI{A(dL[D]){++gt;A(aL>=1&&aL<=J)k0[aL]=m;}fu Q=cU[nE v nM{cH[jN;bv[O]fR ck=m;}}}kY=(gt>0);dd=(gt>=j(8,J/20));iT aU n4 aU aA(C G=1;G<=J;y k0[G]){++G;ex;}C K=G;bO(G<=J&&!k0[G]){iT.z(G);++G;}n4 .b3(K,G-1);
+}bI gZ ee[es=(D==O||l6||aL+1>fX||aH+1<fV||(cU[D].du(O)&&nM);dg(g8,0,fT*J);aB(D,ed)nN g8[O]<g8[D]+1)g8[O]=g8[D]+1;ak lk(){eV=ix;bI{S lI=0;fu Q=cU[nE;A(hX[O]<gb)lI+=kz;}lM[D]=lI;eV+=lI;}ak oY(W qe bu){cx e0(J);bI e0[D]=cH[D]ba h1=0;h1<16&&(h1==0||iO;++h1){W a2=m;
+lg(e0,a2)v a2)aK;W b9=h;aB(D,ed)iF A(fV<aL+1){fV=aL+iK;}eX(B,J-1,0)aM ed[B];iF A(aH>fX-1){aH=fX-iK;}}au q1 a8;d(i,2)gZ{ev J+1,e=0;w aq&K=i?cU[O]:cD[O];bT M=i?a5:aC;fu Q=K bS;Q;Q&=Q-1){C G=M[gk(c,Q)];++hI;x=g(x,G);e=j(e,G)n e>=x y!i){C E=0;aR(G,x,e)A(hI){E=j(E,G-1)+hI;
+hI=0 n fV<E+1){fV=E+iK;cs{C E=J+1;eX(G,e,x)A(hI){E=g(E,G+1)-hI;hI=0 n fX>E-1){fX=E-iK;}}}}au c0 a8 a8;dv(F,J+1)dg(c0[F],0,fT hD;as++c0[aC ae[a5 ae;eX(F,J,1)dv(N,J)c0[ep+=c0[F+1][N]+c0[F][N-1]-c0[F+1][N-1];dv(F,J)aR(N,F,J){
+C E=c0[ep ct==dP&&E<J&&(c0[1][N]-c0[1]eu>E||c0[F][J]-c0[N+1][J]>E))d(V,J)A(aC[V]<F||a5[V]>N y aC[V]>=F&&aC[V]<=N){aC[V]=N+iK n a5[V]>=F&&a5[V]<=N){a5[V]=F-iK;}}}W da=h;bI gZ A(D!=O&&aH<=fV&&!cD[O]fQ){e0[jN;cD[O]dq cD[O]l5 da=m n!da){S p3=lr;
+bI bq(O,D+1,J)p3+=cD[O]fQ?ad*ge:(l6?fz*at:g(ad*ge,fz*at));S dk=a7-p3;A(dk>=0){bI bq(O,D+1,J)A(!cD[O]fQ&&!l6){S i=kz;A(i>dk){e0[O]fR da=m;bY-i>dk){e0[jN;da=m;aI!da&&(qe||dk<=a7/200)&&dk<a7/5+1){aA(C D=0;D<J dC D){aq ci=cD[D];ci dq gZ A(D!=O&&!cD[O]fQ&&!l6){
+aq o3=cU[O];o3 .dw(O);S k=0;W bx=h;co<hT&&!bx;++B)aA(aO Q=ci.c[B];Q&&!bx;Q&=Q-1)cu=gk(B,Q);d(V,hT)aA(aO Z=o3 .c[V]&~cU[F].c[V]&~cD[F].c[V]fP{C N=gk(V,Z);S i=ao[F]*ax[N]-ao[N]*hO;A(i>0&&(k+=i)>dk){bx=m;bZ aI bx){e0[O]fR da=m;}}}}aI da){b9=m;lg(e0,a2)v a2)aK;
+bI e0[D]aU bI fu Q=cU[nE v nM e0[jN;aI!b9)bZ W a2=m;lg(e0,a2);rH();ak qW(){au be[p],e[p];as{be[B]=aW?bh[B]:gj[B];e[be ae=B;}jc[0]=jd[0]=0;as aM be[B];jc[c2=jc[B]+ad;jd[c2=jd[B]+at;}t a4=bt D,C G)->S{T at*jc[G]+ad*(j2-jd[G]);};ap S aw[p];bI aw[D]=a4(D,dJ(e[D],aL-1,aH-1));
+bI{h3[D][D]=0.0f;gZ A(D!=O)cu=j(aL,fV-1)-1,N=g(aH,fX-1)-1;S bx;A(aW){S Z=ad+fz,a1=at+ge;ev 0,aD=J;bO(x<aD){C Q=(x+aD)>>1;A(Z*ax[be[Q]]<=a1*ao[be[Q]])aD=Q;bm x=Q+1;}bx=pd(O,x)-aw[O])cR{C hh[5]={e[D],e[O],(e[D]+e[O])>>1,F,N};bx=1LL<<62;aB(x,hh){x=F<=N?dJ(x,j(0,F),bb N)):dJ(x,0,J);
+bx=g(bx,pd(O,x)-aw[O])b0 h3[es=(float)((bx+j(0LL,kz)/2)*a6 b0}dI o4{dI dW{C fN,ir;S db;};bs<bs<dW>>Y;aF f6,h1,a;explicit o4(C aQ):Y(aQ),f6(aQ),h1(aQ){a.f2(aQ);}bM ly hQ O,S E){Y[D].z({O,o(Y[O]),E});Y[O].z({D,o(Y[D])-1,0});bi qO(C K,C f){fj(cy(f6),-1);a aU f6[K]=0;
+a.z(K);d(aD,o(a))aM a[aD];aA(t&k:Y[D])A(k.db>0&&f6[k.fN]<0){f6[k.fN]=f6[D]+1;a.z(k.fN b0 T f6[f]>=0;}bU S nw hQ f,S a4 y D==f||!a4)T a4 ba&B=h1[D];B<o(Y[D]);++B){t&k=Y[D][B];A(k.db>0&&f6[k.fN]==f6[D]+1)A(S M=nw(k.fN,f,g(a4,k.db))){k.db-=M;Y[k.fN][k.ir].db+=M;
+T M;}}T 0;}bU S qm(C K,C f){S a4=0;bO(qO(K,f)){fj(cy(h1),0);bO(S M=nw(K,f,1LL<<60))a4+=M;}T a4;}};bU bM mZ(w aF&b4,aF&gD,C&cK bu){C G=o(b4)v G)T;A(G==1||b1()>l){t f=b4;eC(f bC,pp;T;}S jq=0,oa=0;dr{gD[b4 ae=B;jq+=ao[b4 ae;oa+=ax[b4 ae;}aF gC,mP;{o4 i(G+2);
+C gP=G,fE=G+1;S bQ=0;dr aM b4[B];S F=at*jq-ad*oa;A(F>0){i.ly(gP,B,F);bQ+=F;bY F<0)i.ly(B,fE,-F);nN gD[O]>=0)i.ly(gD[O],B,10000000000000000LL);}S ie=i.qm(gP,fE);A(bQ-ie>0)dr(i.f6[B]>=0?gC:mP).z(b4 aV;}aB(D,b4)gD[D]=-1;A(gC cF||mP cF){t f=b4;eC(f bC,pp;T;}mZ(gC,gD,cK,l);
+mZ(mP,gD,cK,l);ak nt(H l){C cK=0;aF gD(J,-1),fc(J);iota(cy(fc),0);mZ(fc,gD,cK,l);bi qg(C rZ,W cd,w aq&pP,bT qb){au lo[p],fH[p];C gw=0;as A(!pP.du(B)){lo[B]=qb[B]v lo aV fH[gw++]=B;}aA(C G=rZ;cd?(G<=J):(G>=1);G+=cd?1:-1){C de=-1,an=cd?(J+1):0;d(B,gw)aM fH[B];
+A(cd?(aL<=G&&aH<an):(aH>=G&&aL>an)){an=cd?aH:aL;de=B;aI de<0||(cd?(an<G):(an>G))q C D=fH[de];fH[de]=fH[--gw];nC A(!pP.du(O)&&!--lo[O])fH[gw++]=O;}ah}using qo=H(*)(C,C,C,bM*);bU W j8(C*X,W cd,qo qE,bM*hi,C gF=48 bu=1e9){aq bA;bA dn au bK[p];bI bK[D]=(C)(cd?bv[D]bB:cH[D]bB);
+X[0]=X[J+1]=J;ef bg;bg.ga;W jb=aW||fo;d(K,J){C G=cd?(K+1):(J-K),cj=-1,rK=cd?X[cP:X[ds;bg aU bI A(!bA fQ&&!bK[D]&&(cd?aL<=G:aH>=G)){bg.b3(-qE(D,rK,G,hi),D);A(cj<0||(cd?(aH<a5[cj]||(aH==a5[cj]&&iS(D,cj))):(aL>aC[cj]||(aL==aC[cj]&&iS(cj,D)))))cj=D n cj<0 q C b9=-1;
+A(gF>0&&o(bg)>1 y jb){b9=min_element(cy(bg))->dX;bA.dw(b9);pZ]cR{eC(cy(bg));C ns=0;aA(t[iz,D]:bg){(bM)iz;A(D==cj){b9=D;aK n(ns&3)==0 dm>l){gF=0;aK n ns++>=gF)aK;bA dq nC--bK[O];A(qg(G+(cd?1:-1),cd,bA,bK)){b9=D;bZ nC++bK[O];bA.gp(D)fU b9<0||(b9==cj&&!jb)){
+b9=cj;bA.dw(b9);pZ];}bj=b9;}ah bi jJ(C cK,C ai,w cL&da,aF&k1 bu=1e9,cL*c5 fS,cL*d2 fS y cK<=0||ai<cK q H f7=1e30,bP eH;aA(H Z:da)A(Z<1e16){f7=g(f7,Z);bP=j(bP,Z)n f7>bP q H b5=j(1e-12,bP-f7);kP S lu=10000000000LL,qp=100000000000000LL,o9=1LL<<60;
+bs<S>F(cK*ai),D(cK+1,0),O(ai+1,0),c7(ai+1);d(B,o(da))F[B]=(da[B]>=1e16)?qp:(S)llround((da[B]-f7)/b5*lu);aF M(ai+1,0),pS(ai+1,0);bs<char>bA(ai+1);dv(B,cK){A((B&31)==0 dm>l q M[0]=B;C fl=0;fj(cy(c7),o9);fj(cy(bA),0);do{bA[fl]=1;C oy=M[fl],hu=0;S jD=o9,r4=D[oy];
+w S*hb=&F[(oy-1)*ai];dv(V,ai)A(!bA[V]){S E=hb[V-1]-r4-O[V]ct<c7[V]){c7[V]=E;pS[V]=fl n c7[V]<jD){jD=c7[V];hu=V;aI!hu q aR(V,0,ai){A(bA[V]){D[M c3+=jD;O[V]-=jD cR c7[V]-=jD;}fl=hu;}bO(M[fl]);do{C hu=pS[fl];M[fl]=M[hu];fl=hu;}bO(fl);}k1 .assign(cK,-1);
+dv(V,ai)A(M[V]>=1&&M[V]<=cK)k1[M[V]-1]=V-1;d(B,cK)A(k1[B]<0||da[B*ai+k1 ae>=1e16 q A(c5){c5->gJ(cK);d(B,cK)(*c5)[B]=f7+(H)D[c2/lu*b5 n d2){d2->gJ(ai);d(V,ai)(*d2)[V]=(H)O[V+1]/lu*b5;}ah ak i4(H b){H e5=j(eV,aP?e1:eV)*a6;
+H eT=(e5>0.65)?g(3.5,0.85*sqrt(1.0+j(f8,e5>0.85?6.0 bJ))):((e5>0.10)?0.35:0.02);C rX=g(J-1,40),p1=g(J-1,24);ef cA;cA.ga;cL cI;cI.ga;au dy[p],P=0;H a3=0;C g4=0;d(i,2)bI{++P;C E=0;cA aU cI aU gZ cu=i?O:D,N=i?D:O;A(F==N||ee[ep a0 H c=aS(F,N,b)-eT*h3[ep;
+cA.b3(-c,O)v i)cI.z(c)n!i&&!cI cF){C Q=o(cI)/2;ig(fy,fy+Q,cI.fw;a3+=*max_element(fy+Q,cI.fw-cI[Q];++g4;}C*qC=i?e4[D]:dx[D];C h8=g(rX,o(cA));A(h8>0){ec(cA,h8,m);d(B,h8)ph aI p1>0&&o(cA)>h8&&eT>0.01){aA(t&p2:cA){C O=p2 .dX;p2 .cZ=-aS(i?O:D,i?D:O,b);}C ic=g(o(cA),h8+p1);
+ec(cA,ic,m);co<ic&&E<lt;++B)A(dy[cA[dS]!=P)ph}}(i?cv[D]:c1[D])=E n g4>0)hZ=a3/g4;}dI iQ{C X a8,bN ag;S bl a8,cS a8,ik a8,ij a8,hz a8,hy a8;S ew=0,dW=0,dt=0;W k6=h;bU bM ey(bT F){cY(X,F);mN();ak mN(){bl[0]=cS[0]=ik[0]=ij[0]=hz[0]=hz[1]=hy[0]=hy[1]=0;kU(X,ew,dW,dt);
+oi(1);ak oi(C s){aR(G,j(1,s),J)cu=bj;bN[F]=G;S mA=ao[F],jv=hO;ik[G]=ik[cP+mA*cS[cP;ij[G]=ij[cP+mA*jv;bl[G]=bl[cP+mA;cS[G]=cS[cP+jv;A(G>1){bd X[cP;hz[G]=hz[cP+bf[F][M]-bf[M][F];hy[G]=hy[cP+bw[F][M]-bw[M][F];}}k6=h d8 kT(y k6)oi(1);ak rG(C s,C r){aA(C G=j(1,s),k=bb r);
+G<=k;++G)cu=bj;bN[F]=G;bl[G]=bl[cP+ao[F];cS[G]=cS[cP+hO;}k6=m d8 k7(cN,S&bK,S&cT,S&bL)w{A(!k6){bK=hz[N]-hz[F];cT=hy[N]-hy[F];bL=2*(ik[N]-ik eu)+(ij[N]-ij eu)-(cS eu+cS[N])*(bl[N]-bl eu);T;}bK=cT=0;S c8=0,ai=0,oo=0,on=0;ej aM bj,O=X[F+N-G];c8+=oo*at;oo+=ad;
+ai+=on*ge;on+=fz;A(G<N){C c=X[ds;bK+=bf[c][D]-bf[D][c];cT+=bw[c][D]-bw[D][c];}}bL=ai-c8 bR W lj(cN)w aM ab,O=b6;A(N<aL||N>aH||F<fV||F>fX q l2 A(cQ<=N q aB(c,bv[O])A(cQ>=F q ah bi q2(eN)w{A(aW)ah C i6=dP,p7=E-N;ej A(G+p7>a5[bj]q pi A(i6<=p7){ej kw{C io=cQ;
+A(io>N&&io<=E q cs{aR(G,N+1,E)aB(c,bv[X[G]]){C io=cQ;A(io>=F&&io<=N q}}ah bi kJ(cN)w{A(aW)ah ej{C dM=F+N-G;A(dM<aC[bj]||dM>a5[bj]q}ej kw A(cQ<=N q ah bi qV(eN)w{C i6=dP,pG=E>N?E-i6+1:E;d(f,i6)aM X[N-f];A(pG+f<aL||pG+f>aH q}A(E>N){pi ej kw A(cQ<=E q}bm{bq(G,E,F)A(G+i6>a5[bj]q ej{
+kw A(cQ<=N q aB(c,bv[X[G]])A(cQ>=E&&cQ<F q}}T m d8 g6(hC,C s,C r){ew+=bK;dW+=cT;dt+=bL;rG(s,r);ak lV(cN,hC){bW(ab,b6);g6(aj,dD;ak lG(eN,hC){rotate(jP,X+E+1);g6(aj,F,E);ak oH(cN,hC){gK(jP);g6(aj,dD;ak qN(eN,hC){gK(jP)ct>N)rotate(jP,X+E+1);bm rotate(X+E,jP);
+g6(aj,g(F,E),j(N,E)b0;dV bM ez(eN,C i,S&Y,S&k){Y+=bf[ep-bf[E][i];k+=bw[ep-bw[E][i]d8 lH iL,cN,S&Y,S&k,S&E){bT X=K.X;C D=ab,O=b6;E=(fz-ad)*(eM[N-1]-eM[F])+(at-ge)*(cr[N-1]-cr[F])+fz*at-ad*ge;Y=k=0;ez(d9,O,d9,D gY(D,dO,O,dO,Y,k);A(F+1==N)ez(O,D,D,O,Y,k);bm{
+ez(O,X[F+1],D,X[F+1]gY(X[N-1],D,X[N-1],O,Y,k b0 dV bM jW iL,eN,nB;Y=k=0;G=(cr[E]-cr[N])*(eM[N]-eM eu)-(cr[N]-cr eu)*pb(X[E],ab,b6,dO gY(b6,nA,Y,k)d8 nY iL,cN,nB;K.k7(F,N,Y,k,G);ez(d9,b6,d9,ab gY(ab,dO,b6,dO,Y,k)d8 ql iL,eN,nB;K.k7(F,N,Y,k,G);S Z=cr[N]-cr eu,a1=eM[N]-eM eu ct>N){
+G+=(cr[E]-cr[N])*a1-Z*pb(X[E],b6,b6,dO gY(ab,nA,Y,k)cR{G+=Z*(eM eu-eM[E-1])-(cr eu-cr[E-1])*a1;ez(X[E-1],b6,X[E-1],X[E]gY(ab,X[E],d9,ab gY(d9,dO,b6,dO,Y,k b0 dV bM q0 iL y K.dt<=a7)ke(K.X,K.ew,K.dW,K.dt)bR W nU iL,gW,H gR){
+T K.dt+dT&&(f1+K.ew<=0||gR*Y hF k-a6*E>1e-13)&&j7(K.ew+Y,K.dW+k,K.dt+E,K.ew,K.dW,K.dt);}ap H mT ag ag,lT ag,lS ag;ap float nz ag ag;ap W lR=h,oG=h;bU bM qQ(dQ fd,H g3=bE C j4=0 bu=1e9,W ff=h){ap H h7 ag,eS ag,gI ag,e3 ag,k8 ag,kR ag;jQ h7[B]=eS[B]=gI[B]=e3[B]=-1e18;
+t i5=bt D,C O,H Q){T(D==J||O==J)?0.0:(b*bf[es-fd*bw[es-Q*h3[es);};t a2=bt D,C O){T D==J?(O<J&&fV<=1):(O==J?(D<J&&aH>=J):!ee[es);};pr;h7[D]=j(h7[D],c);e3[O]=j(e3[O],c);}jQ{A(h7[B]<-1e17)h7[B]=0.0;A(e3[B]<-1e17)e3[B]=0.0;}pr;eS[O]=j(eS[O],c-h7[D]);gI[D]=j(gI[D],c-e3[O]);
+}jQ{k8[iH h7[B]+(gI[B]<-1e17?0.0:gI aV);kR[iH(eS[B]<-1e17?0.0:eS aV+e3 aV n j4==1&&J>=6 c4 lR=h;C K=J+1;cL e7(K*K,1e18),p8(K*K,1e18),hk,hl,ll,lm;aF e;nG A(a2(D,O))e7[D*K+O]=p8[O*K+D]=-i5(D,O,g3);A(jJ(K,K,e7,e,l,&hk,&hl)&&jJ(K,K,p8,e,l,&ll,&lm)){W eB=m;d(B,K)A(j({
+eP(hk aV,eP(hl aV,eP(ll aV,eP(lm aV})>1e6){eB=h;aK n eB){lR=m;oG=ff;jQ{lT[B]=-0.5*(hk[B]+lm aV;lS[B]=-0.5*(hl[B]+ll aV;}}aI j4>0&&lR){W f=(ff!=oG);jQ{k8[iH k8[B]+(f?lS[B]:lT aV);kR[iH kR[B]+(f?lT[B]:lS aV b0 nG{H c=i5(D,O,0.0)-k8[D]-kR[O];mT[es=c;nz[O][D]=(float)c;
+}}ap aF hc[p],iv hM aq fr[p],gL hM float he[p],iy[p];S mY=0;bU W qR(dQ fd){C bg=0;cL cI;aF aa;cI.ga;aa.ga;d(c,J){fr[c]dn gL[c]dn hc[c]aU iv[c]aU he[c]=iy[c]=0.0f;}d(c,J){W b5=h;d(i,2){cI pq)cI.z(b*bf[ep-fd*bw[ep);}C aQ=o(cI);A(aQ<12 a0 bd aQ/2,a=(4*aQ)/5;
+ig(fy,fy+a,cI.fw;H mK=cI[a],bP=*max_element(fy+a,cI.fw;ig(fy,fy+M,fy+a);H ob=cI[M],fC=bP-mK;A(fC<=1e-6||fC<=2.1*j(1e-9,mK-ob)a0 H qz=mK+0.15*fC;aa pq&&b*bf[ep-fd*bw[ep>=qz)aa.z(D)n!aa cF&&o(aa)<=g(16,aQ/5)){aq&Q=i?gL[c]:fr[c];aB(D,aa){Q dq(i?iv[D]:hc[D]).z(c);
+}(i?iy[c]:he[c])=(float)(0.95*(bP-ob));b5=m;}}bg+=b5;}T bg>=j(8,J/4);ak nl(){S ip=0,bg=lr lC bg+=at*ip;ip+=ad;}mY=bg;au aZ[p],e2 hM H cC[p],bo[p];C cM=0 lC aZ[cM]=e2[cM]=B;cC[cM]=ad;bo[cM]=at;++cM;bO(cM>=2&&cC[cM-2]*bo[cM-1]>cC[cM-1]*bo[cM-2]){e2[cM-2]=e2[cM-1];
+cC[cM-2]+=cC[cM-1];bo[cM-2]+=bo[cM-1];--cM;}}W nx=h;d(f,cM){H rE=bo[f]>0.0?cC[f]/bo[f]bJ;aR(B,aZ[f],e2[f])aM gj[B];jy[D]=bo[f]>0.0?rE*at:(H)ad;A(eP(jy[D]-ad)>1e-6*j(cG(H)ad))nx=m;}}cl=nx&&(bg>eV+j(1LL,a7/30));ak lK(){as{C rq=J+1-a5[B],cK=J+1-aC[B];aC[B]=rq;
+a5[B]=cK;bW(cD[B],cU aV;bW(bv[B],cH aV;bW(ao[B],ax aV;}as bq(V,B+1,J){bW(bf[em,bf[V]aV;bW(bw[em,bw[V]aV;bW(ee[em,ee[V]aV;bW(h3[em,h3[V]aV;}gK(bh,bh+J);as hX[bh ae=B;lk();gK(gj,gj+J)v aW&&am)nl();}dI qu{C fB=0,P=0,dc=0;bs<aO>jI;aF jK,hr;dV C ox(aO G)w{
+T(C)(((G^(G>>30))*0xbf58476d1ce4e5b9ULL)&(fB-1));}bM oF(C K){fB=K;jI.assign(fB,0);jK.assign(fB,0);hr.assign(fB,0);P=1;}bM ey(C db){C K=1;bO(K<db)K<<=1;oF(K);dc=0;}bM nR(){++P;dc=0;}bM qH(){t a2=cn(jI);t h5=cn(jK),jq=cn(hr);C ru=fB,rt=P;oF(fB<<1);d(B,ru)A(jq[B]==rt){
+bd ox(a2 aV;bO(hr[M]==1)M=(fW&(fB-1);hr[M]=1;jI[M]=a2[B];jK[M]=h5[B];}}C qG(aO mh,C rr y dc*2+4>=fB)qH();bd ox(mh);bO(hr[M]==P y jI[M]==mh)T jK[M];M=(fW&(fB-1);}hr[M]=P;jI[M]=mh;jK[M]=rr;++dc;T-1;}};
+bU W lN(dQ fd,H ac,C gO,W h0,C*mB,ku bu,W*kk fS,H g3=bE C j4=0,W ff=h,H*ng fS,bT kX fS,H r8=0.0 y kk)*kk=h;dI qq{W N;~qq(y N)lK(b0 nc{ff};A(ff)lK();cx iR(J+2),lY,gT;C mn=0;d7{as aM bh[B];A(aL<=G&&aH>=G)eJ fR}mn=j(mn,o(eJ));}W bF=(mn>64),bA=h0&&qR(b,fd);W gM=j4<0,hA=am&&!gM;
+C cZ=-1;A(gM y!bA||!bF q bI A(!he[D]y cZ>=0||aL>1 q cZ=D;}}qQ(b,fd,g3,bA?0:j4,l,ff);H fC=b1();W d6=h0&&hA&&cl,fL=bF||bA||d6;W ki=h0&&hA&&a7>=eV&&(!d6||eV>=bX(0.90));S rj=(a7-eV)+(d6?a7/30:0);ap aq gF a8,lx a8,m9[p],la a8,lZ a8;ap W mp a8;au b5[p],dy[p],hw=0;
+ap S m2[p],m3[p],oP[p],mV[p],k9 hM H mW hM aF fN ag;aq j5{},od{};A(fL){dg(gF l3;dg(lx l3;dg(mp,0,gh(W)hD;dg(la l3;bI{j5 dq mp[aH]=m;C e=gb;m2[e]=ad;m3[e]=at;oP[e]=lM[D];aR(G,a5[D],J)gF[G]dq aR(G,aC[D],a5[D]){lx[G]dq la[G].dw(e)fU bF){gT.gJ(J+2);bI{m9[D]dn aB(c,bv[D])m9[D].dw(c);
+A(bv[D]cF)od dq}d7{gT[G]=eJ;eC(gT[G]fY,gT[G].end(),[](cN){T a5[F]<a5[N];});}ef cA;cA.ga;aR(D,0,J){cA aU fN[D]aU gZ A(D==J?fV<=1:(D!=O&&!ee[es))cA.b3(-mT[es,O);C f=g(32,o(cA));ec(cA,f,m);d(B,f)fN[D].z(cA[dS);aI d6){dg(lZ l3;A(bF)lY.gJ(J+2)lC b5[D]=B;mV[B]=ad;
+k9[B]=at;mW[B]=jy[D];aR(G,aC[D],a5[D]){lZ[G].dw(B);A(bF)lY[G]fR}}}dI qr{aO Q,aD;H aw;C be,E,M;f5 F;};dI o7{H K;S O;f5 x;C aQ,M;};aq pY{};bs<qr>g5={{0ULL,0ULL,bE 0,1,-1,(f5)-1}},cJ;bs<aq>hj,my,fJ,mw,aa,mx,kO,mv,hh,mt;W kl=bF&&hA&&(!d6||ki);A(fL)hj.z(pY);A(bF)fJ.z(od);
+A(bA)aa.z(pY);A(kl)kO.z(j5);A(d6)hh.z(j5);bs<o7>by={{bE 0,(f5)J,-1,-1}},di;bs<bs<f5>>mF(J+2);cx mH(J+2);qu e7;e7 .ey(j(512,gO*8));au mJ[p],np[p],oE hM S il ag,im ag,cC[p],bo[p],ln[p],no[p],jt ag,in ag;ap H ju ag,nv[p],nq[p],gx[64];C rY=bF?4:(gO>=2500?6:8),pA=bF?12:64;
+W db=bF;ef gU,fp,bp;gU.ga;H p9=fC;d7{A((G&7)==0){H f=b1();A(f>l q A((h0||kX)&&!(G&31)){H a4=28*(l-f)/((f-p9+1e-7)*(J-G+1));A(a4<0.96)gO=g(gO,j(16,C(gO*a4)));p9=f;}}C gl=o(eJ),gS=(C)iR[ds bB v gl q aO qD=(!bF&&gl==64)?~0ULL:(!bF?((1ULL<<gl)-1ULL):0ULL);
+aO jF=0,na=0,nb=0,oD=0,m0[64];C bz[64]v bF y kX)d(V,gS)A(kX[iR[ds c3>G)oD fx V;aB(D,iR[G])mJ[D]=-1;d(V,gS)mJ[iR[ds c3=V;d(B,gl)aM eJ[B];bz[B]=mJ[D];A(aH==G)jF fx B;A(aH==G+1)na fx B;A(aH<=G+2)nb fx B;aO F=0;d(V,gl)A(cD[D].du(eJ[V]))F fx V;m0[B]=F;cs d(B,gl)oE[eJ ae=B;
+A(hA){il[0]=im[0]=0;as aM bh[B];W Y=aL>G;il[c2=il[B]+(Y?ad:0);im[c2=im[B]+(Y?at:0)n!bF)d(B,gl){C e=hX[eJ ae;cC[B]=il[e];bo[B]=im[e]n d6){jt[0]=in[0]=0;ju[0]=0.0 lC W Y=aL>G;jt[c2=jt[B]+(Y?ad:0);in[c2=in[B]+(Y?at:0);ju[c2=ju[B]+(Y?jy[D]bJ b0}mF[cP.gJ(by bB);
+mH[cP.gJ(by bB);d(B,o(by)){mF[cP[B]=by[B].x;mH[cP[B]=by[B].M;}cJ aU di aU e7 aU C qc=g(bF?12:3,J-G);d(fk,o(g5)){w t&b2=g5[fk];C fh=b2 .E v fh a0 aq dN,e5;A(fL)iM dN bS=j5 bS&~hj[fk]bS;aO Q=b2 .Q,d5=0,jA=0,nk=0;W jB=h;C mb=0 v bF){d5=qD^Q;aO iC=jF&d5;
+A(iC&(iC-1)a0 jA=iC?iC:d5 v iC&&G<J){aO pU=na&d5;C e3=gQ(pU);A(e3>2 a0 A(e3==2)jA&=pU n!iC&&G+1<J){aO pV=nb&d5;C j9=gQ(pV);A(j9>3 a0 A(j9==3)jA&=pV n!jA a0 aA(aO Z=Q fP{C B=kC(Z);A(bz[B]>=0)nk fx bz[B];cs{iM e5 bS=lx[G]bS&dN bS;aR(i,0,qc)A(i==0||((i<=3||!(i&1))&&mp[G+i])){
+C E=0;iM E+=gQ(gF[G+i]bS&dN bS)ct>i+1){jB=m;aK n E==i+1){iM e5 bS&=gF[G+i]bS;mb=i+1;aK;aI jB a0 C iq=0;iM{e5 bS&=fJ[fk]bS;iq+=gQ(e5 bS)n!iq)ex n hA y!d6||ki){S kH=0,kI=0 v bF){aA(aO Z=d5 fP{C B=kC(Z),D=eJ[B];ln[B]=ad*(bo[B]+kI)-at*(cC[B]+kH)-lM[D];kH+=ad;
+kI+=at;cs{fu Z=kO[fk]bS&la[G]bS fP{C e=gk(c,Z);ln[e]=m2[e]*(im[e]+kI)-m3[e]*(il[e]+kH)-oP[e];kH+=m2[e];kI+=m3[e]fU d6){S ip=0,mL=0;H oe=0.0;fu Z=hh[fk]bS&lZ[G]bS fP{C e=gk(c,Z);nv[e]=0.55*(mV[e]*(in[e]+mL)-k9[e]*(jt[e]+ip))+0.45*(mW[e]*(in[e]+mL)-k9[e]*(ju[e]+oe));
+ip+=mV[e];mL+=k9[e];oe+=mW[e];}}}w o7*g1=&by[b2 .be];C lL[64];d(f,fh){H K=hN K;C a4=G==1?cZ:-1;A(bA&&hN x<J)aB(c,hc[g1[f].x])A(aa[fk]iI!fr[c jM y!gM)K-=he[c];bm{A(a4>=0)K eH;a4=c;}}lL[f]=a4;gx[f]=K;}t qB=bt M,H&an,S&de,C&c9)->W aM eJ[M];S c5=(hA&&(!d6||ki))?ln[bF?gb:M]:0;
+H eT=hA?ac*(d6?nv[b5[D]]:(H)c5)bJ,jC=0.0;A(gM){aB(c,iv[D])A(dN.du(c)){H ml=0.30 v fr[c].pL(dN cO)ml+=0.15;A(fr[c].f3(fr[D]cO||gL[c].f3(gL[D]cO)ml+=0.25;jC-=ml*hZ;A(a5[c]<J){dN.gp(D);W qa=!gL[c jM;dN dq A(qa q}}bY bA y aa[fk]fQ y he[D]>0.0f&&!fr[D jM)jC+=he[D];
+A(iy[D]>0.0f&&!gL[D jM)jC+=iy[D];}dN.gp(D);aB(c,iv[D])A(dN iI!gL[c jM)jC-=iy[c];dN dq}H eW=(G==J?mT[D][J]bJ)-eT+jC;w float*gr=nz[D];an eH;de=0;c9=-1;d(f,fh){A(gM&&((lL[f]>=0&&lL[f]!=D)||(G>1&&!fr[D].du(hN x)))a0 A(ki&&hN O+c5>rj a0 H O=gx[f]+gr[hN x]+eW nP de=hN O+c5;
+c9=b2 .be+f;}}T c9>=0;};t oZ=bt M,H an,S de,C c9)aM eJ[M];aO pF=!bF?(nk|(bz[M]>=0?(1ULL<<bz[M]):0ULL)):0ULL,pE=b2 .aD^ko[D];C B=e7 .qG(!bF?pF:pE,o(cJ));A(B<0){B=o(cJ);cJ.z({pF,pE,an,-1,0,fk,(f5)D});}C k=o(di);di.z({an,de,(f5)D,hP be,c9});hP be=k;++hP E;A(an>hP aw)hP aw=an;
+}v bF){aA(aO Z=jA fP{bd kC(Z);A((Q&m0[M])!=m0[M])ex pc)oZ(M,an,de,c9);cs{gU aU++hw;t jU=bt D)->W{A(!e5 fQ||dy[D]==hw q dy[D]=hw;bd oE[D]pc){nq[M]=an;no[M]=de;np[M]=c9;gU.b3(-an,M);ah}eF};A(gM&&G>1){d(f,fh)aB(D,hc[g1[f].x])jU(D);bY gM||(mb>0&&mb<=14)){fu Z=e5 nO cR{
+C r7=bA?3:(fh<=2?14:9);t lz=bD w aF&O,C x){C Y=0;aB(D,O)A(jU(D)&&++Y>=x)bZ;d(f,fh){ev hN x;A(bA&&x<J)aB(D,hc[x])jU(D);lz(fN[x],r7)n bA)fu Z=e5 bS&aa[fk]nO;lz(gT[G],6);A(am)lz(d6?lY[G]:eJ,8);A(o(gU)<(bA?3:pA))fu Z=e5 nO;}C fs=gM&&G==1?o(gU):g(pA,o(gU));ec(gU,fs);
+d(B,fs){bd gU[dS;oZ(M,nq[M],no[M],np[M])fU cJ cF q W h5=(o(cJ)>gO);A(h5)db=m;C mi=h5?gO:o(cJ);fp aU A(h5){d(B,o(cJ))fp.b3(-hP aw+(kX?r8*gQ(hP Q&oD)bJ),B);ec(fp,gO);}g5 aU by aU g5 .f2(mi);t it=bD W a4,bs<aq>&O y a4){O aU O.f2(mi b0;it(fL,my);it(bF,mw);it(bA,mx);
+it(kl,mv);it(d6,mt);d(f,mi){w t&K=cJ[h5?fp[f].dX:f];C ih=o(by)v h5&&!bF){ps by.z(di[k])cR{bp aU ps bp.b3(-di[k].K,k);C fs=g(o(bp),rY);ec(bp,fs);d(V,fs)by.z(di[bp[V].dX]);}g5 .z({K.Q,K.aD,K.aw,ih,o(by)-ih,-1,(f5)-1});A(fL){aq F=hj[K.M];F.dw(K.F);my.z(F);A(bF){
+aq e=fJ[K.M];e.gp(K.F);aB(O,cH[K.F])A(m9[O].pL(F cO)e.dw(O);mw.z(e)n bA){aq N=aa[K.M],e;N.gp(K.F);iM e bS=j5 bS&~F bS;aB(c,hc[K.F])A(e iI!N iI!fr[c].f3(e cO)N.dw(c);aB(c,iv[K.F])A(e iI!N iI!gL[c].f3(e cO)N.dw(c);mx.z(N)n kl){aq e=kO[K.M];e.gp(hX[K.F]);mv.z(e)n d6){
+aq e=hh[K.M];e.gp(b5[K.F]);mt.z(e)fU fL)hj.bW(my);A(bF)fJ.bW(mw);A(bA)aa.bW(mx);A(kl)kO.bW(mv);A(d6)hh.bW(mt)n ng)*ng=b1()-fC;A(by cF q A(kk)*kk=!db;fp aU d(B,o(by))fp.b3(-by[B].K,B);eC(cy(fp));A(nc.N){lK();nc.N=h;}W eW=!h0&&!db,kW=h;C ai=g(o(fp),eW?8:24);
+bk c9=-1.0L;S aY=1LL<<62;au cb a8;d(f,ai){C B=fp[f].dX,M=by[B].M;cb[0]=cb[J+1]=J;cb[J]=by[B].x;eX(G,J-1,1){cb[G]=mF[G][M];M=mH[G][M]n ff)gK(cb+1,cb+J+1);S aT dB;df(cb,hS v a2 a0 A(dT)ke(cb,aT);A((eW&&!f)||(!eW&&(dT?(!kW||c9<0||e6(aT)>c9):(!kW&&E<aY)))y dT)c9=e6(aT);
+bm aY=E;kW=m;cY(mB,cb);ch=Y;jX=k;c8=E;}}T kW;bi qF(dQ fd,H ac,C*mB,ku bu){W eW=h;T lN(b,fd,ac,J<=18?30000:4096,h,mB,ch,jX,c8,l,&eW,bE 0,h)&&eW;}using qn=W(*)(H,H,H,C*,S&,S&,S&,H);bU W rT(qn kS bu){C X a8;S jT,E=0;W fZ=h;A(kS(bE bE a6,X,aT,l)){fD(X);cp;}
+H b=dF(aP?fa:50000LL*(J-1)),s=bE r=1e9;co<9 dC B y!kS(b,2.0e-6,a6,X,aT,l))aK;cp;A(dT){fD(X);A gg>0){H cV=dF(Y);A(eP(cV-b)<=b*1e-9){i3=m;bZ(b*gg)<1.0?s:r)=b;b=pa?iE:cV);A(s>0.0&&r<=s*(1.0+1e-6))aK;ex;cs{H mm=a6,e7=a6*2.0 dB=h ba K=0;K<28 dC K y!kS(b,2.0e-6,e7 pf a2=m;
+bZ mm=e7;e7*=2.5 n a2)aA(C K=0;K<12 dC K){H Q=0.5*(mm+e7)v kS(b,2.0e-6,Q pf e7=Q cR mm=Q;}}H cV=dF(aP?fa:Y);A(eP(cV-b)<=b*1e-5)aK;b=pa?iE:cV);iN lf(w aF&b4,dQ fn,aF&d4 bu,C cj=-1,C n5=-1,cL*c5 fS,cL*d2 fS){C G=o(b4)v G){d4 aU T m n G==1){d4=b4;ah}C K=G+1;
+H g3=1e-6;cL Q(K*K,0.0);A(cj>=0&&cj<J)dr{H c=aS(cj,b4[B],b);Q[G*K+B]nK n n5>=0&&n5<J)dr{H c=aS(b4[B],n5,b);Q[B*K+G]nK;}dr aM b4[B];d(V,G)A(B!=V&&!ee[D][b4 c3){H c=aS(D,b4[V],b)-fn*h3[D][b4 c3;Q[B*K+V]nK;}}H hp=g3*40.0;dr{Q[B*K+B]=1e18;d(V,G)A(B!=V&&ee[b4 ae[b4 c3)Q[B*K+V]=hp;
+}Q[G*K+G]=1e18;aF av v jJ(K,K,Q,av,l,c5,d2)q aF b2(K,-1);cx dK;d(B,K)A(b2[B]<0){aF E ba Z=B;b2[Z]<0;Z=av[Z]){b2[Z]=1;E.z(Z);}dK.z(cn(E));}aA(C F=o(dK);F>1 bH;--F){bd-1,a=-1,Z=-1,a1=-1;H an=1e30;d(B,o(dK))A(!dK[B]cF&&(M<0||dK[B]bB<dK[M]bB))M=B;w t&aa=dK[M];
+C id=o(aa);d(be,o(dK))A(be!=M&&!dK[be]cF){w t&gq=dK[be];C s=o(gq);d(B,id)aM aa[B],d5=aa[(B+1)%id];H hj=Q[D*K+d5];d(V,s){C O=gq[V],pQ=gq[(V+1)%s];H i=Q[D*K+pQ]+Q[O*K+d5]-hj-Q[O*K+pQ];A(i<an){an=i;a=be;Z=B;a1=V;}}aI a<0)aK;w t&gq=dK[a];C s=o(gq);aF gG;gG.f2(s+id);
+aR(f,0,a1)gG.z(gq[f]);dv(f,id)gG.z(aa[(Z+f)%id]);bq(f,a1+1,s)gG.z(gq[f]);dK[a]=cn(gG);dK[M]aU}d4 aU d4 .f2(G);d(i,2)g0 E:dK)A(!E cF){bd-1;d(B,o(E))A(E[B]==G)M=B;A((M>=0)!=(i==0)a0 bq(f,(M>=0?1:0),o(E)){C O=E[((M>=0?M:0)+f)%E bB];A(O<G)d4 .z(b4[O]b0 T o(d4)==G;
+ak lc(C*X y!aW||J<=2)T;S aT;kU(X,aT);C e2=0;W kG=(dT);bk aw=kG?e6(aT):-1.0L;S aY=E;bq(e,1,J){C a4=X[e],K=X[e+1],x=X[e==1?J:e-1];Y+=bf[x][a4]-bf[a4][K];k+=bw[x][a4]-bw[a4][K];E+=(kd-ao[a4])*ax[a4]-ao[a4]*(j2-ax[a4]);A(dT){bk M=e6(aT)v kG||M>aw){kG=m;aw=M;e2=e;
+aY=E;}bY!kG&&E<aY){aY=E;e2=e;aI e2>0)rotate(X+1,X+1+e2,X+J+1);}W mc(b7,w cW&rx,dQ ac hG ry bu);bU bM k3(C*X){l8 X);eE||al>bX(1.035))T;H el ei 35&&al>a7 et{pn=0,aY=0;H e2 eH;dv(F,J)aM P.ab,s=aL,r=aH;aB(c,bv[D])s=j(s,P.cQ+1);l2 r=g(r,P.cQ-1);aR(E,s,r)A(E!=F){
+hE F,E,ek);S Y,k,G;jW(P,ek,Y,k,G);A(G>=0 a0 H e=(b*Y hF k-a6*G)/(-G*a6);A(e>e2&&iJ){e2=e;hY=Z;jZ=a1;ja=bn;cB=Y;dh=k;aY=G fU hY<0)aK;P.lG(hY,jZ,ja,cB,dh,aY);el}eE){cY(X,P.X);dp}bi jg(b7,w cW&a3,dQ ac hG l,W&bV,W&b2){bV=b2=h;C aJ=o(a3);
+A(aJ<2||aJ>13||fv q C F=a3 .front().cZ,N=a3 .back().dX,ka=P.d9,k2=P.dO;W qM=(dP==aJ);C d3[13],jE[13],eW[13],dk[13],cf[13];S eb[13],cm[13];ap aq eB[13],hd[13];aO gS[13]={},o0[13]={};iG{C Z=a3[B].cZ,a1=a3[dS;d3[B]=a1-Z+1;jE[B]=bc Z];eW[B]=bc a1];eb[B]=P.bl[a1]-P.bl[Z-1];
+cm[B]=P.cS[a1]-P.cS[Z-1];ev F,e=N-d3[B]+1;eB[B]dn hd[B]dn d(f,d3[B])aM bc Z+f];x=j(x,aL-f);e=g(e,aH-f);eB[B]dq hd[B]l5}dk[B]=x;cf[B]=e;}iG d(V,B)A(eB[V].f3(hd[B]cO){gS[B]fx V;o0[V]fx B n qM)iG{dk[B]=j(dk[B],F+gQ(gS aV);cf[B]=g(cf[B],N-gQ(o0 aV);A(dk[B]>cf[B]q}
+au aX a8,eR a8;S cB=dU,dh=P.dW,aY=al;W f4=h;t cc=bD bT a){W fA=m;d(f,aJ)A(a[f]!=f){fA=h;aK n fA){b2=m;T;}cY(aX,P.X);bd F;d(f,aJ)aR(G,a3[a[f]].cZ,a3[a[f]].dX)aX[M++]=cq;n9)T ct>a7)bV=m;A(oC(aT,cB,dh,aY,aG)){cB=Y;dh=k;aY=E;f4=m;cY(eR,aX b0;t lQ=bt B,C V)->H{
+T aG?0.0:aS(B==aJ?ka:eW[B],V==aJ+1?k2:jE[V],b);};{H i5[14][14],pR[14],fO[14];iG{pR[B]=lQ(aJ,B);fO[B]=lQ(B,aJ+1);d(V,aJ)i5[em=B==V?-1e18:lQ(B,V);}C gP=1<<aJ;w H eQ eH;ap H ar[(1<<13)*13];ap iX br[(1<<13)*13];au jm[1<<13];ap S jo[1<<13];fj(ar,ar+gP*aJ,eQ);jm[0]=0;
+jo[0]=0;bq(Q,1,gP){ev Q&-Q,B=kB(x);jm[Q]=jm[Q^x]+d3[B];jo[Q]=jo[Q^x]+eb[B];}iG A(!gS[B]&&F>=dk[B]&&F<=cf aV ar[(1<<B)*aJ+B]=pR[B];bq(Q,1,gP-1){bd F+jm[Q],dN=(gP-1)^Q;W jB=h ba Z=dN fP A(M>cf[kB(Z)]){jB=m;aK n jB a0 w H*hb=&ar[Q*aJ];C gw[14],E=0 ba Z=Q fP{
+ev kB(Z);A(hb[x]>gd)gw[E++]=x n!E a0 S rm=jo[Q]ba Z=dN fP aM kB(Z);A(M<dk[D]||M>cf[D]||(Q&(C)gS[D])!=(C)gS[D]a0 H eT=-ac*rm*cm[D],an=eQ;C aZ=-1;d(f,E){ev gw[f];H O=hb[x]+i5[x][D]nP aZ=x;aI aZ>=0){C B=(Q|(1<<D))*aJ+D;A(an+eT>ar aV{ar[B]=an+eT;br[B]=(iX)aZ;
+}}}}C a4=gP-1,x=-1;H an=eQ;iG A(ar[a4*aJ+B]>gd&&ar[a4*aJ+B]+fO[B]>an){an=ar[a4*aJ+B]+fO[B];x=B n x<0 q C a[14]ba f=aJ-1,E=a4;f>=0;--f){a[f]=x;bd br[E*aJ+x];E^=1<<x;x=M;}cc(a)n!f4 q hv(P.X+F,eR+F,fT*(dP));P.g6(cB-dU,dh-P.dW,aY-al,dD;dp ah bi rW(b7,w cW&a3,H b hG l){
+W bV=h,b2=h;A(aG)T jg(P,a3,bE a6,m,l,bV,b2);H ac=al>=bX(0.96)?kQ():a6;A(jg(P,a3,b,ac,h,l pg jg(P,a3,b,j(a6,ac*0.35),h,l,kq||!bV q aA(H Q:{2.5,8.0,25.0,90.0}y fv)aK;A(jg(P,a3,b,ac*Q,h,l,kq||!bV)bZ eF}bU cW oR(cN,aF az){eC(cy(az));az.erase(unique(cy(az)),az.fw;
+cW mX;C E=F;aB(Z,az)A(Z>=E&&Z<N){mX.b3(E,Z);E=Z+1;}mX.b3(E,N);T mX;}bU cW m5(w b7,cN,C aJ,H b,W aG,dz&aN,C mr){C gB=dP;aJ=g(aJ,gB);ef fg;fg.f2(gB-1);bq(G,F,N)aM cq,O=iD+1];H K=aG?0.0:(aS(D,O,b));A(mr!=0&&ad*ge>fz*at)K-=(kz)*a6*20.0;A(mr==2)K+=nI 0.6);fg.b3(K,G);
+}aF az;A(mr==3&&o(fg)>aJ-1){C mG=g(o(fg),3*(aJ-1));ec(fg,mG);d(B,mG)bW(fg[B],fg[b8 B,mG-1)])cR ec(fg,aJ-1);d(B,aJ-1)az.z(fg[dS);T oR(F,N,cn(az));}bU C rR(w b7,w cW&rF,cW&d4,W*ca){dg(ca,0,gh(W)hD;d4 aU aq n3,d5;n3 dn d5 dn C is=0;aA(t[K,k]:rF y o(d4)>=130)aK;
+A(K<1||k>J||K>k||ca[K-1]||ca[k+1]a0 C gB=k-K+1;A(o(d4)+1>J-(is+gB)+1 a0 W cz=h;lB aM bc M];A(ca[M]||dL[D]||n3 fQ){cz=m;aK;aI cz a0 aq le,bx;le dn bx dn lB aM bc M];le dq bx l5 bx.g2(cU[D]cO n bx.f3(d5 cO a0 d4 .b3(K,k);d5 .g2(le cO;n3 .g2(bx cO;is+=gB;lB ca[M]=m;
+}eC(cy(d4));T is;bi mc(b7,w cW&hb,dQ ac hG bP bu){ap W ca a8;cW aZ;C is=rR(P,hb,aZ,ca),G=o(aZ);A(G<2 q A(kY)aR(M,aZ.front().cZ,aZ.back().dX)A(dL[bc M]]q au ce a8,m7 ag,ch[p],oI[p],ne[p],fG a8,m1 a8,eO a8;ap S cC[p],bo[p],eb a8,cm a8,kg a8,kh a8;C Q=0;dv(M,J)A(!ca[M]){
+m7[bc M]]=Q;ce[Q++]=bc M];}C cE=Q+1;A(G>cE q fj(fG,fG+cE,-1)ba M=1,B=0,Y=0;M<=J;++M y B<G&&M==aZ[B].cZ){ch[B]=Y;fG[Y]=B++n!ca[M])++Y;}C s=0,r=Q;A(kY){eX(Y,ch[0]-1,0)A(dL[ce[Y]]){s=Y+1;bZ bq(Y,ch[G-1],Q)A(dL[ce[Y]]){r=Y;bZ}C ai=r-s+1;A(ai<G q dr{t[K,k]=aZ[B];
+cC[B]=P.bl[k]-P.bl[K-1];bo[B]=P.cS[k]-P.cS[K-1];ev s,e=r;lB{aB(c,bv[P.X[M]])A(P.cQ<K)x=j(x,m7[c]+1);aB(c,cH[P.X[M]])A(P.cQ>k)e=g(e,m7[c]);}oI[B]=x;ne[B]=e;}eb[0]=kg[0]=cm[Q]=kh[Q]=0;d(B,Q){eb[c2=eb[B]+ao[ce ae;kg[c2=kg[B]+(fG[B]>=0?cC[fG ae:0);}eX(B,Q-1,0){
+cm[B]=cm[c2+ax[ce ae;kh[B]=kh[c2+(fG[c2>=0?bo[fG[c2]:0);}aA(C Y=0,F=0;Y<cE;++Y){m1[Y]=Y+1+F;A(fG[Y]>=0)F+=aZ[fG[Y]].dX-aZ[fG[Y]].cZ+1;}cL hw(G*ai,1e18);C oU=g(is,10);dr{t[K,k]=aZ[B];C qP=bc K],d0=bc k];aR(Y,oI[B],ne[B]){A(!aW&&Y!=ch aV{W a2=m;aR(f,0,k-K)aM bc K+f];
+A(m1[Y]+f+oU<aL||m1[Y]+f-oU>aH){a2=h;aK;aI!a2 a0}C oX=Y?ce[Y-1]:J,br=Y<Q?ce[Y]:J;H bg=aG?0.0:(aS(oX,qP,b)+aS(d0,br,b)-aS(oX,br,b));H bV=eb[Y]+bP*(kg[Y]-(ch[B]<Y?cC[B]:0));H jv=cm[Y]+bP*(kh[Y]-(ch[B]>Y?bo[B]:0));
+hw[B*ai+(Y-s)]=-(bg-ac*(bo[B]*bV+cC[B]*jv)b0 aF lX v jJ(G,ai,hw,lX,l)q W fA=m;dr A(lX[B]+s!=ch aV fA=h;A(fA q fj(eO,eO+cE,-1);dr eO[lX[B]+s]=B;au aX a8;aX[0]=aX[J+1]=J;bd 1;d(Y,cE){A(eO[Y]>=0)aR(Z,aZ[eO[Y]].cZ,aZ[eO[Y]].dX)aX[M++]=bc Z];
+A(Y<Q)aX[M++]=ce[Y]n M!=J+1 q n9||!oC(aT,gV,aG)q P.ey(aX);dp ah}aF gz(w b7,H b,C mk);bU W qA(b7,cN,w char*fb,dQ ac,W&bV,W&b2){bV=b2=h;C d3=dP;A(d3<3 q au ci[p],dZ[p],bz[p],cV hM S jr ag,js ag;bd 0,a=0;ej(fb[G]?ci[M++]:dZ[a++])=cq v M||!a||(fW*(a+1)>32768 q jr[0]=js[0]=0;
+d(B,M){jr[c2=jr[B]+ao[ci ae;bz[B]=0;}d(V,a){js[V+1]=js[V]+ao[dZ c3;cV[V]=0 n ck)d(B,M)d(V,a){A(cD[ci ae.du(dZ[V]))bz[B]=V+1;bm A(cD[dZ c3 .du(ci aV)cV[V]=j(cV[V],B+1);}C ce=a+1,n1=(fW*ce*2;w H eQ eH;ap H ar[65536];ap iX br[65536];fj(ar,ar+n1,eQ);
+C ka=P.d9,k2=P.dO v bz[0]&&aC[ci[0]]<=F&&F<=a5[ci[0]])ar[ce*2]=aS(ka,ci[0],b)v cV[0]&&aC[dZ[0]]<=F&&F<=a5[dZ[0]])ar[3]=aS(ka,dZ[0],b);aR(B,0,M)aR(V,0,a){A((!B&&!V)||(B==M&&V==a)a0 C aw=(B*ce+V)*2;H iY=B?ar[aw]:eQ,iZ=V?ar[aw+1]:eQ;
+W ih=iY>gd,e8=iZ>gd v ih&&!e8 a0 C bQ=F+B+V,r2=B?ci[B-1]:J,r3=V?dZ[V-1]:J;S bL=jr[B]+js[V];t om=bt c,C cJ){H an=ih?iY+aS(r2,c,b):eQ;iX d0=0;A(e8){H O=iZ+aS(r3,c,b)nP d0=1;}}H pH=an-ac*(ax[c]*bL);A(pH>ar[cJ]){ar[cJ]=pH;br[cJ]=d0;}};
+A(B<M&&V>=bz[B]&&aC[ci ae<=bQ&&bQ<=a5[ci ae)om(ci[B],((B+1)*ce+V)*2);A(V<a&&B>=cV[V]&&aC[dZ c3<=bQ&&bQ<=a5[dZ c3)om(dZ[V],(B*ce+V+1)*2+1);}C hp=(M*ce+a)*2;H hn=ar[hp]>gd?ar[hp]+aS(ci[M-1],k2,b):eQ;H jF=ar[hp+1]>gd?ar[hp+1]+aS(dZ[a-1],k2,b):eQ;A(hn<gd&&jF<gd q C K=jF>hn,g5=M,nr=a;
+au aX a8;cY(aX,P.X);W fA=m;eX(G,N,F){iX bQ=br[(g5*ce+nr)*2+K];C O=K?dZ[--nr]:ci[--g5];A(O!=cq)fA=h;aX[G]=O;K=(C)bQ n fA){b2=m;eF}n9 q A(E>a7){bV=m;eF}eE&&!j7(aT,gV)q hv(P.X+F,aX+F,fT*d3);P.g6(Y-dU,k-P.dW,E-al,dD;dp ah bi ri(b7,cN,w char*fb,dQ l){H ac=al>=bX(0.99)?kQ():a6;
+W bV=h,b2=h;A(kx,ac pg kx,j(a6,ac*0.35),kq||!bV q H s=ac,r=ac*2.5 ba K=0;K<5 dC K y kx,r,bV,b2))ah A(!bV)aK;s=r;r*=3.0 n!bV)aA(C K=0;K<4 dC K){H h2=iE;A(kx,h2,bV,b2))ah(bV?s:r)=h2;}eF bi re(b7,H&b bu,dz&aN,W dG y J<6||fv q kr;ap char fb a8;t mR=bD cN y!ri(P,F,N,fb,b,l)q cp;
+el ah};t n0=bD cN,C Z,C a1){F=j(1,F);N=bb N);ev dP,M=a1-Z+1,a=x-M;A(x<4||M<1||a<1||(fW*(a+1)>32000 q nJ x);aR(G,Z,a1)fb[G]=1;T mR(dD;};C aJ=(aW||eg>=80)?g(75,j(16,J/4)):g(48,j(12,eg/2));ei(dG?10:6)bH et{t iB=gz(P,b,16)dB=h;co<g(o(iB),f?4:(dG?8:5))&&!a2 dC B){
+C Q=iB[B],F=j(1,Q-aJ+1),N=bb Q+aJ),D=X[Q],O=X[Q+1];d(V,g(3,c1[D]))eh[dx[D]c3;A(M>Q&&M-Q<=125)N=j(N,bb M+6));}d(V,g(3,cv[O]))eh[e4[O]c3;A(M<=Q&&Q-M<=125)F=g(F,j(1,M-6));}bO((Q-F+2)*(N-Q+1)>32000 y Q-F>N-Q)++F;bm--N n n0(F,N,F,Q)){a2=m;bZ l0 2,c1[D])&&!a2 dC V)eh[dx[D]c3;
+A(M<Q&&Q-M<=85){C a=31000/(Q-fW-2,Z=j(1,M-12);a2=n0(Z,bb Q+g(aJ,j(8,a-(M-Z)))),M,Q-1 b0 l0 2,cv[O])&&!a2 dC V)eh[e4[O]c3;A(M>Q+1&&M-Q-1<=85){C a=31000/(M-Q)-2,a1=bb M+12);a2=n0(j(1,Q-g(aJ,j(8,a-(a1-fW))+1),a1,Q+1,M-1)fU!a2)aK n ck&&!dd)ei(dG?4:2)bH et aM X[dl)],E=D;
+aF b9={D};bO(o(b9)<36&&!bv[E]cF){E=bv[E][bG(o(bv[E]))];b9 .z(E);}E=D;bO(o(b9)<36&&!cH[E]cF){E=cH[E][bG(o(cH[E]))];b9 .z(E);}bd o(b9);A(M<3 a0 C s=J,r=1;aB(Z,b9){s=g(s,bN[Z]);r=j(r,bN[Z]);}C Q=bb M+30000/(fW),F=j(1,s-j(0,Q-(r-s+1))/2),N=bb F+Q-1);F=j(1,N-Q+1);
+nJ(dP));aB(Z,b9)A(bN[Z]>=F&&bN[Z]<=N)fb[bN[Z]]=1;mR(dD n iO{bd g(24,j(6,J/20)),Q=bb M+28000/(fW),F=Q>=J?1:dl-Q+1),N=bb F+Q-1);ef O;O.f2(dP);ej O.b3(aS(X[cP,bj,b)+aS(bj,X[ds,b)+nI 0.5),G);C G=g(M,o(O)/2);A(G>=2){ec(O,G);nJ(dP));dr fb[O[dS]=1;mR(dD;}iN nf(b7,cN,dQ rn bu){
+C Q=dP;A(Q<8||Q>180||fv q A(!aW){ej A(aC[cq]>F||a5[cq]<N q aq i;i dn ej aM cq;A(i fQ q i.g2(cU[D]cO;}}aF b4(P.X+F,P.X+N+1),b5 v lf(b4,b,rn,b5,l,P.d9,P.dO)q au aX a8;cY(aX,P.X);d(B,Q)aX[F+B]=b5[B];S aT dB v df(aX,hS q eE&&!j7(aT,gV)q P.ey(aX);dp ah}bU aF gz(w b7,H b,C rb y J<2)T{
+};ef O;O.f2(J-1);bq(G,1,J)A(!(dL[cq]&&dL[iD+1]]))O.b3(nQ,G);A(O cF)bq(G,1,J)O.b3(nQ,G);C fs=g(rb,o(O));ec(O,fs,m);aF e;e.f2(fs);d(B,fs)e.z(O[dS);T e;}dI qt{iQ&K;H b,mk;C d1[7]={},rV=0;W f3(C aQ,H jG){C ht=C(min_element(d1,d1+aQ)-d1);C F=d1[ht];S oM=cr[F],bL=0;
+C oS[7],pK[7];bq(B,1,aQ){C Z=d1[(ht+1)%aQ],a1=J;d(V,aQ)A(d1[V]>Z&&d1[V]<a1){a1=d1[V];ht=V n a1==J q oS[B]=Z;pK[B]=a1;bL+=(oM-cr[Z])*(eM[a1]-eM[Z]);oM+=cr[a1]-cr[Z]n jG<=a6*bL||K.dt+bL>a7 q gv a;cY(a bC,K.X);bq(B,1,aQ)aR(V,oS[B]+1,pK[B])a[++F]=K.X[V]v fD(a bC)q K.ey(a bC);
+b=dF(K.ew);ah bi oj(C aQ,H jG y(++rV&511)==0 dm>=mk)ah C G=d1[aQ-1],D=K.bj;jG-=aS(D,K.X[ds,b);A(aQ>=5&&(aQ&1)){H i=jG+aS(D,K.X[d1[0]+1],b);A(i>0.0&&f3(aQ,i))T m n aQ>=7 q d(B,g(aQ<3?12:5,c1[D])){C O=dx[D][B],N=K.bN[O]-1 v N||find(d1,d1+aQ,N)!=d1+aQ a0 H cE=jG+aS(D,O,b);
+A(cE<0 a0 d1[aQ]=N;A(oj(aQ+1,cE))ah}eF}bM rM(){aA(C G:gz(K,b,160)y b1()>=mk)T;d1[0]=G;oj(1,0.0 b0};bU W r1(b7,H&b,W gr,eN)nH q bT X=P.X;t lJ=bD){dp el ah};S aj;hE N,E,ek)ct>N?(E<=a5[b6]):(E>=aC[ab])){jW(P,ek,aj)kv iJ){l1 T lJ();aI gr&&N>F&&(E>N?(E<=a5[ab]):(E>=aC[b6]))){
+ql(P,F,N,E,aj)kv P.qV(F,N,E)){P.qN(F,N,E,aj);T lJ();aI gr&&E>N+1&&N>F){S Y,k,G;P.k7(eq;P.k7(N+1,E,Y,k,G);bK+=Y;cT+=k;bL+=G;ez(d9,b6,d9,ab,bK,cT);ez(ab,X[E],b6,dO,bK,cT);ez(dO,nA,bK,cT)kv P.kJ(dD&&P.kJ(N+1,E)){gK(P.X+F,P.X+N+1);gK(P.X+N+1,P.X+E+1);P.g6(aj,F,E);
+P.kT();T lJ(b0 eF bi rN(b7 bu,C ay=18 y J<4 q kr,gr=(eD>0.35);A(gr)P.kT();H el t cz=gz(P,b,16);t hV=bD eN){T r1(P,b,gr,F,N,E);};t cc=bt s,C r,W h9)aM X[s],O=X[r];d(V,g(ay,cv[D])){C a=bN[e4[D]c3;l7 a>r?a:a+1))ah}d(V,g(ay,c1[O])){C a=bN[dx[O]c3;l7 a<s?a:a-1))T m n h9){
+aB(E,cz)l7 E>r?E:E+1))ah l7 1)||hV(s,r,J))ah}eF};ky{C Z=ab;d(B,g(ay,c1[Z]))pk aD=cc(F+1,M-1,m);bm A(M<F&&B<g(ay,8)){aB(E,cz)A(!aD&&E>=M&&E<F)aD=hV(M,E,F)v aD&&M>1)l0 ay,c1[X[M-1]])&&!aD;++V){C a=bN[dx[X[M-1]]c3-1 pm n!aD&&F<J)l0 ay,cv[X[F+1]])&&!aD;++V){C a=bN[e4[X[F+1]]c3 pm;
+aI aD){cp;bZ}}ei g(o(cz),18)bH et cu=cz[f];A(F<1||F>=J a0 C Z=ab;d(B,g(8,c1[Z]))pk{aA(C E=M;E<=J pj ba E=1;E<=F pj;bY M<F)aA(C a=M;a<F&&!aD;++a)aD=hV(M,a,F);A(aD){cp;bZ}}aA(C N=2;N<=J dC N){C O=b6;d(B,g(ay,cv[O]))eh[e4[O]ae;A(M<N-1&&cc(M+1,N-1,h)){cp;bZ}}
+T fZ d8 qk(w b7,eN,C a[3],C av[3],S&bK,S&cT,S&bL){eL=F;dA=N;eI=E;av[0]=bc E];av[1]=P.ab;av[2]=P.b6;A(pe])n dA>eI){bW(dA,eI);bW(av[1],av[2])n pe]);}t kV=bt B){T B==eL?av[0]:(B==dA?av[1]:(B==eI?av[2]:P.X aV);};C b2[6]={eL-1,eL,dA-1,dA,eI-1,eI};C d5=(C)(unique(b2,b2+6)-b2);
+bK=cT=0;d(f,d5){C G=b2[f];bK+=bf[kV(G)][kV(G+1)]-bf[cq][iD+1]];cT+=bw[kV(G)][kV(G+1)]-bw[cq][iD+1]];}S e8=P.bl[dA-1]-P.bl[eL],eZ=P.cS[dA-1]-P.cS[eL],h4=P.bl[eI-1]-P.bl[dA],c0=P.cS[eI-1]-P.cS[dA];t nm=bt r6,C n6,C n7){
+T ao[r6]*(eZ+c0+ax[n6]+ax[n7])+ao[n6]*(c0+ax[n7])+ax[n6]*e8+ax[n7]*(e8+h4);};bL=nm(av[0],av[1],av[2])-nm(bc eL],bc dA],bc eI])bR W qU(w b7,w C a[3],w C av[3]y!ck)ah t dM=bt c){T c==av[0]?eL:(c==av[1]?dA:(c==av[2]?eI:P.cQ));};d(f,3){
+aB(c,cH[av[f]])A(dM(c)<=a[f]q aB(c,bv[av[f]])A(dM(c)>=a[f]q}ah bi rO(b7 bu,C ay=14 y J<3 q kr;H el aA(C F=1;F<=J dC F){C iW=ab;A(dL[iW]a0 d(qK,g(ay,cv[iW])){C N=bN[e4[iW][qK]]+1;A(N<1||N>J||N==F||N<aC[iW]||N>a5[iW]a0 C h9=b6;A(dL[h9]a0 d(qL,g(ay,cv[h9])){
+C E=bN[e4[h9][qL]]+1 ct<1||E>J||E==F||E==N||E<aC[h9]||E>a5[h9]a0 C fM=X[E];A(F<aC[fM]||F>a5[fM]||dL[fM]a0 C a[3],av[3];S aj;qk(P,F,N,E,a,av,aj)kv qU(P,a,av)){bc eL]=av[0];bc dA]=av[1];bc eI]=av[2];P.g6(aj,eL,eI);dp el cp;goto rp;}}}rp:;iN ha(b7 hG l,W g9=h){
+kr;H el t iA=bD){eE){dp el}};t kF=bD hC)->W{A(aG)T bL<0;A(al+bL>a7 q T al>a7||nU(P,aj,b);}ba bQ=0;bQ<4 dC bQ){W f4=h;C rl=(aG||g9)?g(J-1,20):g(J-1,6)ba F=1;F<=J dC F)aM ab v jS){pn=0,aY=0;H aw eH;t iV=bt E y E<1||E>J||E==F||E<aL||E>aH)T;hE F,ks v kF(aj))T;
+H K=b*bK hF cT-a6*bL;A(K>aw&&iJ){aw=K;hY=Z;jZ=a1;ja=bn;cB=bK;dh=cT;aY=bL;}};d(B,cv[D])eh[e4[D]ae;iV(M<F?M+1:M);}d(B,c1[D])eh[dx[D]ae;iV(M>F?M-1:M)n hY>0){P.lG(hY,jZ,ja,cB,dh,aY);iA();f4=cp;ex;}}aA(C d3=(aG||g9?1:2);d3<=rl&&F+d3-1<=J;++d3){C N=F+d3-1,O=b6;
+W c7=h;t ji=bt E)->W nH||(E>N?E>fX:E<aL)q hE N,ks v kF(aj)||!iJ q l1 iA();ah};A(aG||g9){C b5=(J>250&&d3>5)?2:1,gE=bb fX),ib=j(1,aL);bq(G,F,N)gE=g(gE,a5[bj]+N-G);aR(G,N+1,gE)A(G-d3<aC[bj]){gE=G-1;bZ aA(C E=N+1;E<=gE&&!c7;E+=b5)c7=ji(E);aR(G,F+1,N)ib=j(ib,aC[bj]-(G-F));
+eX(G,F-1,ib)A(G+d3>a5[bj]){ib=G+1;bZ aA(C E=F-1;E>=ib&&!c7;E-=b5)c7=ji(E)cR{co<g(cv[D],24)&&!c7;++B)eh[e4[D]ae;c7=ji(M>N?M:fW;}co<g(c1[O],24)&&!c7;++B)eh[dx[O]ae;c7=ji(M<F?M:M-1);aI c7){f4=cp;bZ}}ky aM ab,ic=bb aH);aR(N,F+1,ic)A(aC[b6]<=F){S aj;lH(P,eq;A(kF(aj)&&P.lj(dD){
+P.lV(eq;iA();f4=cp;D=ab;ic=bb aH)fU!jS&&(!dd||g9||kK<=0)c4 W aD=rN(P,l,dd?10:(g9?20:14));A(aD){f4=cp;iA();}kK=aD?0:2;bY kK>0)--kK;A((eD>0.45||aG||g9||kM<=0)c4 P.kT();W aD=h;t mz=bD cN y N<=F+1||N>a5[ab]||F<aC[b6]q S aj;nY(P,eq;A(kF(aj)&&P.kJ(dD){P.oH(eq;P.kT();
+iA();aD=f4=cp;ah}eF}v aG&&eD>0.45){ky aM ab;d(B,g(24,c1[D]))eh[dx[D]ae;A(M>F+1&&mz(F+1,M))aK;A(M<F-1&&mz(M+1,F))bZ aI!aD||g9||aG)ky aR(N,F+2,J){A(N>a5[ab])aK;mz(dD;}kM=aD?0:5;bY kM>0)--kM v jS&&(dd||mf||g9||kL<=0)c4 W aD=rO(P,l,(dd||mf)?16:10);A(aD){f4=cp;
+iA();}kL=aD?0:5;bY kL>0)--kL v f4)bZ T fZ;bi rc(b7,H&b,kp;A(aW){ap w C rP[]={2,3,4,6,8};ei(dG?22:10)bH et{C b5=b8 bb 22),bb dG?160:95)),F;A(am&&f<6&&J>=30){C ay=rP[bG(5)],rk=b8 1,ay-1)*J/ay;F=dJ(rk-b5/2+b8-8,8),1,J-b5+1)cR F=dl-b5+1);H fn=(am&&(f&1))?(f%4==1?0.35:1.5)bJ;
+A(nf(P,F,F+b5-1,b,fn,l lA cs{cW jf ba K=1;K<=J;){aq i{};C k=K;bO(k<=J&&!i.du(bc k])&&!dL[bc k]]){i.g2(cU[bc k]]cO;++k n k-1>=K+1)jf.b3(K,k-1);K=(k==K)?K+1:k;}ei g(o(jf),dG?16:6)bH et{t[F,N]=jf[bG(o(jf))];A(dP<8 a0 A(dP>100){F=b8 F,N-80);N=F+80;}
+H fn=am?(f%3==0?0.0:(f%3==1?0.35:1.2))bJ;A(nf(P,F,N,b,fn,l lA}iN rd(b7 hG&b,kp;H ac=al>=bX(0.99)?kQ():a6;t pN=bD w cW&aZ,H bP y aZ bB<2)T;A(mc(P,aZ,b,aG?a6:ac,aG,bP,l)||(!aG&&al>=bX(0.90)bH&&mc(P,aZ,b,j(a6*4.0,ac*3.5),h,bP,l)lA};C s=1,r=J;A(kY){C Q=0;aA(t[K,k]:n4)A(k-K+1>Q){
+Q=k-K+1;s=K;r=k n Q<10 q}C eB=r-s+1,jL=g(eB/3,aW?(dG?120:70):g(40,j(6,eg/2)));A(jL<2 q t dj=bt G){T aS(iD-1],cq,b)+nQ;};cW aZ;ef O;t n2=bD ef&a,C G,H bP){ec(a,G);aZ aU dr aZ.b3(a[dS,a[dS);pN(aZ,bP);};A(am&&!aG){jO O.b3((ao[cq]*(H)j2+ax[cq]*(H)kd)*(1.0+0.05*aN.jV()),G);
+eC(cy(O))v hJ)n2(O,g(eB,jL*2),0.5);bm{bd j(4,eB/3);ef K;d(B,M)K.b3(dj(O[dS),O[dS);n2(K,g(M,b8 10,28)),1.0);aI!aG c4 O aU jO O.b3(dj(G)+nI 0.4),G);n2(O,g(eB,jL*2),1.0)n iO{C N=!bG(3)&&eB>=24?2:1;aZ aU aA(C G=s;G+N-1<=r;G+=N+1)aZ.b3(G,G+N-1)ba B=o(aZ)-1;B>0;
+--B)bW(aZ[B],aZ[bG(B+1)]);A(o(aZ)>jL)aZ.gJ(jL);pN(aZ,hJ?1.0 bJ);iN rf(b7 hG&b,kp;t cc=bD w cW&a3 y b1()<l&&rW(P,a3,b,aG,l lA};A(J>=3 c4 C aJ=bb dG?12:10),je=j(2,aJ/2);cW a3 ba F=1;F<=J-aJ+1 bH;F+=je){a3 aU bq(G,F,F+aJ)a3 .b3(G,G);cc(a3)n J>aJ){a3 aU aR(G,J-aJ+1,J)a3 .b3(G,G);
+cc(a3);aI J>12 c4 cc(m5(P,1,J,dG?13:12,b,aG,aN,0));cc(m5(P,1,J,12,b,aG,aN,1));t iB=gz(P,b,24);ei g(o(iB),dG?10:4)bH et{aF az={iB[f]};C rU=aW?J:g(120,j(20,eg/2))ba V=0;V<o(az)&&o(az)<12;++V){d(i,2)aM bc az[V]+i],count=i?cv[D]:c1[D];d(B,g(count,10)){
+bd i?P.bN[e4[D]ae:P.bN[dx[D]ae-1;A(M&&M<J&&abs(M-iB[f])<=rU&&find(cy(az),M)==az.fw{az.z(M);bZ}aI o(az)<4 a0 eC(cy(az));cc(oR(az.front()+1,az.back(),az));}ei(dG?16:8)bH et{C b5=b8 bb 18),J),F=dl-b5+1);cc(m5(P,F,F+b5-1,dG?b8 11,13):11,b,aG,aN,f%4));}iN iu(b7,W aG,kp;
+H el A(!jS&&J>=6 bH y re(P,b,g(l,b1()+(hL)*0.55)l9;A((aW||eg>=60)bH&&rc(P,b,g(l,b1()+(hL)*0.45)l9 n!dd&&J>=10 bH&&(aW||eg>=20)&&rd(P,aG,b,l l9;A(rf(P,aG,b,l l9;T fZ;ak oQ(b7 bu,dz&aN){au af a8,eT[p];cY(af,P.X);t nZ=bt&gA,C&ea,S&E){gA=ea=0;S Y,k;d7 cu=af[G];
+eT[F]=G;gA+=j(0,aC[F]-G)+j(0,G-a5[F]);}bI nN eT[D]>=eT[O])++ea;kU(af,aT);};C gA,ea;S E;nZ(gA,ea,E);t jE=bt B,C M,S Z){T(Z>a7?(Z-a7)*a6*100.0 bJ)+B*5.0+M*20.0;};H by=jE(gA,ea,E),cc=b1()ba B=0;!aP;++B y(B&255)==0 dm>=l)aK;H fE=2.0*pow(2.5e-4,g(cG(b1()-cc)/j(1e-4,l-cc)));
+C F=dl),N=dl);A((gA||ea)&&bG(4)){ei 8&&F>=aC[af[F]]&&F<=a5[af[F]]et{C G=dl);A(G<aC[af[G]]||G>a5[af[G]])F=G;}N=dJ(b8 aC[af[F]],a5[af[F]]),1,J)n F==N a0 bW(af[F],af[N]);C cJ,dM;S ai;nZ(cJ,dM,ai);H di=jE(cJ,dM,ai);A(di<=by||aN.rL()*fE<by-di){gA=cJ;ea=dM;E=ai;
+by=di v gA&&!ea&&dT&&fD(af)){P.ey(af);T;cs bW(af[F],af[N]);}ak mS(b7 bu,dz&aN,H jh=cG H h8=cG W aG=h){H cc=b1(),lq=l-cc;A(lq<=0.002||J<=2)T;bT X=P.X,*bN=P.bN;t jz=bt D){T bN[e4[D][aN.oW(cv[D])]];};t gH=bt D){T bN[dx[D][aN.oW(c1[D])]];};H fF,jY;A(aG){fF=j(cG 0.02*a7/j(1,J));
+jY=1e-4 cR{H d0=j(hZ*0.55,kn*0.7),hn=ho(gV);cL cE;ei 350&&cE bB<180 et cu=dl),D=ab,E;A(cv[D]&&(f&1)){E=jz(D)ct<F)++E;bY c1[D]){E=gH(D)ct>F)--E cR E=b8 aL,aH)ct==F||E<aL||E>aH a0 hE F,ks;H hm=ho(dU+bK,P.dW+cT,al+bL)-hn;A(hm<-1e-9&&hm>-0.2)cE.z(-hm)n cE bB>=16){
+C a=o(cE)/2;ig(cE fY,cE fY+a,cE.fw;d0=cE[a]*0.55;}d0=dJ(d0,8e-5,0.04);fF=d0*jh*0.68;jY=g(fF*0.4,j(1.5e-7,d0*0.035*h8));}H i1=al>a7?8.0+2.0*f8:1.0+f8,fm=bE mg=0.0;t oO=bD){S a=f1+dU;fm=a>0?log((H)a):-30.0;mg=a>0?1.0/a bJ;};oO();t g1=bD gW)->H{A(aG)T-(H)E;
+H Z=(Y-dU)*mg,gC=(mg>0.0&&eP(Z)<0.04)?(fm+Z*(1.0-Z*(0.5-Z/3.0))):gg>0?log((H)gg)):-30.0);T gC-a6*E hF k-(E>a7?i1*(E-a7)*a6 bJ);};H kN=g1(gV),fE=fF,gE=log(jY/fF),lP=0.0;C hU=0,kc=0,m8=0;W jj=aG||lq<=1.0;S aY=al;au cw a8;A(aG)cY(cw,X);ap H ia[1025];
+A(ia[1]==0.0)dv(a,1024)ia[a]=log(a/1024.0);t lw=bD hC)->W{H i=g1(dU+bK,P.dW+cT,al+bL)-kN;A(i>=0.0)ah A(i<-12.0*fE q aO Z=aN.hg();C a=(C)(Z>>54);H a4=(Z&0xFFFFFFFFULL)*2.3283064365386963e-10;T(a?ia[a]+a4*(ia[a+1]-ia[a]):log((a4+1e-12)/1024.0))*fE<i;};t lp=bD y!jj)++m8;
+A(aG){kN=-(H)al;A(al<aY){aY=al;cY(cw,X);cs{oO();kN=g1(gV);}dp};t hf=bD eN)nH||(E>N?E>a5[b6]:E<aC[ab]))T;hE N,ks;A(lw(aj)&&iJ){l1 lp(b0;W fM=!jS;C eS=350,e3=gt>=j(3,J/25)?600:900,j9=960,nn=j9+(eD>0.65?240:(eD>0.35?80:0));C r5=nn+(fM&&!dd?330:0);S ch=dU;C fL=o(iT);
+t mI=bD){T pl);};t ny=bt D,C&s,C&r){s=aL;r=aH;A(ck&&fo){aB(c,bv[D])s=j(s,cQ+1);l2 r=g(r,cQ-1 b0;aF cz=fM?gz(P,dF(dU),44):aF{};aA(aO B=0;;++B y!jj)++kc;A(aG&&al<=a7)aK v aG&&(B&63)==0){lP+=al>a7;++hU n(B&4095)==0){H dj=b1();A(dj>=l)aK;
+H br=(dj-cc)/lq v jj&&kc>=16384 y br<0.08&&m8<kc*0.06&&fF<0.04){fF=g(0.04,fF*1.65);gE=log(jY/fF)cR jj=m;kc=m8=0;}fE=fF*exp(gE*br)v aG&&hU>0){H ca=lP/hU;lP=0.0;hU=0;A(br>0.88?(ca>0.0||al>a7):ca>0.3)i1=g(1e6,i1*(br>0.88?1.6:1.25));bm A(ca<0.08&&al>=bX(0.97))i1=j(0.25,i1*0.85);
+kN=g1(gV)n fM&&(B&16383)==0)cz=gz(P,dF(dU),44)v aG&&(B&65535)==0&&llabs(dU-ch)>j(5000LL,(f1+ch)/25)){ch=dU;i4(dF(dU)b0 C Q=bG(r5);A(Q<eS)cu=mI(),D=ab,s,r,E;ny(D,s,r);A(s>=r a0 A nF[D])){A nD[D]){E=jz(D)ct<F)++E cR{E=gH(D)ct>F)--E n E<s||E>r)E=b8 s,r)cR{C i=hJ?J:bb j(8,eg/2));
+E=b8 j(s,F-i),g(r,F+i));}hf(F,F,E);bY Q<e3)cu,N,E=-1,e=bG(100),K=o(cz)v aW&&!aG&&e>=48){C aD=b8 2,bb 4<<bG(4))),M=dl-aD+1);hf(M,b8 M,M+aD-2),M+aD-1);ex;bY fM&&K&&e<28){C G=cz[bG(g(K,18))],Z=bj v c1[Z]a0 bd gH(Z);A(M>G+1){F=G+1;N=M-1;bY M<G){C a=K>=2&&!hJ?cz[bG(K)]:b8 M,G-1);
+F=M;N=(a>=M&&a<G)?a:b8 M,G-1);E=G cR ex;bY K>=3&&e<60){ev bG(100)<70?g(K,18):K,Z=cz[bG(x)],a1=cz[bG(x)];A(Z==a1 a0 A(Z>a1)bW(Z,a1);F=Z+1;N=a1 cR{C Z=bG(100),x=b8 2,j(2,g(J-1,Z<45?5:(Z<78?20:j(2,J/3)))));F=dl-x+1);N=F+x-1;}C D=ab,O=b6 ct<1){A nF[O])){A nD[O]){
+bd jz(D);E=M>N?M:M+1 cR{bd gH(O);E=M<F?M:M-1;cs E=(K&&!hJ)?cz[bG(K)]:b8 aL,fX);}hf(F,N,E);bY Q<j9)cu=mI(),D=ab,s,r;ny(D,s,r);A(s>=r a0 C N=(!bG(5)&&F<r)?F+1:(nF[D]))?(nD[D])?jz(D)+1:gH(D)-1):b8 s,r));A(N<s||N>r||N==F a0 A(F>N)bW(dD;A(N>a5[ab]||F<aC[b6]a0 S aj;
+lH(P,eq;A(lw(aj)&&P.lj(dD){P.lV(eq;lp();}bY Q<nn)cu=mI();A(F>=J a0 ev bb a5[ab]);A(x<=F a0 C N=(fM&&eD>0.45&&bG(100)<70&&F>1&&c1[d9])?gH(d9):b8 F+1,hJ?g(x,F+j(4,g(60,eg))):x);A(N<=F||N>x||F<aC[b6]a0 S aj;nY(P,eq;A(lw(aj)&&P.kJ(dD){P.oH(eq;lp();cs{
+C Z=dl-1)v c1[X[Z]]a0 C a1=gH(X[Z])-1;A(a1==Z||!a1||!c1[X[a1]]a0 C bn=gH(X[a1])-1;A(Z<a1 y bn>a1)hf(Z+1,a1,bn);bm A(bn<Z)hf(bn+1,Z,a1);bY a1<bn&&bn<Z)hf(a1+1,bn,Z);aI aG y al>aY)P.ey(cw);bY aP&&e1>=bX(0.94))f8=dJ(0.5*f8+0.5*i1,bE 200.0);bm f8*=0.5;ak rJ(b7 bu,dz&aN){
+eE)T;ha(P,m,f0(l,0.14),m);eE)T;iu(P,m,f0(l,0.14),aN,m);eE)T;mS(P,l,aN,cG cG m);eE){dp T n iO ha(P,m,l,m);ak r9(b7,dz&aN,C m6 y J<8||m6<=0)T;A(aW&&eD>0.5&&J>=16&&bG(3)!=0){C eZ=b8 2,J/3),c0=b8 eZ+2,2*J/3),pJ=b8 c0+2,J-2);au a9 a8;kt;C a=1;
+dv(G,eZ)lD aR(G,pJ+1,J)lD aR(G,c0+1,pJ)lD aR(G,eZ+1,c0)lD S cE,di,ai dB;df(a9,cE,di,ai,a2);A(a2&&ai<=bX(1.04)){P.ey(a9);dp T;}}C lU=0,fL=o(iT);S p5=bX(1.04);ei m6*14&&lU<m6 et{S aj v dd&&!hJ){
+C gB=b8 1,g(j(1,J/6),30)),F=dl-gB+1),N=F+gB-1,E=b8 aC[P.ab],a5[P.b6])ct>=F&&E<=N a0 hE N,E,ek);A(iJ){jW(P,ek,aj);A(al+bL<=p5){l1 dp++lU;}cs cu=pl-1);C D=P.ab,r=bb aH);A(ck)l2 A(P.cQ-1<r)r=P.cQ-1;A(F>=J||dL[D]||r<=F a0 C N=b8 F+1,r);A(dL[P.b6]a0 A(P.lj(dD){
+lH(P,eq;A(al+bL<=p5){P.lV(eq;dp++lU;}}}}ak i2(bT X){ap char bV[1<<16];char*M=bV;d7{A(G>1)*M++ =' ';C O=bj+1,iU=0;char f[8];bO(O){f[iU++]=(char)('0'+O%10);O/=10;}bO(iU)*M++ =f[--iU];}*M++ ='\n';fwrite(bV,1,(size_t)(M-bV),stdout);}dI gi{gv X;S jT,E=0 dB=h,fK=h;
+bk az=-1;C cg=0;};dI o6{H fH,qY;};dI o5{H fH;bT ro;};H nX hQ,C,bM*M){C Q=*(bT)M;T Q==0?-(H)aH*1e6-gb:Q==1?(H)aL*1e6+gb:Q==2?-(H)gb:Q==3?(H)gb:Q==4?-(H)gu[D]:(H)gu[D];}H qh hQ br,C G,bM*M){w t&E=*(w o6*)M;T(br<J?aS(br,D,E.fH)bJ)-E.qY*0.002*gu[D]/J+(aH-G<5?1e-4/j(1,aH-G+1)bJ);
+}H qf hQ br,C,bM*M){w t&E=*(w o5*)M;T((br<J&&E.ro[br]==D)?10.0 bJ)+(br<J?aS(br,D,E.fH)bJ)-0.0004*(am?(H)gu[D]:0.5*(aL+aH))/J;}H qi hQ,C,bM*M){T-gu[D]+((dz*)M)->jV()*100.0;ak lF(ft,bT F,C cg){gi K;cY(K.X bC,F);K.cg=cg;df(K.X bC,l4,K.a2)v K.a2)T;K.fK=K.dT;A(K.fK){
+K.az=e6(l4);ke(K.X bC,l4);}aE.z(cn(K))bR W qX(w gi&F,w gi&N){T F.fK!=N.fK?F.fK>N.fK:(F.fK?F.az>N.az:F.E<N.E);ak m4(ft){bq(B,1,o(aE)){gi G=cn(aE aV;C V=B;bO(V>0&&qX(G,aE[V-1])){aE[V]=cn(aE[V-1]);--V;}aE[V]=cn(G);}ak ol(ft,bT a9,dQ l,C cg,C fh,W qI){S aT dB;
+df(a9,hS;A(a2){gX,cg);T;}au aX a8,bQ[p],dM[p];A(ck){H ac=am?(qI?a6*3.0:a6)bJ;d(i,2){cY(aX,a9);d7 bQ[aX[G]]=G;C K=i?-1:1;as aM ed[i?J-1-B:B],Q=i?J+1:0,M=bQ[D];aB(c,(i?cH[D]:bv[D]))Q=i?g(Q,bQ[c]):j(Q,bQ[c]);A(i?(M>Q):(M<Q)){C N=Q,e=i?j(1,aL):bb aH);H aw eH;
+S eb=0,cm=0 ba a=M+K;i?(a>=e):(a<=e);a+=K){C c=aX[a];eb+=ao[c];cm+=ax[c];A(i?(a<=Q):(a>=Q)){C Z=i?aX[a-1]:c,a1=i?c:aX[a+1];S bL=i?(ad*cm-at*eb):(at*eb-ad*cm);H bg=aS(Z,D,b)+aS(D,a1,b)-aS(Z,a1,b)-ac*bL;A(bg>aw){aw=bg;N=a;}}}aA(C G=M;G!=N;G+=K){aX[G]=aX[G+K];
+bQ[aX[G]]=G;}aX[N]=D;bQ[D]=N;}}df(aX,hS;A(a2 y E>a7&&am)k3(aX);lF(aE,aX,cg)fU fh>0){fj(dM,dM+J,-1);bq(G,1,J)A(!ee[a9[G]][a9[ds])dM[a9[G]]=a9[ds;o5 hi{b,dM};A(j8(aX,m,qf,&hi,fh,l))lF(aE,aX,cg b0 bU S mQ(ft,w aF&fc,H b,C cg bu,cL*rv fS,cL*rw fS y fv)T-1;
+aF jx v lf(fc,b,bE jx,l,-1,-1,rv,rw))T-1;S Y=0;co+1<J;++B)Y+=bf[jx ae[jx[c2];au a9 a8;kt;as a9[c2=jx[B];A(aW){lc(a9);gX,cg);A(eD>0.7){gK(a9+1,a9+J+1);lc(a9);gX,cg+100);cs ol(aE,a9,b,l,cg,40,h);T Y;ak q4(ft,w cx&hq,dQ l,C cg,H fn y fv)T;au a9 a8;kt;bd 1;g0 Y:hq){
+aF K;C k=M>1?a9[M-1]:-1;A(o(Y)<=1||!lf(Y,b,fn,K,l,k,-1))K=Y;aB(D,K)a9[M++]=D n M==J+1)ol(aE,a9,b,l,cg,(!fo||!ck)?32:0,m);ak oV(ft,dQ l,w cL&c5,w cL&d2){W ov=(o(c5)>=J&&o(d2)>=J);ap W ca[p];C mu=0;as{ca[B]=((ax[B]*kd+ao[B]*j2)*a6<0.02);mu+=ca[B];}cL nh=c5,ni=d2;
+t k4=bD cx gm,H ac,C cg,H fn,W r0=h y!ov||gm bB<2||fv)T;au i9[p];S cC[32],bo[32],bl[32],cm[32];H q3[32],hs[32],e8[32],h4[32]ba c6=0;c6<4 dC c6){C bz=o(gm);A(bz<2||bz>32)aK;d(E,bz){cC[E]=bo[E]=0;aB(D,gm[E]){i9[D]=E;cC[E]+=ad;bo[E]+=at;}}bl[0]=cm[bz-1]=0;
+bq(E,1,bz)bl[E]=bl[E-1]+cC[E-1];eX(E,bz-2,0)cm[E]=cm[E+1]+bo[E+1];W jb=(c6==0&&mu>0&&mu<J/2);cx pD(bz);C c7=0;bI{d(E,bz)hK=hs[E]=e8[E]=h4[E]eH;gZ A(O!=D&&(!jb||!ca[O])){C E=i9[O];H hB=aS(O,D,b)+nh[O],km=aS(D,O,b)+ni[O];A(hB>hK){hs[E]=hK;hK=hB;bY hB>hs[E])hs[E]=hB;
+A(km>e8[E]){h4[E]=e8[E];e8[E]=km;bY km>h4[E])h4[E]=km;}C aY=i9[D];H aw eH;d(E,bz)A(hK>-1e29){S rs=cC[E]-(i9[D]==E?ad:0),X=bo[E]-(i9[D]==E?at:0);H qw=(r0&&hs[E]>-1e29)?(0.5*(hK+hs[E]+e8[E]+h4[E])):(hK+e8[E]);H bg=qw-ac*a6*(at*(bl[E]+(rs>>1))+ad*(cm[E]+(X>>1)));
+A(bg>aw){aw=bg;aY=E;}}c7+=(aY!=i9[D]);pD[aY]fR}gm aU aA(t&Y:pD)A(!Y cF)gm.z(cn(Y))v c7)aK n gm bB>=2)hR gm,b,l,cg,fn);};cx a3;co<J;){C V=B+1;bO(V<J&&ao[bh ae*ax[bh c3==ao[bh c3*ax[bh ae)++V;a3 .b3(bh+B,bh+V);B=V n a3 bB>=2&&a3 bB<=32){hR a3,b,l,31,0.0);
+A(a3 bB<=16 y ov c4 C K=J+1;cL Q(K*K,0.0),hk,hl;aF e;as{Q[B*K+B]=1e18;d(V,J)A(B!=V)Q[V*K+B]=-aS(B,V,b);}Q[J*K+J]=1e18;A(jJ(K,K,Q,e,l,&hk,&hl))as{nh[iH c5[B]+hl aV;ni[iH d2[B]+hk aV;}}k4(a3,cG 30,bE h);k4(a3,cG 130,bE m b0 aA(C ay:{2,3,4,6,8,12,16})A(ay*3<=J c4 cx cB;
+d(B,ay)cB.b3(bh+B*J/ay,bh+(B+1)*J/ay);hR cB,b,l,32+ay,0.25);A(ay<=3 bH)hR cB,b,l,160+ay,1.8);A((ay==2&&ix<bX(0.75))||(ay>=3&&ay<=8)){k4(cB,cG 140+ay,0.35,h);A(ay<=6)k4(cB,2.2,150+ay,0.6,h)n ay==8)aA(C a4=0;a4<3 dC a4){H db=(a4==0?0.005:(a4==1?0.02:0.06))*a7;
+cx g4;co<J;){aF Y;S nd=0,ou=0,iq=0;bO(B<J)aM bh[B];S gT=ad*ou-at*nd v Y cF&&iq+gT>db)aK;iq+=gT;nd+=ad;ou+=at;Y fR++B;}g4 .z(cn(Y))n g4 bB>=2&&g4 bB<=40)hR g4,b,l,170+a4,0.4 b0 ak rA(ft,H&b bu){aF fc(J);iota(cy(fc),0);cL c5,d2,jk,kb;S gy=mQ(aE,fc,b,20,l,&c5,&d2);
+A(gy>=0&&b*(f1+gy)<0.94 c4 H s=b,r=g(b*25.0,dF(gy));bk c9=aP?cX:-1.0L;co<(aW?7:4)&&r>s*(aW?1.015:1.05)bH;++B){H Q=iE;S Y=mQ(aE,fc,Q,29,l,&jk,&kb);A(Y<0)aK;(Q*gg)<1.0?s:r)=Q eK&&cX>c9){c9=cX;c5=jk;d2=kb;}}b=iE;A(aW bH&&mQ(aE,fc,b,29,l,&jk,&kb)>=0){c5=cn(jk);
+d2=cn(kb);aI aW&&am&&J>=20)oV(aE,b,l,c5,d2)v aW c4 t iV=bD w cx&hq,C jh y hq bB<2||fv)T;bd 1,bP=0;g0 Y:hq){C K=o(Y),r=M+K-1;bP=j(bP,K);aB(D,Y)A(aL>r||aH<M)T;M=r+1 n M!=J+1||bP<4)T;hR hq,b,l,jh,am?0.25 bJ);A(am&&bP>=24 c4 cx a3;W b5=h;g0 Y:hq){C K=o(Y);W md=(K>=24);
+A(md&&ck){aq i{};aB(D,Y)i.g2(cU[D]cO;aB(D,Y)A(i fQ){md=h;aK;aI!md){a3 .z(Y);ex;}b5=m;t F=Y;eC(F bC,F bC+K,iS);a3 .b3(F fY,F fY+K/2);a3 .b3(F fY+K/2,F.fw n b5)hR a3,b,l,jh+2,0.35 b0;C ow=0 v fo){au fI a8,fJ a8;dg(fI,0,fT hD;dg(fJ,0,fT hD;as{++fI[aC ae;++fJ[a5 ae;
+}d7{fI[G]+=fI[cP;fJ[G]+=fJ[cP;}cx jH;C ea=0;d7 A(fI[G]==G&&fJ[G]==G){aF N;as A(aC[B]>ea&&a5[B]<=G)N.z(B);jH.z(cn(N));ea=G n jH bB>=2&&jH bB<=40){ow=o(jH);iV(jH,50);aI ck c4 C Q=*max_element(g8,g8+J);A(Q>=1&&Q<=30&&Q+1!=ow){cx fm(Q+1);as fm[g8 ae.z(B);iV(fm,56);
+aI am&&J>=20&&j3<=J&&fo&&!cl bH)oV(aE,b,f0(l,0.22),c5,d2 b0 W i0(bT h6,bT hx,H b);bU bM rB(ft,H b,W c6,dz&aN){au a9 a8,eR a8;H l=dR*0.56,eY<=64?g(0.95,dH*0.25):g(1.32,dH*0.34));W qd=(!aW&&(c6||(am&&eY<=64)))||(aW&&c6&&am);A(qd c4 H cw=aP?eo:b,mj=0.02;S jT,E=0;
+W kj=h;C qT=j(512,96000000/j(1,J*36));t hW=bD H gR,H ac,C qS,W h0,C qy,H rh,C qx,W ff,C*pI fS y fv q W D=h;H o1=0.0 v lN(gR,2.0e-6,ac,g(qS,qT),h0,a9,aT,l,&D,rh,qx,ff,&o1)q mj=j(0.008,o1)ct>a7&&am){k3(a9)dB;df(a9,hS;}gX,qy);kj=D;A(pI)cY(pI,a9);ah};A(eY<=64){
+C go=dJ(450000/j(1,J*j(8,eY)),220,900);H mo=(c6&&am)?0.5 bJ,ms=am?a6 bJ;C j6=c6?2:0;t kD=bD H F){T c6?F bJ;};W f9=hW(kD(cw),ms,go,m,70,mo,c6?1:0,h,eR);H gs=mj eK)cw=eo;C fe=go v kj c4 fe=dJ((C)(go*((hL)*0.45/gs)),go+120,eY<=40?18000:4000);
+f9=hW(kD(cw),ms,fe,m,71,mo,j6,h,eR)||f9 eK)cw=eo n f9&&kj&&dT c4 H kE=dF(Y);W qJ=(a7==eV);co<(c6?3:1)bH;++B y!hW(kD(kE),a6,j(3000,fe),qJ,73+B,bE 0,h)||!kj||E>a7)aK v c6){i3=m;bZ H cV=dF(Y);A(eP(cV-kE)<=kE*1e-7){i3=m;bZ kE=cV;
+aI!i3 c4 C lh=dJ((C)(go*((hL)*0.85/gs)),220,g(fe,2400));A(hW(kD(cw),ms,lh,m,72,mo,j6,m)&&f9)i0(eR,a9,cw);A(am&&c6 c4 gf a6*3.0,g(1100,go*2),m,76,cG 2,h)eK&&e1>=bX(0.96)bH)gf a6*10.0,g(900,go*2),m,77,cG 2,h);}cs{H qj=l;l=f0(l,0.52);W p6=!aW&&hW(b,bE 1400,m,78,bE-1,h);
+l=qj;C gn=aW?180:(cl?320:(eY<=120?640:380));H rD=mY>bX(0.95)?5.0:(mY>bX(0.85)?2.0:1.0);H jp=am?(cl?a6*rD:a6)bJ,rg=am?(cl?0.0:0.75)bJ;bk cb=aP?cX:-1.0L;W f9=gf jp,gn,m,70,rg,cl?0:1,h,eR);H gs=mj;S p4=E;
+W ra=f9&&cb>0.0L&&(aW?(E>a7||e6(aT)<cb*0.992L):((!cl||p6)&&dT&&e6(aT)<cb*0.975L))eK)cw=eo v ra c4 H e=hL;C nW=(C)(gn*(e*0.45/gs)),ie=(C)(gn*(e*0.80/gs)),fe=gn,j6=cl?0:2;H pC=cl?((!f9||p4>a7)?jp*1.8:j(a6,jp*(p4<bX(0.995)?0.65:0.80))):jp;H pB=am?(cl?0.0:1.0)bJ;
+A(nW>=gn+60||(cl&&ie>=220)){fe=dJ(nW,g(ie,cl?220:gn+60),g(ie,cl?1400:2200));f9=gf pC,fe,m,71,pB,j6,h,eR)||f9 eK)cw=eo;}H gI=hL;A(gI>=gs*0.40){C lh=dJ((C)(gn*(gI*0.85/gs)),180,g(fe,cl?1100:1600));
+A(gf pC,lh,m,72,pB,j6,m)&&f9)i0(eR,a9,cw)n am&&!cl&&aP&&e1>=bX(0.96)bH)gf a6*3.5,g(1000,fe),m,76,cG 2,h);A(dd&&aP&&am&&!p6){l=dR*0.64,1.05)dB=gf 2*a6,800,m,79,cG 2,m,eR);A(gf 2*a6,720,m,79,cG 2,h)&&a2)i0(eR,a9,cw b0 aI aE cF){gi K;K.X[0]=K.X[J+1]=J;as K.X[c2=ed[B];
+df(K.X bC,l4,K.a2);aE.z(cn(K));}m4(aE)v aP){oY(m,dR*0.52,0.15));lk();A(ck)nt(dR*0.56,0.12));H fq=dR*0.62,0.22)ba a=0;a<3 dm<fq;++a){C Q=a==0?4:(a==1?2:5);A(j8(a9,a<2,nX,&Q,128,fq))gX,80+a);}m4(aE)ba e=0;!aP dm<dH*0.90;++e){C ht=g(e,o(aE)-1);
+l8 aE[ht].X bC)v aE[ht].a2)oQ(P,dR*0.94,0.6),aN);bm{rJ(P,dR*0.90,0.45),aN);eE&&fD(P.X))aK;A(e>=2&&!aP)oQ(P,dR*0.94,0.6),aN)n e>=6&&!aP dm<dH*0.88&&j8(a9,m,qi,&aN,32,dR*0.90,0.08))){gX,85+e);m4(aE)fU aP&&am&&e1>=bX(0.988)){H aw=bE hn=ho(fa,lb,0);g0 aa:aE)A(!aa.fK&&aa.a2&&aa.E>e1){
+H nu=(aa.E-e1)*a6,hm=ho(aa.Y,aa.k,0)-hn;A(nu>1e-4&&hm>0.0)aw=j(aw,hm/nu);}f8=dJ(aw-cG bE 40.0);A(e1>=bX(0.995))f8=j(f8,3.0);}bi i0(bT h6,bT hx,H b){au g7 a8,ma[p][2],fC[p][2],a9 a8;ap S cB[p][2],dh[p][2],aY[p][2];ap int8_t oT[p][2],b9[p];C Q=0,i=0;g7[0]=0;
+aO pW=0,pX=0,hd=0,ot=0;d7{pW^=ko[h6[G]];pX^=ko[hx[G]];hd+=n8[h6[G]];ot+=n8[hx[G]];A(pW==pX&&hd==ot)g7[++Q]=G n Q<2 q S pT=i7;d(B,Q){C s=g7[B]+1,r=g7[c2;jO A(h6[G]!=hx[G]){++i;bZ d(E,2){bT a=E?hx:h6;S Z=pT,aa=0,jT;jO aM a[G];aa+=at*Z+i8[D]*ad;Z+=ad;A(G<r){
+Y+=bf[D][a[ds];k+=bw[D][a[ds];}}cB[eG=Y;dh[eG=k;aY[eG=aa;ma[eG=a[s];fC[eG=a[r];}jO pT+=ao[h6[G]]n i<2 q kt;W fZ=h;bk c9=aP?cX:-1.0L;t mM=bD H ac,S&c8,W&e9)->W{t iz=bt B,C E){T b*cB[eG hF dh[eG-ac*aY[eG;};H ar[2]={iz(0,0),iz(0,1)};bq(B,1,Q){H b4[2];d(E,2){
+H iY=ar[0]+aS(fC[B-1][0],ma[eG,b),iZ=ar[1]+aS(fC[B-1][1],ma[eG,b);oT[eG=iZ>iY;b4[E]=j(iY,iZ)+iz(B,E);}ar[0]=b4[0];ar[1]=b4[1];}C E=ar[1]>ar[0],dy=0;eX(B,Q-1,0){b9[B]=(int8_t)E;dy|=1<<E;A(B)E=oT[eG n dy!=3){c8=0;e9=h;eF}d(B,Q)hv(a9+g7[B]+1,(b9[B]?hx:h6)+g7[B]+1,fT*(g7[c2-g7 aV);
+S Y,k dB;df(a9,Y,k,c8,a2);e9=a2&&c8<=a7;A(e9){ke(a9,Y,k,c8);bk M=e6(Y,k,c8);A(M>c9){c9=M;cp;}}T a2;};S c8=0;W e9=h;A(mM(a6,c8,e9)&&!e9&&c8>a7){H s=a6,r=a6*2.5 ba K=0;K<10&&!e9;++K){mM(r,c8,e9)v e9){s=r;r*=3.0;aI e9)d(K,6){H h2=iE;mM(h2,c8,e9);(e9?r:s)=h2;
+}}T fZ;ak rI(C jw bu){gv ok=lE,d4,s,r,og;C of=jw<2?13:22;W ir=jw&1;d7 aM ok[G];og[D]=ir?J+1-G:G;s[D]=aL;r[D]=aH;aL=j(aL,G-of);aH=g(aH,G+of);}S aT;H gR=eo;
+H ac=ir&&e1>bX(0.99)?g(kQ(),5*a6):a6 dB=lN(gR,2e-6,ac,jw<2?480:300,h,d4 bC,aT,l,nullptr,bE 0,ir,nullptr,og bC,hZ*(jw<2?0.12:0.23));bI{aL=s[D];aH=r[D]n a2)i0(d4 bC,ok bC,gR);ak rC(ft,H b,W c6,dz&aN y c6)i4(aP?eo:b);C d0=(!aE cF&&aE[0].fK)?aE[0].cg:0;bs<gv>gN eK)gN.z(lE);
+g0 aa:aE y!aa.fK&&aP)ex dB=m;g0 K:gN){C i=0;d7 i+=(K[G]!=aa.bj);A(i<j(4,J/10)){a2=h;aK;aI a2){gN.z(aa.X);A(gN bB>=4)aK;aI gN cF)gN.z(aE[0].X);bs<pair<bk,gv>>bp;t k5=bD w b7 y al>a7)T;H F=dF(dU);g0 k:bp)i0(P.X,k.dX bC,F);bk az=e6(gV);C h2=j(6,J/15),fI=-1,bx=J+1,fO=-1;
+d(B,o(bp)){C i=0;d7 i+=(bp[dS[G]!=cq);A(i<bx){bx=i;fI=B n fO<0||bp[B].cZ<bp[fO].cZ)fO=B;}t dy=bD){gv Z;cY(Z bC,P.X);T make_pair(az,Z);};A(bx<h2 y fI>=0&&az>bp[fI].cZ+1e-12L)bp[fI]=dy();bY o(bp)<6)bp.z(dy());bm A(fO>=0&&az>bp[fO].cZ+1e-12L)bp[fO]=dy();};H l=dR*0.54,0.24);
+co<o(gN)bH;++B){H K=f0(l,B?0.045:0.12);l8 gN[B]bC);eE){ha(P,h,b1()+(K-b1())*0.55,h);iu(P,h,K,aN,h);k5(P);aI aP&&c6)i4(eo);W lW=((d0>=20&&d0<60)||(d0>=120&&d0<180))&&aW&&!am&&eD<=0.70;W mU=(eV>=bX(0.997))||(gt>J/2)eK&&((!lW&&!dd&&!mU)||eD>0.65)dm<dH*0.72){
+W aD=(eD>0.65);H D=aD?g(1.57,(dH-b1())*0.75):g(2.38,(dH-b1())*0.81);A(D>0.04){l8 dE);mS(P,b1()+D,aN,aD?0.65:0.55,aD?0.15:1.5);A(al>a7&&al<=bX(1.04)){k3(P.X);P.mN();}eE dm<dH-0.05){ha(P,h,dR-0.04,0.08),h);
+k5(P)n c6)i4(eo b0 H oL=(lW||mU)?0.06:(dd?0.16:0.22),cf=(lW||mU)?0.12:(dd?0.28:0.45);l=dH-0.01;iQ af;hH aP?dE:aE[0].X bC);S fm=fa;bk jl=cX;C a3=0,eA=0;H n1[]={0.30,0.70,1.35};C iU[]={0,3,7};bO(iO{++eA;A(c6&&aP&&J>=40 dm+0.14<l y!aW&&eY>25&&eA%4==2&&eA<16)rI(eA/4,f0(l,0.26));
+A(eg>=50&&eA%5==1&&eA<18&&(aW||eA>1)){hH dE);qt{af,eo,f0(l,0.065)}.rM(b0 H gC=hL;A(gC<0.012)aK;H K=g(0.24,gC),iw=b1()+K;A(a3>=2&&eA%3==2&&bp bB>=2){aF Y;d(B,o(bp))A(!aP||bp[B].cZ>=cX*0.985L)Y.z(B);A(Y bB>=2)hH bp[Y[bG(o(Y))]].dX bC);bm A(aP)hH dE);bY aP)hH dE);
+C G=(eA-1)%3,bQ=iU[G]+(a3>=3?g(10,a3):0);A(bQ>0&&eA>1)r9(af,aN,g(bQ,j(4,g(20,J/8))));H gx=(a3>=3&&eA%3==0)?j(cf,0.42):cf;bk fq=cX;A(gx>0.04)mS(af,b1()+K*gx,aN,n1[G],0.25);W oN=aP&&cX>fq+1e-12L;fq=cX;A(af.dt>a7&&af.dt<=bX(1.04)){k3(af.X);af.mN()n af.dt<=a7 dm<iw){
+ha(af,h,b1()+(iw-b1())*0.50,a3>=2||eA==1);iu(af,h,iw,aN,m);k5(af);bY aP dm<iw){hH dE);iu(af,h,iw,aN,m);k5(af);}W hB=aP&&cX>fq+1e-12L;A(oN||(gx>=0.12&&hB&&bQ>0))cf=g(0.65,cf*1.25+0.06);bm A(gx>0.04)cf=j(oL,cf*0.78);A(hB&&!oN&&!bQ)cf=j(oL,cf*0.88)eK&&cX>jl+1e-12L){
+jl=cX;a3=0;A(c6&&llabs(fa-fm)>j(2000LL,(f1+fm)/50)){fm=fa;i4(eo);cs{++a3 eK c4 hH dE);ha(af,h,f0(l,0.05),a3%2==0);iu(af,h,f0(l,0.06),aN,m);A(cX>jl+1e-12L){jl=cX;a3=0;aI a3>=8)a3=0;}}au a9 a8;A(aW&&aP){cY(a9,dE);lc(a9);fD(a9)n aP){S aT dB v df(dE,hS){aP=h;
+g0 aa:aE)A(fD(aa.X bC))bZ}}}C main(){using namespace rS;o8=ls::now();ap qs eO;J=(C)er;A(J<=0)T 0;i7=er;a7=er;hT=(J+63)>>6;a6=1.0/a7;as{oA[B]=eO.mq();ao[B]=er;ax[B]=er;i8[B]=er;f1+=oA[B];lr+=ax[B]*i7+i8[B]*ao[B];kd+=ao[B];j2+=ax[B];}lv=f1+100000LL*(J-1);as d(V,J)bf[em=eO.mq();
+as d(V,J)bw[em=(f5)eO.mq();j3=(C)er;mE.gJ(j3);d(B,j3)aM(C)er-1,O=(C)er-1;mE[B]={D,O};cH[jN;bv[O]fR}as{mC[B]=aC[B]=(C)er;mD[B]=a5[B]=(C)er n J==1){C M[3]={1,0,1};i2(M);T 0 n J==2){C eZ[4]={2,0,1,2},c0[4]={2,1,0,2};fD(eZ);fD(c0);i2(aP?dE:eZ);T 0;}
+dz aN(0x2291A20261217ULL^(aO)(J*1000003+j3)^(aO)a7);as{ko[B]=aN.hg();n8[B]=aN.hg();}iota(bh,bh+J,0);eC(bh,bh+J,iS);S mO=0;{S hi=i7,oh=i7;ix=0;as aM bh[B],O=bh[J-1-B];gb=B;ix+=at*hi+i8[D]*ad;hi+=ad;mO+=ge*oh+i8[O]*fz;oh+=fz;}}am=((mO-ix)*a6>0.002)||(mO>a7);
+oY(h,g(dH*0.08,0.25));lk();S pM=0;as pM+=a5[B]-aC[B]+1;eg=(C)(pM/J);mf=(eg<=j(12,J/5));eY=0;d7{C E=0;as A(aC[B]<=G&&a5[B]>=G)++E;eY=j(eY,E);}fo=m;co<J&&fo;++B)A(mC[B]>1||mD[B]<J)fo=h;aW=!ck&&fo;H p0=1.0/j(cG(H)(f1+50000LL*(J-1)));{H oq=0,os=0,oJ=0,f7=1e30,bP eH;
+C dc=0,je=J>200?2:1;co<J;B+=je)aA(C V=B+1;V<J;V+=je){H F=aS(B,V,p0),N=aS(V,B,p0);oq+=F+N;os+=F*F+N*N;oJ+=eP(F-N);f7=g({f7,F,N});bP=j({bP,F,N});dc+=2 n dc){H Q=oq/dc,kA=sqrt(j(bE os/dc-Q*Q));kn=kA>1e-12?kA:(bP-f7);eD=kA>1e-12?dJ(1.0-(oJ/(dc/2))/(1.5*kA),bE 1.0)bJ;
+}}W fi=(kn>1e-12)v fi){co<J&&!fi;++B)d(V,J)A(B!=V&&(bf[em||bw[em)){fi=m;aK;aI J<=18||eY<=14){rT(qF,g(dH*0.50,1.5))eK&&i3){i2(dE);T 0;aI ck)nt(dR*0.20,0.35));bm as gu[B]=hX[B];bs<gi>aE;C a9 a8;H l=dR*0.22,0.30);hv(gj,ck?ed bC:bh,fT*J);S aY=1LL<<62;
+d(B,6)A((B<4||ck)&&(B<2||iO&&j8(a9,!(B&1),nX,&B,B<2?0:64,l)){gX,B+1)v aE cF&&aE.back().E<aY){aY=aE.back().E;hv(gj,a9+1,fT*J);aI!aW&&am)nl();A(fi)qW();S gG=0;as{kZ Q=0;d(V,J)A(!ee[em)Q=j(Q,bf[em);gG+=Q;}H b=dF(gG);A(fi){i4(b);H qZ[]={bE 0.25,cG 4.0,16.0};co<(am?5:2)dm<dH*0.22;
+++B){o6 E{b,qZ[B]};A(j8(a9,m,qh,&E,32,dH*0.25))gX,10+B);aI!fi&&aP&&e1<=eV){i2(dE);T 0;}l=dR*0.30,0.50);A(fi bH)rA(aE,b,l);rB(aE,b,fi,aN)eK&&i3){i2(dE);T 0;}rC(aE,b,fi,aN);i2(aP?dE:aE[0].X bC);T 0;}

@@ -563,7 +563,6 @@ struct State {
   }
   inline void ensure_rev() { if (rev_dirty) rebuild_from(1); }
   NOINL void rebuild_range(int lo, int hi) {
-    if (sym_ratio > 0.35) { rebuild_from(lo); return; }
     for (int k = max(1, lo), e = min(N, hi); k <= e; ++k) { int a = pi[k]; pos[a] = k; pO[k] = pO[k - 1] + O[a]; pP[k] = pP[k - 1] + P[a]; }
     rev_dirty = true;
   }
@@ -593,7 +592,8 @@ struct State {
     int lx = b - a + 1, ly = c - b;
     for (int k = a; k <= b; ++k) if (k + ly > R[pi[k]]) return false;
     for (int k = b + 1; k <= c; ++k) if (k - lx < L[pi[k]]) return false;
-    for (int k = a; k <= b; ++k) for (int w : tout[pi[k]]) { int pw = pos[w]; if (pw > b && pw <= c) return false; }
+    if (lx <= ly) { for (int k = a; k <= b; ++k) for (int w : tout[pi[k]]) { int pw = pos[w]; if (pw > b && pw <= c) return false; } }
+    else { for (int k = b + 1; k <= c; ++k) for (int w : tin[pi[k]]) { int pw = pos[w]; if (pw >= a && pw <= b) return false; } }
     return true;
   }
   NOINL bool can_rev(int a, int b) const {
@@ -2087,7 +2087,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
   auto pu = [&]() { return (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N); };
   auto drg = [&](int u, int& lo, int& hi) {
     lo = L[u]; hi = R[u];
-    if (has_dag) { for (int w : tin[u]) lo = max(lo, pos[w] + 1); for (int w : tout[u]) hi = min(hi, pos[w] - 1); }
+    if (has_dag && no_win) { for (int w : tin[u]) lo = max(lo, pos[w] + 1); for (int w : tout[u]) hi = min(hi, pos[w] - 1); }
   };
   VI bad = uc ? get_worst_cuts(st, g_alpha(st.G), 44) : VI{};
   for (u64 i = 0; ; ++i) {
