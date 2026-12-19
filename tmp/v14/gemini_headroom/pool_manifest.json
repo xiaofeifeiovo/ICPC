@@ -1,0 +1,326 @@
+{
+  "06_med_n100_balanced": {
+    "family": "med_n100_balanced",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/06_med_n100_balanced.in",
+    "source": "bench"
+  },
+  "07_med_n200_balanced": {
+    "family": "med_n200_balanced",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/07_med_n200_balanced.in",
+    "source": "bench"
+  },
+  "08_gain_dense_unif": {
+    "family": "gain_dense_unif",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/08_gain_dense_unif.in",
+    "source": "bench"
+  },
+  "09_gain_sparse_planted": {
+    "family": "gain_sparse_planted",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/09_gain_sparse_planted.in",
+    "source": "bench"
+  },
+  "10_gain_clustered_roles": {
+    "family": "gain_clustered_roles",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/10_gain_clustered_roles.in",
+    "source": "bench"
+  },
+  "11_gain_sym_metric": {
+    "family": "gain_sym_metric",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/11_gain_sym_metric.in",
+    "source": "bench"
+  },
+  "12_gain_q0_tiny_s": {
+    "family": "gain_q0_tiny_s",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/12_gain_q0_tiny_s.in",
+    "source": "bench"
+  },
+  "13_risk_pure_unif": {
+    "family": "risk_pure_unif",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/13_risk_pure_unif.in",
+    "source": "bench"
+  },
+  "14_risk_planted_safe": {
+    "family": "risk_planted_safe",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/14_risk_planted_safe.in",
+    "source": "bench"
+  },
+  "15_gain_vs_risk_anti": {
+    "family": "gain_vs_risk_anti",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/15_gain_vs_risk_anti.in",
+    "source": "bench"
+  },
+  "16_cost_pure_unif": {
+    "family": "cost_pure_unif",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/16_cost_pure_unif.in",
+    "source": "bench"
+  },
+  "17_cost_bimodal_extreme": {
+    "family": "cost_bimodal_extreme",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/17_cost_bimodal_extreme.in",
+    "source": "bench"
+  },
+  "18_cost_sidney_trap_dag": {
+    "family": "cost_sidney_trap_dag",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/18_cost_sidney_trap_dag.in",
+    "source": "bench"
+  },
+  "19_cost_dense_dag_tight": {
+    "family": "cost_dense_dag_tight",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/19_cost_dense_dag_tight.in",
+    "source": "bench"
+  },
+  "20_cost_vs_gain_conflict": {
+    "family": "cost_vs_gain_conflict",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/20_cost_vs_gain_conflict.in",
+    "source": "bench"
+  },
+  "21_cost_vs_all_unif": {
+    "family": "cost_vs_all_unif",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/21_cost_vs_all_unif.in",
+    "source": "bench"
+  },
+  "22_win_tight_w6": {
+    "family": "win_tight_w6",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/22_win_tight_w6.in",
+    "source": "bench"
+  },
+  "23_win_tight_w20_dag": {
+    "family": "win_tight_w20_dag",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/23_win_tight_w20_dag.in",
+    "source": "bench"
+  },
+  "24_win_fixed_anchors": {
+    "family": "win_fixed_anchors",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/24_win_fixed_anchors.in",
+    "source": "bench"
+  },
+  "25_win_hall_partition": {
+    "family": "win_hall_partition",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/25_win_hall_partition.in",
+    "source": "bench"
+  },
+  "26_dag_layered_pipeline": {
+    "family": "dag_layered_pipeline",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/26_dag_layered_pipeline.in",
+    "source": "bench"
+  },
+  "27_dag_long_chains": {
+    "family": "dag_long_chains",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/27_dag_long_chains.in",
+    "source": "bench"
+  },
+  "28_dag_max_m5000_sparse_s": {
+    "family": "dag_max_m5000_sparse_s",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/28_dag_max_m5000_sparse_s.in",
+    "source": "bench"
+  },
+  "29_feasible_razor_b": {
+    "family": "feasible_razor_b",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/29_feasible_razor_b.in",
+    "source": "bench"
+  },
+  "30_feasible_exact_smith_chain": {
+    "family": "feasible_exact_smith_chain",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/30_feasible_exact_smith_chain.in",
+    "source": "bench"
+  },
+  "31_all3_balanced_n500_a": {
+    "family": "all3_balanced_n500_a",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/31_all3_balanced_n500_a.in",
+    "source": "bench"
+  },
+  "32_all3_balanced_n500_b": {
+    "family": "all3_balanced_n500_b",
+    "path": "/home/feifeishomeserver/ICPC/bench/cases/32_all3_balanced_n500_b.in",
+    "source": "bench"
+  },
+  "f9091c10": {
+    "family": "fresh_clustered_roles",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/f9091c10.in",
+    "source": "mkfresh"
+  },
+  "f9091c15": {
+    "family": "fresh_gain_vs_risk_anti",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/f9091c15.in",
+    "source": "mkfresh"
+  },
+  "f9091c20": {
+    "family": "fresh_cost_vs_gain_conflict",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/f9091c20.in",
+    "source": "mkfresh"
+  },
+  "f9091c21": {
+    "family": "fresh_cost_vs_all_unif",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/f9091c21.in",
+    "source": "mkfresh"
+  },
+  "f9091c24": {
+    "family": "fresh_win_fixed_anchors",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/f9091c24.in",
+    "source": "mkfresh"
+  },
+  "f9091c27": {
+    "family": "fresh_dag_long_chains",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/f9091c27.in",
+    "source": "mkfresh"
+  },
+  "f9091c31": {
+    "family": "fresh_all3_balanced_n500_a",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/f9091c31.in",
+    "source": "mkfresh"
+  },
+  "r20261_00_n200_low_sparse_dense_wide_s0.02_m0": {
+    "dk": "dense",
+    "family": "rgen_low_sparse_dense_wide_s0.02_m0",
+    "mix_tag": "m0",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_00_n200_low_sparse_dense_wide_s0.02_m0.in",
+    "rk": "sparse",
+    "sk": "low",
+    "slack_tag": "s0.02",
+    "source": "rgen",
+    "wk": "wide"
+  },
+  "r20261_02_n500_sparse_zero_chains_anchors_s1_m0.05": {
+    "dk": "chains",
+    "family": "rgen_sparse_zero_chains_anchors_s1_m0.05",
+    "mix_tag": "m0.05",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_02_n500_sparse_zero_chains_anchors_s1_m0.05.in",
+    "rk": "zero",
+    "sk": "sparse",
+    "slack_tag": "s1",
+    "source": "rgen",
+    "wk": "anchors"
+  },
+  "r20261_04_n300_plant_anti_none_anchors_s0.02_m1": {
+    "dk": "none",
+    "family": "rgen_plant_anti_none_anchors_s0.02_m1",
+    "mix_tag": "m1",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_04_n300_plant_anti_none_anchors_s0.02_m1.in",
+    "rk": "anti",
+    "sk": "plant",
+    "slack_tag": "s0.02",
+    "source": "rgen",
+    "wk": "anchors"
+  },
+  "r20261_05_n500_plant_anti_chains_none_s5_m0": {
+    "dk": "chains",
+    "family": "rgen_plant_anti_chains_none_s5_m0",
+    "mix_tag": "m0",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_05_n500_plant_anti_chains_none_s5_m0.in",
+    "rk": "anti",
+    "sk": "plant",
+    "slack_tag": "s5",
+    "source": "rgen",
+    "wk": "none"
+  },
+  "r20261_07_n500_low_sparse_dense_narrow_s5_m0.3": {
+    "dk": "dense",
+    "family": "rgen_low_sparse_dense_narrow_s5_m0.3",
+    "mix_tag": "m0.3",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_07_n500_low_sparse_dense_narrow_s5_m0.3.in",
+    "rk": "sparse",
+    "sk": "low",
+    "slack_tag": "s5",
+    "source": "rgen",
+    "wk": "narrow"
+  },
+  "r20261_08_n500_lowrank_corr_none_anchors_s0_m1": {
+    "dk": "none",
+    "family": "rgen_lowrank_corr_none_anchors_s0_m1",
+    "mix_tag": "m1",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_08_n500_lowrank_corr_none_anchors_s0_m1.in",
+    "rk": "corr",
+    "sk": "lowrank",
+    "slack_tag": "s0",
+    "source": "rgen",
+    "wk": "anchors"
+  },
+  "r20261_09_n200_sparse_sparse_sparse_narrow_s0_m0.3": {
+    "dk": "sparse",
+    "family": "rgen_sparse_sparse_sparse_narrow_s0_m0.3",
+    "mix_tag": "m0.3",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_09_n200_sparse_sparse_sparse_narrow_s0_m0.3.in",
+    "rk": "sparse",
+    "sk": "sparse",
+    "slack_tag": "s0",
+    "source": "rgen",
+    "wk": "narrow"
+  },
+  "r20261_10_n200_plantc_anti_dense_wide_s0.2_m0.05": {
+    "dk": "dense",
+    "family": "rgen_plantc_anti_dense_wide_s0.2_m0.05",
+    "mix_tag": "m0.05",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_10_n200_plantc_anti_dense_wide_s0.2_m0.05.in",
+    "rk": "anti",
+    "sk": "plantc",
+    "slack_tag": "s0.2",
+    "source": "rgen",
+    "wk": "wide"
+  },
+  "r20261_12_n200_plantc_anti_none_none_s1_m0": {
+    "dk": "none",
+    "family": "rgen_plantc_anti_none_none_s1_m0",
+    "mix_tag": "m0",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_12_n200_plantc_anti_none_none_s1_m0.in",
+    "rk": "anti",
+    "sk": "plantc",
+    "slack_tag": "s1",
+    "source": "rgen",
+    "wk": "none"
+  },
+  "r20261_18_n200_roles_sparse_none_none_s1_m0.05": {
+    "dk": "none",
+    "family": "rgen_roles_sparse_none_none_s1_m0.05",
+    "mix_tag": "m0.05",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20261_18_n200_roles_sparse_none_none_s1_m0.05.in",
+    "rk": "sparse",
+    "sk": "roles",
+    "slack_tag": "s1",
+    "source": "rgen",
+    "wk": "none"
+  },
+  "r20262_00_n500_roles_zero_sparse_none_s5_m1": {
+    "dk": "sparse",
+    "family": "rgen_roles_zero_sparse_none_s5_m1",
+    "mix_tag": "m1",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20262_00_n500_roles_zero_sparse_none_s5_m1.in",
+    "rk": "zero",
+    "sk": "roles",
+    "slack_tag": "s5",
+    "source": "rgen",
+    "wk": "none"
+  },
+  "r20262_03_n200_lowrank_unif_none_none_s0.02_m0.3": {
+    "dk": "none",
+    "family": "rgen_lowrank_unif_none_none_s0.02_m0.3",
+    "mix_tag": "m0.3",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20262_03_n200_lowrank_unif_none_none_s0.02_m0.3.in",
+    "rk": "unif",
+    "sk": "lowrank",
+    "slack_tag": "s0.02",
+    "source": "rgen",
+    "wk": "none"
+  },
+  "r20262_10_n500_unif_unif_none_anchors_s0.2_m0.05": {
+    "dk": "none",
+    "family": "rgen_unif_unif_none_anchors_s0.2_m0.05",
+    "mix_tag": "m0.05",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20262_10_n500_unif_unif_none_anchors_s0.2_m0.05.in",
+    "rk": "unif",
+    "sk": "unif",
+    "slack_tag": "s0.2",
+    "source": "rgen",
+    "wk": "anchors"
+  },
+  "r20262_11_n300_unif_zero_chains_narrow_s0.2_m0": {
+    "dk": "chains",
+    "family": "rgen_unif_zero_chains_narrow_s0.2_m0",
+    "mix_tag": "m0",
+    "path": "/home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/pool/r20262_11_n300_unif_zero_chains_narrow_s0.2_m0.in",
+    "rk": "zero",
+    "sk": "unif",
+    "slack_tag": "s0.2",
+    "source": "rgen",
+    "wk": "narrow"
+  }
+}
