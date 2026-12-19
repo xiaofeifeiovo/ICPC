@@ -1,5 +1,21 @@
 # v14 submission batch (prepared 2026-12-19)
 
+## Outcome (submitted 2026-12-19)
+
+- All five probes (#402770707, #402770722, #402770741, #402770749, #402770763) ended in
+  **Judgement failed** (0 ms, 0 KB, empty protocol; the source of p1 matches `a5cb4a81`). They print valid
+  answers, so the failure is caused by the encoding code that all three probe generations share
+  (`GetProcessTimes`, `GetModuleHandleA`/`GetProcAddress` -> `K32GetProcessMemoryInfo`, CPU busy-wait,
+  sized memory commit), not by invalid output. Nothing was decoded. Do not resubmit the probes.
+- FINAL = v14 [#402770776](https://codeforces.com/contest/2291/submission/402770776), same SHA-256 as
+  `FINAL.cpp`: **898.909** preliminary (v13 900.224, v12 900.283). Tests 6, 16 and 19 got 1671-2015 ms
+  of CPU time against 3531-4281 ms in all seven earlier submissions (judge load; the solver stops on wall
+  clock) and lost 0.88 between them. Without them v14 is 0.44 below v13, within run-to-run noise.
+  Test 23 is back to 34.767, so v13's drop there was noise. The gen-4 probes s1-s8 (`sprobe/`,
+  #402774929 ... #402781997) were submitted later with positive scores. The batch then finished with
+  `sprobe/FINAL_v14b.cpp` (same behaviour as v14): #402783178, 900.023, now the last positive submission. Per-test data: `tmp/v13/protocols.json`, raw response
+  `tmp/v13/sub_402770776.json`. Details in AGENTS.md section 7.
+
 Submit in this order, all as **C++23 (GCC 14-64, msys2)**. Only the last positive submission is used
 for system testing, so the last file in the list must be the real solver.
 

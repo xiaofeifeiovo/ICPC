@@ -88,7 +88,7 @@ struct Rng {
   // One draw: the high half picks the rank band, the low half the rank.
   inline int pick_cand(int cnt) {
     u64 x = u64n(); u32 r = (u32)(((x >> 32) * 100) >> 32);
-    return (int)(((x & 0xFFFFFFFFULL) * (u32)min(r < 25 ? 3 : (r < 60 ? 12 : (r < 85 ? 30 : cnt)), cnt)) >> 32);
+    return (int)(((x & 0xFFFFFFFFULL) * (u32)min(r < 30 ? 1 : (r < 65 ? 4 : (r < 90 ? 12 : cnt)), cnt)) >> 32);
   }
 };
 
@@ -563,7 +563,6 @@ struct State {
   }
   inline void ensure_rev() { if (rev_dirty) rebuild_from(1); }
   NOINL void rebuild_range(int lo, int hi) {
-    if (sym_ratio > 0.35) { rebuild_from(lo); return; }
     for (int k = max(1, lo), e = min(N, hi); k <= e; ++k) { int a = pi[k]; pos[a] = k; pO[k] = pO[k - 1] + O[a]; pP[k] = pP[k - 1] + P[a]; }
     rev_dirty = true;
   }
@@ -593,7 +592,8 @@ struct State {
     int lx = b - a + 1, ly = c - b;
     for (int k = a; k <= b; ++k) if (k + ly > R[pi[k]]) return false;
     for (int k = b + 1; k <= c; ++k) if (k - lx < L[pi[k]]) return false;
-    for (int k = a; k <= b; ++k) for (int w : tout[pi[k]]) { int pw = pos[w]; if (pw > b && pw <= c) return false; }
+    if (lx <= ly) { for (int k = a; k <= b; ++k) for (int w : tout[pi[k]]) { int pw = pos[w]; if (pw > b && pw <= c) return false; } }
+    else { for (int k = b + 1; k <= c; ++k) for (int w : tin[pi[k]]) { int pw = pos[w]; if (pw >= a && pw <= b) return false; } }
     return true;
   }
   NOINL bool can_rev(int a, int b) const {
@@ -2087,7 +2087,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
   auto pu = [&]() { return (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N); };
   auto drg = [&](int u, int& lo, int& hi) {
     lo = L[u]; hi = R[u];
-    if (has_dag) { for (int w : tin[u]) lo = max(lo, pos[w] + 1); for (int w : tout[u]) hi = min(hi, pos[w] - 1); }
+    if (has_dag && no_win) { for (int w : tin[u]) lo = max(lo, pos[w] + 1); for (int w : tout[u]) hi = min(hi, pos[w] - 1); }
   };
   VI bad = uc ? get_worst_cuts(st, g_alpha(st.G), 44) : VI{};
   for (u64 i = 0; ; ++i) {
@@ -2116,7 +2116,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
     if (m < c1) {
       int a = pu(), u = pi[a], lo, hi, c; drg(u, lo, hi);
       if (lo >= hi) continue;
-      if (uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[u])) {
+      if (uc && rng.ri(100) < 88 && (cand_in_cnt[u] || cand_out_cnt[u])) {
         if ((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[u]) { c = pci(u); if (c < a) ++c; }
         else { c = pco(u); if (c > a) --c; }
         if (c < lo || c > hi) c = rng.rr(lo, hi);
@@ -2147,7 +2147,7 @@ NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 =
       }
       int u = pi[a], v = pi[b];
       if (c < 1) {
-        if (uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[v])) {
+        if (uc && rng.ri(100) < 88 && (cand_in_cnt[u] || cand_out_cnt[v])) {
           if ((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[v]) { int p = pci(u); c = p > b ? p : p + 1; }
           else { int p = pco(v); c = p < a ? p : p - 1; }
         } else c = (s && !rng.ri(2)) ? bad[rng.ri(s)] : rng.rr(L[u], R[v]);
@@ -2701,9 +2701,10 @@ NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   if (has_best && ((!apw && !dense_pins && !rzb) || sym_ratio > 0.65) && elapsed_sec() < TL * 0.72) {
     bool h = (sym_ratio > 0.65);
     // One slow anneal beats restarts and the ILS loop on structured gains.
+    // It ends warm: a colder finish only freezes it, and VND polishes after.
     double u = h ? min(1.57, (TL - elapsed_sec()) * 0.75) : min(2.38, (TL - elapsed_sec()) * 0.81);
     if (u > 0.04) {
-      State st; st.init(best_pi.data()); run_sa(st, elapsed_sec() + u, rng, h ? 0.65 : 0.55, h ? 0.15 : 0.30);
+      State st; st.init(best_pi.data()); run_sa(st, elapsed_sec() + u, rng, h ? 0.65 : 0.55, h ? 0.15 : 1.5);
       if (st.cost > B && st.cost <= fB(1.04)) { ratio_repair(st.pi); st.rebuild_all(); }
       if (st.cost <= B && elapsed_sec() < TL - 0.05) { run_vnd(st, false, cap_add(TL - 0.04, 0.08), false); reg(st); }
       if (em) rebuild_candidates(g_alpha(best_G));
@@ -2713,7 +2714,7 @@ NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   tcap = TL - 0.01;
   State cur; cur.init(has_best ? best_pi.data() : inits[0].pi.data());
   i64 lg = best_G; long double lp = best_pts; int sg = 0, rd = 0;
-  double tt[] = {0.30, 0.70, 1.35}; int tp[] = {0, 3, 7};
+  double tt[] = {0.25, 0.25, 0.25}; int tp[] = {0, 0, 0};
   while (elapsed_sec() < tcap) {
     ++rd;
     if (em && has_best && N >= 40 && elapsed_sec() + 0.14 < tcap) {
