@@ -1,0 +1,39 @@
+--- /home/feifeishomeserver/ICPC/solution_readable.cpp	2026-12-19 01:52:18.265876621 +0800
++++ /home/feifeishomeserver/ICPC/tmp/v14/gemini_headroom/src/variant_clean.cpp	2026-12-19 03:29:56.394245734 +0800
+@@ -2054,7 +2054,7 @@
+     double x = (g - st.G) * iq, lf = (iq > 0.0 && fabs(x) < 0.04) ? (lg + x * (1.0 - x * (0.5 - x / 3.0))) : (Q_s + g > 0 ? log((double)(Q_s + g)) : -30.0);
+     return lf - invB * c - 2.0e-6 * e - (c > B ? pen * (c - B) * invB : 0.0);
+   };
+-  double cf = ep(st.G, st.E, st.cost), T = T0, lr = log(T1 / T0), gs = 0.0; int gc = 0;
++  double cf = ep(st.G, st.E, st.cost), T = T0, lr = log(T1 / T0), gs = 0.0; int gc = 0, tn = 0, ta = 0; bool td = pc || dur <= 1.0;
+   i64 bc = st.cost; static int ba[MAXN + 2]; if (pc) copy_pi(ba, pi);
+   // log(u) for the Metropolis test comes from a table with linear
+   // interpolation; moves below -12T are rejected without a draw.
+@@ -2068,6 +2068,7 @@
+     return (q ? lgt[q] + f * (lgt[q + 1] - lgt[q]) : log((f + 1e-12) / 1024.0)) * T < d;
+   };
+   auto done = [&]() {
++    if (!td) ++ta;
+     if (pc) { cf = -(double)st.cost; if (st.cost < bc) { bc = st.cost; copy_pi(ba, pi); } }
+     else { slg(); cf = ep(st.G, st.E, st.cost); }
+     try_st(st);
+@@ -2090,11 +2091,18 @@
+   };
+   VI bad = uc ? get_worst_cuts(st, g_alpha(st.G), 44) : VI{};
+   for (u64 i = 0; ; ++i) {
++    if (!td) ++tn;
+     if (pc && st.cost <= B) break;
+     if (!pc && (i & 63) == 0) { gs += st.cost > B; ++gc; }
+     if ((i & 4095) == 0) {
+       double nw = elapsed_sec(); if (nw >= tcap) break;
+-      double pr = (nw - ts) / dur; T = T0 * exp(lr * pr);
++      double pr = (nw - ts) / dur;
++      if (!td && tn >= 16384) {
++        if (pr < 0.08 && ta < tn * 0.06 && T0 < 0.04) { T0 = min(0.04, T0 * 1.65); lr = log(T1 / T0); }
++        else td = true;
++        tn = ta = 0;
++      }
++      T = T0 * exp(lr * pr);
+       if (!pc && gc > 0) {
+         double fr = gs / gc; gs = 0.0; gc = 0;
+         if (pr > 0.88 ? (fr > 0.0 || st.cost > B) : fr > 0.3) pen = min(1e6, pen * (pr > 0.88 ? 1.6 : 1.25));
