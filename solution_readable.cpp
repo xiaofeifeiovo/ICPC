@@ -2701,9 +2701,10 @@ NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   if (has_best && ((!apw && !dense_pins && !rzb) || sym_ratio > 0.65) && elapsed_sec() < TL * 0.72) {
     bool h = (sym_ratio > 0.65);
     // One slow anneal beats restarts and the ILS loop on structured gains.
+    // It ends warm: a colder finish only freezes it, and VND polishes after.
     double u = h ? min(1.57, (TL - elapsed_sec()) * 0.75) : min(2.38, (TL - elapsed_sec()) * 0.81);
     if (u > 0.04) {
-      State st; st.init(best_pi.data()); run_sa(st, elapsed_sec() + u, rng, h ? 0.65 : 0.55, h ? 0.15 : 0.30);
+      State st; st.init(best_pi.data()); run_sa(st, elapsed_sec() + u, rng, h ? 0.65 : 0.55, h ? 0.15 : 1.5);
       if (st.cost > B && st.cost <= fB(1.04)) { ratio_repair(st.pi); st.rebuild_all(); }
       if (st.cost <= B && elapsed_sec() < TL - 0.05) { run_vnd(st, false, cap_add(TL - 0.04, 0.08), false); reg(st); }
       if (em) rebuild_candidates(g_alpha(best_G));
