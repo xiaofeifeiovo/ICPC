@@ -113,3 +113,17 @@ tmp/v15/helium3/*
 !tmp/v15/helium3/*.py
 !tmp/v15/helium3/*.cpp
 !tmp/v15/helium3/*.json
+
+!tmp/v18_plan/
+tmp/v18_plan/*
+!tmp/v18_plan/*.md
+!tmp/v18_plan/*.py
+!tmp/v18_plan/FINAL_v18.cpp
+!tmp/v18_plan/res/
+tmp/v18_plan/res/*
+!tmp/v18_plan/res/*.json
+!tmp/v18_plan/data/
+tmp/v18_plan/data/*
+!tmp/v18_plan/data/*/
+tmp/v18_plan/data/*/*
+!tmp/v18_plan/data/*/manifest.json
