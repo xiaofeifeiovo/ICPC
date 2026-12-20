@@ -127,3 +127,16 @@ tmp/v18_plan/data/*
 !tmp/v18_plan/data/*/
 tmp/v18_plan/data/*/*
 !tmp/v18_plan/data/*/manifest.json
+
+!tmp/v19_plan/
+tmp/v19_plan/*
+!tmp/v19_plan/*.md
+!tmp/v19_plan/*.py
+!tmp/v19_plan/res/
+tmp/v19_plan/res/*
+!tmp/v19_plan/res/*.json
+!tmp/v19_plan/data/
+tmp/v19_plan/data/*
+!tmp/v19_plan/data/*/
+tmp/v19_plan/data/*/*
+!tmp/v19_plan/data/*/manifest.json
