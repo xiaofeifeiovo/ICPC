@@ -1,0 +1,10 @@
+{
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "bins": {
+    "V_feat": "4b27d92e23fe15f37b2f9faac7d4fc14fed9e69391b4ada2dae4afde2459b867",
+    "F_cut": "58a279221f2ec763b9c1d894b8b6288cd139016c0e6f216f0aff3843a3f3e5ed",
+    "F_long": "a45afa887d761a2add97461684cd5ef1dd0fccb8da604c1359adedd73e28b6fc",
+    "V_feat_diag": "268166b5855d4bb54b0c4ade13b3e4fefe7b3a5c52c475b5e29f3f066f6f573b",
+    "F_long_diag": "7ba0253b416074d0fb32a1f4c2929637bd3b90e4149f12428badc0f808bd94c5"
+  }
+}

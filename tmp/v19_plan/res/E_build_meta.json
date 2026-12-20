@@ -1,0 +1,13 @@
+{
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "bins": {
+    "V": "ddfc1f3d09eb3c745940703560ffe95726f4af08e3ce4df28517c08e84b50404",
+    "E0": "03ecb2ebf1fba63fa1b59fbd2b804bcb7bf9964fee7db670155dbb5ba25b12df",
+    "E1": "23c0c6539864fe2e5f5682ddeef328ca0087b5279afc699875350bf6111710cf",
+    "E2": "9a51be490b9a9ba2c68c1a46e74697bdd72b7e90847650ae7f210ebbee00f2ea",
+    "V_diag": "9724d516c56acca6b25fecd01b2181103dd24fcd724096d79eee6a6c1dc05089",
+    "E0_diag": "ef6e089fe4235d27ab5eef61be65f2f2e7905ee264ebaff93d12b2013912871c",
+    "E1_diag": "d51f70bc0f49cf9cdfd1eab0a365a39f95e901c7ec220914d42974b3024874b1",
+    "E2_diag": "e345bcde9187eaa48915ded9a2851129a6388a2a5e78e5d822640ab56356538b"
+  }
+}

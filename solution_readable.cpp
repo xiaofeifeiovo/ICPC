@@ -123,6 +123,7 @@ double pavO[MAXN];
 bool has_pav_diff = false;
 i64 sm_prefO[MAXN + 1], sm_prefP[MAXN + 1];
 float meet_cost[MAXN][MAXN];
+bool prop2_chg = false, flipped = false;
 u64 zob[MAXN], zob2[MAXN];
 
 double sym_ratio = 0.0, w_spread = 0.0, top_edge_gain = 0.0;
@@ -338,9 +339,10 @@ NOINL void propagate(bool dtb, double tcap) {
         int v = bit_id(w, m); if (!desc_[u].hit(anc[v], NW)) adj[u].push_back(v);
       }
     }
+    if (dtb && ch) prop2_chg = true;
     if (!ch) break;
   }
-  bool ok = true; build_tc(adj, ok); rebuild_tred();
+  bool ok = true; build_tc(adj, ok); if (dtb && !ok) prop2_chg = true; rebuild_tred();
 }
 
 NOINL void compute_meet_cost() {
@@ -550,7 +552,85 @@ NOINL bool sinkhorn_duals(int sz, double km[MAXN + 1][MAXN + 1], const double* r
   return true;
 }
 
+static float (*cmix)[MAXN] = meet_cost;
+inline bool is_fin(double x) { return fabs(x) < 1e300; }
+NOINL void prepare_mix(double stop) {
+  static float alt[MAXN][MAXN];
+  static double z[MAXN][MAXN + 2], le[MAXN][MAXN + 2], ge[MAXN][MAXN + 2], rn[MAXN];
+  cmix = meet_cost;
+  double t = max(1e-8, 0.30 * w_spread);
+  if (N < 4 || !has_dag || no_win || dense_pins || !cost_matters || prop2_chg || t <= 1e-8 || !is_fin(t) || !(invB > 0.0) || !is_fin(invB)) return;
+  for (int u = 0; u < N; ++u) {
+    if (elapsed_sec() > stop) return;
+    int l = L[u], r = R[u]; if (l < 1 || l > r || r > N) return;
+    for (int k = 0; k < l; ++k) z[u][k] = 0.0;
+    for (int k = r + 1; k <= N + 1; ++k) z[u][k] = 0.0;
+    auto f = [&](int k) -> i64 { return P[u] * sm_prefO[k - 1] + O[u] * (totP - sm_prefP[k - 1]); };
+    i64 m = f(l);
+    for (int k = l + 1; k <= r; ++k) m = min(m, f(k));
+    for (int k = l; k <= r; ++k) z[u][k] = exp(-((double)(f(k) - m) * invB) / t);
+    le[u][0] = 0.0;
+    for (int k = 1; k <= N; ++k) le[u][k] = le[u][k - 1] + z[u][k];
+    le[u][N + 1] = le[u][N];
+    ge[u][N + 1] = 0.0;
+    for (int k = N; k >= 1; --k) ge[u][k] = ge[u][k + 1] + z[u][k];
+    ge[u][0] = ge[u][1];
+    double s = le[u][N];
+    if (!(s > 0.0) || !is_fin(s)) return;
+    double is = 1.0 / s;
+    for (int k = 0; k <= N + 1; ++k) {
+      le[u][k] = -t * log(max(1e-12, le[u][k] * is));
+      ge[u][k] = -t * log(max(1e-12, ge[u][k] * is));
+    }
+    for (int k = l; k <= r; ++k) z[u][k] = (double)(f(k) - m) * invB;
+  }
+  for (int u = 0; u < N; ++u) {
+    if (elapsed_sec() > stop) return;
+    double m = 1e300, s = 0.0;
+    for (int k = L[u]; k <= R[u]; ++k) {
+      double q = 0.0;
+      for (int a : tin[u]) q += le[a][k - 1];
+      for (int b : tout[u]) q += ge[b][k + 1];
+      z[u][k] += q;
+      if (z[u][k] < m) m = z[u][k];
+    }
+    if (!is_fin(m)) return;
+    for (int k = L[u]; k <= R[u]; ++k) {
+      z[u][k] = exp((m - z[u][k]) / t);
+      s += z[u][k] * z[u][k];
+    }
+    if (!(s > 0.0) || !is_fin(s)) return;
+    rn[u] = 1.0 / sqrt(s);
+    if (!is_fin(rn[u])) return;
+  }
+  for (int u = 0; u < N; ++u) {
+    if (elapsed_sec() > stop) return;
+    alt[u][u] = meet_cost[u][u];
+    for (int v = 0; v < N; ++v) if (u != v) {
+      if (forbid_adj[u][v]) { alt[u][v] = meet_cost[u][v]; continue; }
+      int a = max(L[u], L[v] - 1), b = min(R[u], R[v] - 1);
+      const double *zu = z[u], *zv = z[v] + 1;
+      double s0 = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
+      int k = a;
+      for (; k + 3 <= b; k += 4) {
+        s0 += zu[k] * zv[k]; s1 += zu[k + 1] * zv[k + 1];
+        s2 += zu[k + 2] * zv[k + 2]; s3 += zu[k + 3] * zv[k + 3];
+      }
+      double s = (s0 + s1) + (s2 + s3);
+      for (; k <= b; ++k) s += zu[k] * zv[k];
+      double ov = s * rn[u] * rn[v];
+      if (!is_fin(ov)) return;
+      double c = -t * log(clamp(ov, 1e-12, 1.0));
+      float mv = 0.5f * (meet_cost[u][v] + (float)(c + (max(0LL, O[u] * P[v] - O[v] * P[u]) / 2) * invB));
+      if (!is_fin(mv)) return;
+      alt[u][v] = mv;
+    }
+  }
+  if (elapsed_sec() <= stop) cmix = alt;
+}
+
 NOINL void rebuild_candidates(double alpha) {
+  const float (*mc)[MAXN] = flipped ? meet_cost : cmix;
   double cb = max(dag_pair_lb, has_best ? best_cost : dag_pair_lb) * invB;
   double cp = (cb > 0.10) ? min(3.5, 1.00 * sqrt(1.0 + max(mu_lam, cb > 0.85 ? 6.0 : 0.0))) : 0.02;
   static double km[MAXN + 1][MAXN + 1], rmx[MAXN + 1], sdu[MAXN + 1], sdv[MAXN + 1];
@@ -560,7 +640,7 @@ NOINL void rebuild_candidates(double alpha) {
     for (int u = 0; u < N; ++u) {
       double mx = -1e30;
       for (int v = 0; v < N; ++v) if (u != v && !forbid_adj[u][v]) {
-        double w = e_val(u, v, alpha) - cp * meet_cost[u][v];
+        double w = e_val(u, v, alpha) - cp * mc[u][v];
         km[u][v] = w; if (w > mx) mx = w; s1 += w; s2 += w * w; ++cn;
       } else km[u][v] = -1e30;
       rmx[u] = mx;
@@ -575,8 +655,9 @@ NOINL void rebuild_candidates(double alpha) {
     for (int v = 0; v < N; ++v) {
       int a = d ? v : u, b = d ? u : v;
       if (a == b || forbid_adj[a][b]) continue;
-      double w = e_val(a, b, alpha) - cp * meet_cost[a][b];
-      tv.emplace_back(-(usk ? (w - (d ? sdu[a] : sdv[b])) : w), v); if (!d) vs.push_back(w);
+      double w = e_val(a, b, alpha) - cp * mc[a][b];
+      tv.emplace_back(-(usk ? (w - (d ? sdu[a] : sdv[b])) : w), v);
+      if (!d) vs.push_back(e_val(a, b, alpha) - cp * meet_cost[a][b]);
     }
     if (!d && !vs.empty()) { int m = vsz(vs) / 2; nth_element(vs.begin(), vs.begin() + m, vs.end()); sg += *max_element(vs.begin() + m, vs.end()) - vs[m]; ++cg; }
     int* dst = d ? cand_in[u] : cand_out[u]; int t1 = min(k1, vsz(tv));
@@ -797,6 +878,7 @@ NOINL void build_pav_from_sid() {
 }
 
 NOINL void flip_problem() {
+  flipped = !flipped;
   for (int i = 0; i < N; ++i) {
     int nl = N + 1 - R[i], nr = N + 1 - L[i]; L[i] = nl; R[i] = nr;
     swap(anc[i], desc_[i]); swap(tin[i], tout[i]); swap(O[i], P[i]);
@@ -2589,6 +2671,7 @@ NOINL void refine_band(int pass, double tcap) {
 }
 
 NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
+  if (em && has_best && elapsed_sec() < TL * 0.65) prepare_mix(cap_add(TL * 0.68, 0.065));
   if (em) rebuild_candidates(has_best ? g_alpha(best_G) : alpha);
   int bt = (!inits.empty() && inits[0].feas) ? inits[0].tag : 0;
   vector<Arr> stv;
