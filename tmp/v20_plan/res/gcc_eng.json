@@ -1,0 +1,25 @@
+{
+  "gcc_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "cpp23_compile_sec": 9.897,
+  "cpp17_compile_sec": 8.009,
+  "static_checks": [
+    "c++17",
+    "c++20",
+    "c++23",
+    "gnu++17+GNU",
+    "gnu++20+GNU",
+    "c++17-pedantic",
+    "c++17-fsigned-char"
+  ],
+  "det_cmp_9": "9/9 byte-identical",
+  "ubsan_13_030s": "13/13 valid, 0 stderr",
+  "ubsan_6_strata_200s": [
+    "f2008_c0_p01_F1_F1_n325",
+    "f2008_c0_p10_sp10_sp10_c1_n500",
+    "f2008_c0_p06_ssq_ssq_500_n500",
+    "f2008_c0_p13_corr_cn10q_n500",
+    "f2008_c0_p03_F2_F2_norm_n500",
+    "f2008_c0_p05_F3_F3_mgn_n452"
+  ],
+  "o2_008s_razor_and_B1": "razor valid: yes; B=1 clean exit + full perm + scorer rejected (rc=1)"
+}

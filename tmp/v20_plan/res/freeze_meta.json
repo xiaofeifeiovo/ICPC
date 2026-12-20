@@ -1,0 +1,55 @@
+{
+  "candidate": "B4_pav (v20 candidate)",
+  "frozen_at_utc": "2026-12-20T14:07:21Z",
+  "description": "1/sqrt(deg) damped multi-hop topological forward-backward BP in prepare_mix + cmix integration into build_reduced_w (frontier_beam) with exact mirror transpose in flip_problem + cmix activation on has_pav_diff beam calls (mc1=0.50, mc2=0.75).",
+  "compile_cmd": "g++ -O2 -std=c++17",
+  "files": {
+    "v20_readable.cpp": {
+      "sha256": "5872463367a5019937b51ef1129e13f91be65d5ae76c2d913759f58193200ed0",
+      "bytes": 145623,
+      "lines": 2898
+    },
+    "FINAL_v20.cpp": {
+      "sha256": "18523c0b5c5683ec1e5fb73f151ebba940f7d3f5d07381c6ffdb813da31588c0",
+      "lf_bytes": 64499,
+      "lines": 550,
+      "crlf_bytes": 65049,
+      "crlf_margin": 487
+    },
+    "v20_seeded.cpp": {
+      "sha256": "2c901e24f53f410d7a6b729b1c0fd39d2b89ec1a7bf909d276c6a7948907ecf8",
+      "bytes": 145707
+    },
+    "v19_seeded.cpp": {
+      "sha256": "347451f9cd9cd08202ae3cf97dc9e09493801d0f9e9acdd1e37931ba3b21cdd2",
+      "bytes": 144322
+    },
+    "FINAL_v19.cpp": {
+      "sha256": "6ec9b93e6b84e54e1d0218ae39236acd85f19af6cdc3b40ef1dcd2a900555d6d",
+      "lf_bytes": 63949
+    }
+  },
+  "sealed_batches_planned": {
+    "sealA": {
+      "master_seed": 2007,
+      "profile": "cal",
+      "size_mode": "mid",
+      "seeds": [
+        0,
+        231,
+        232
+      ],
+      "official_unhooked": true
+    },
+    "sealB": {
+      "master_seed": 2008,
+      "profile": "shiftB",
+      "size_mode": "mid",
+      "seeds": [
+        0,
+        231,
+        232
+      ]
+    }
+  }
+}

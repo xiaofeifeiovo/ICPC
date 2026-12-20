@@ -1,0 +1,20 @@
+{
+  "o2_008_valid": [
+    "f2008_c0_p10_sp10_sp10_c1_n500",
+    "f2008_c0_p03_F2_F2_norm_n500",
+    "28_dag_max_m5000_sparse_s",
+    "32_all3_balanced_n500_b"
+  ],
+  "ub005_0stderr_fullperm": [
+    "f2008_c0_p10_sp10_sp10_c1_n500",
+    "f2008_c0_p03_F2_F2_norm_n500",
+    "28_dag_max_m5000_sparse_s",
+    "32_all3_balanced_n500_b"
+  ],
+  "ub035_valid_0stderr": [
+    "f2008_c0_p10_sp10_sp10_c1_n500",
+    "f2008_c0_p03_F2_F2_norm_n500",
+    "28_dag_max_m5000_sparse_s",
+    "32_all3_balanced_n500_b"
+  ]
+}

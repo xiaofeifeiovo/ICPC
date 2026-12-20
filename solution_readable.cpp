@@ -552,11 +552,11 @@ NOINL bool sinkhorn_duals(int sz, double km[MAXN + 1][MAXN + 1], const double* r
   return true;
 }
 
+static float alt_mc[MAXN][MAXN];
 static float (*cmix)[MAXN] = meet_cost;
 inline bool is_fin(double x) { return fabs(x) < 1e300; }
 NOINL void prepare_mix(double stop) {
-  static float alt[MAXN][MAXN];
-  static double z[MAXN][MAXN + 2], le[MAXN][MAXN + 2], ge[MAXN][MAXN + 2], rn[MAXN];
+  static double z[MAXN][MAXN + 2], le[MAXN][MAXN + 2], ge[MAXN][MAXN + 2], rn[MAXN], tmp[MAXN + 2];
   cmix = meet_cost;
   double t = max(1e-8, 0.30 * w_spread);
   if (N < 4 || !has_dag || no_win || dense_pins || !cost_matters || prop2_chg || t <= 1e-8 || !is_fin(t) || !(invB > 0.0) || !is_fin(invB)) return;
@@ -568,30 +568,51 @@ NOINL void prepare_mix(double stop) {
     auto f = [&](int k) -> i64 { return P[u] * sm_prefO[k - 1] + O[u] * (totP - sm_prefP[k - 1]); };
     i64 m = f(l);
     for (int k = l + 1; k <= r; ++k) m = min(m, f(k));
-    for (int k = l; k <= r; ++k) z[u][k] = exp(-((double)(f(k) - m) * invB) / t);
-    le[u][0] = 0.0;
-    for (int k = 1; k <= N; ++k) le[u][k] = le[u][k - 1] + z[u][k];
-    le[u][N + 1] = le[u][N];
-    ge[u][N + 1] = 0.0;
-    for (int k = N; k >= 1; --k) ge[u][k] = ge[u][k + 1] + z[u][k];
-    ge[u][0] = ge[u][1];
-    double s = le[u][N];
-    if (!(s > 0.0) || !is_fin(s)) return;
-    double is = 1.0 / s;
-    for (int k = 0; k <= N + 1; ++k) {
-      le[u][k] = -t * log(max(1e-12, le[u][k] * is));
-      ge[u][k] = -t * log(max(1e-12, ge[u][k] * is));
-    }
     for (int k = l; k <= r; ++k) z[u][k] = (double)(f(k) - m) * invB;
+  }
+  for (int u : topo) {
+    if (elapsed_sec() > stop) return;
+    int l = L[u], r = R[u];
+    double di = tin[u].size() > 1 ? 1.0 / sqrt((double)tin[u].size()) : 1.0, m = 1e300;
+    for (int k = l; k <= r; ++k) {
+      double q = 0.0; for (int a : tin[u]) q += le[a][k - 1];
+      tmp[k] = z[u][k] + di * q; if (tmp[k] < m) m = tmp[k];
+    }
+    if (!is_fin(m)) return;
+    double acc = 0.0;
+    for (int k = 0; k < l; ++k) le[u][k] = 0.0;
+    for (int k = l; k <= r; ++k) { acc += exp((m - tmp[k]) / t); le[u][k] = acc; }
+    for (int k = r + 1; k <= N + 1; ++k) le[u][k] = acc;
+    if (!(acc > 0.0) || !is_fin(acc)) return;
+    double ia = 1.0 / acc;
+    for (int k = 0; k <= N + 1; ++k) le[u][k] = -t * log(max(1e-12, le[u][k] * ia));
+  }
+  for (int i = N - 1; i >= 0; --i) {
+    if (elapsed_sec() > stop) return;
+    int u = topo[i], l = L[u], r = R[u];
+    double do_ = tout[u].size() > 1 ? 1.0 / sqrt((double)tout[u].size()) : 1.0, m = 1e300;
+    for (int k = l; k <= r; ++k) {
+      double q = 0.0; for (int b : tout[u]) q += ge[b][k + 1];
+      tmp[k] = z[u][k] + do_ * q; if (tmp[k] < m) m = tmp[k];
+    }
+    if (!is_fin(m)) return;
+    double acc = 0.0;
+    for (int k = N + 1; k > r; --k) ge[u][k] = 0.0;
+    for (int k = r; k >= l; --k) { acc += exp((m - tmp[k]) / t); ge[u][k] = acc; }
+    for (int k = l - 1; k >= 0; --k) ge[u][k] = acc;
+    if (!(acc > 0.0) || !is_fin(acc)) return;
+    double ia = 1.0 / acc;
+    for (int k = 0; k <= N + 1; ++k) ge[u][k] = -t * log(max(1e-12, ge[u][k] * ia));
   }
   for (int u = 0; u < N; ++u) {
     if (elapsed_sec() > stop) return;
+    double di = tin[u].size() > 1 ? 1.0 / sqrt((double)tin[u].size()) : 1.0, do_ = tout[u].size() > 1 ? 1.0 / sqrt((double)tout[u].size()) : 1.0;
     double m = 1e300, s = 0.0;
     for (int k = L[u]; k <= R[u]; ++k) {
-      double q = 0.0;
-      for (int a : tin[u]) q += le[a][k - 1];
-      for (int b : tout[u]) q += ge[b][k + 1];
-      z[u][k] += q;
+      double qi = 0.0, qo = 0.0;
+      for (int a : tin[u]) qi += le[a][k - 1];
+      for (int b : tout[u]) qo += ge[b][k + 1];
+      z[u][k] += di * qi + do_ * qo;
       if (z[u][k] < m) m = z[u][k];
     }
     if (!is_fin(m)) return;
@@ -605,9 +626,9 @@ NOINL void prepare_mix(double stop) {
   }
   for (int u = 0; u < N; ++u) {
     if (elapsed_sec() > stop) return;
-    alt[u][u] = meet_cost[u][u];
+    alt_mc[u][u] = meet_cost[u][u];
     for (int v = 0; v < N; ++v) if (u != v) {
-      if (forbid_adj[u][v]) { alt[u][v] = meet_cost[u][v]; continue; }
+      if (forbid_adj[u][v]) { alt_mc[u][v] = meet_cost[u][v]; continue; }
       int a = max(L[u], L[v] - 1), b = min(R[u], R[v] - 1);
       const double *zu = z[u], *zv = z[v] + 1;
       double s0 = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
@@ -623,14 +644,13 @@ NOINL void prepare_mix(double stop) {
       double c = -t * log(clamp(ov, 1e-12, 1.0));
       float mv = 0.5f * (meet_cost[u][v] + (float)(c + (max(0LL, O[u] * P[v] - O[v] * P[u]) / 2) * invB));
       if (!is_fin(mv)) return;
-      alt[u][v] = mv;
+      alt_mc[u][v] = mv;
     }
   }
-  if (elapsed_sec() <= stop) cmix = alt;
+  if (elapsed_sec() <= stop) cmix = alt_mc;
 }
-
 NOINL void rebuild_candidates(double alpha) {
-  const float (*mc)[MAXN] = flipped ? meet_cost : cmix;
+  const float (*mc)[MAXN] = cmix;
   double cb = max(dag_pair_lb, has_best ? best_cost : dag_pair_lb) * invB;
   double cp = (cb > 0.10) ? min(3.5, 1.00 * sqrt(1.0 + max(mu_lam, cb > 0.85 ? 6.0 : 0.0))) : 0.02;
   static double km[MAXN + 1][MAXN + 1], rmx[MAXN + 1], sdu[MAXN + 1], sdv[MAXN + 1];
@@ -801,7 +821,7 @@ NOINL void build_reduced_w(double alpha, double beta, double mw = 0.0, int am = 
   (void)tcap; (void)bwd;
   static double r1[MAXN + 1], c1[MAXN + 1], r2[MAXN + 1], c2[MAXN + 1], ru[MAXN + 1], cv[MAXN + 1], bkm[MAXN + 1][MAXN + 1], brmx[MAXN + 1];
   for (int i = 0; i <= N; ++i) r1[i] = c1[i] = r2[i] = c2[i] = -1e18;
-  auto ew = [&](int u, int v, double m) { return (u == N || v == N) ? 0.0 : (alpha * S_mat[u][v] - beta * R_mat[u][v] - m * meet_cost[u][v]); };
+  auto ew = [&](int u, int v, double m) { return (u == N || v == N) ? 0.0 : (alpha * S_mat[u][v] - beta * R_mat[u][v] - m * cmix[u][v]); };
   auto ok = [&](int u, int v) { return u == N ? (v < N && L[v] <= 1) : (v == N ? (u < N && R[u] >= N) : !forbid_adj[u][v]); };
   for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v) if (ok(u, v)) { double w = ew(u, v, mw); r1[u] = max(r1[u], w); c2[v] = max(c2[v], w); }
   for (int i = 0; i <= N; ++i) { if (r1[i] < -1e17) r1[i] = 0.0; if (c2[i] < -1e17) c2[i] = 0.0; }
@@ -885,7 +905,7 @@ NOINL void flip_problem() {
   }
   for (int i = 0; i < N; ++i) for (int j = i + 1; j < N; ++j) {
     swap(S_mat[i][j], S_mat[j][i]); swap(R_mat[i][j], R_mat[j][i]);
-    swap(forbid_adj[i][j], forbid_adj[j][i]); swap(meet_cost[i][j], meet_cost[j][i]);
+    swap(forbid_adj[i][j], forbid_adj[j][i]); swap(meet_cost[i][j], meet_cost[j][i]); if (cmix == alt_mc) swap(alt_mc[i][j], alt_mc[j][i]);
   }
   reverse(smith_ord, smith_ord + N);
   for (int i = 0; i < N; ++i) smith_rk[smith_ord[i]] = i;
@@ -2532,7 +2552,7 @@ NOINL void phase_beam_p0(vector<CS>& inits, double alpha, bool em, Rng& rng) {
       tcap = end_beam;
       int bw1 = no_constraints ? 180 : (has_pav_diff ? 320 : (max_active <= 120 ? 640 : 380));
       double pm = sid_cost > fB(0.95) ? 5.0 : (sid_cost > fB(0.85) ? 2.0 : 1.0);
-      double mu1 = cost_matters ? (has_pav_diff ? invB * pm : invB) : 0.0, mc1 = cost_matters ? (has_pav_diff ? 0.0 : 0.75) : 0.0;
+      double mu1 = cost_matters ? (has_pav_diff ? invB * pm : invB) : 0.0, mc1 = cost_matters ? (has_pav_diff ? (cmix == alt_mc ? 0.50 : 0.0) : 0.75) : 0.0;
       long double pp = has_best ? best_pts : -1.0L;
       bool ok0 = rfb(ba, mu1, bw1, true, 70, mc1, has_pav_diff ? 0 : 1, false, bpi);
       double dt0 = ldt; i64 lc = c;
@@ -2542,7 +2562,7 @@ NOINL void phase_beam_p0(vector<CS>& inits, double alpha, bool em, Rng& rng) {
         double r = tcap - elapsed_sec();
         int eb = (int)(bw1 * (r * 0.45 / dt0)), mf = (int)(bw1 * (r * 0.80 / dt0)), bw2 = bw1, ap2 = has_pav_diff ? 0 : 2;
         double mu2 = has_pav_diff ? ((!ok0 || lc > B) ? mu1 * 1.8 : max(invB, mu1 * (lc < fB(0.995) ? 0.65 : 0.80))) : mu1;
-        double mc2 = cost_matters ? (has_pav_diff ? 0.0 : 1.0) : 0.0;
+        double mc2 = cost_matters ? (has_pav_diff ? (cmix == alt_mc ? 0.75 : 0.0) : 1.0) : 0.0;
         if (eb >= bw1 + 60 || (has_pav_diff && mf >= 220)) {
           bw2 = clamp(eb, min(mf, has_pav_diff ? 220 : bw1 + 60), min(mf, has_pav_diff ? 1400 : 2200));
           ok0 = rfb(ba, mu2, bw2, true, 71, mc2, ap2, false, bpi) || ok0;
@@ -2671,7 +2691,8 @@ NOINL void refine_band(int pass, double tcap) {
 }
 
 NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
-  if (em && has_best && elapsed_sec() < TL * 0.65) prepare_mix(cap_add(TL * 0.68, 0.065));
+  if (prop2_chg) cmix = meet_cost;
+  else if (em && has_best && cmix == meet_cost && elapsed_sec() < TL * 0.65) prepare_mix(cap_add(TL * 0.68, 0.065));
   if (em) rebuild_candidates(has_best ? g_alpha(best_G) : alpha);
   int bt = (!inits.empty() && inits[0].feas) ? inits[0].tag : 0;
   vector<Arr> stv;
@@ -2868,6 +2889,7 @@ int main() {
   if (!edge_matters && has_best && best_cost <= dag_pair_lb) { print_sol(best_pi.data()); return 0; }
   tcap = cap_add(TL * 0.30, 0.50);
   if (edge_matters && elapsed_sec() < tcap) phase_ap(inits, alpha, tcap);
+  if (edge_matters && elapsed_sec() < TL * 0.40) prepare_mix(cap_add(TL * 0.45, 0.065));
   phase_beam_p0(inits, alpha, edge_matters, rng);
   if (has_best && proved_exact) { print_sol(best_pi.data()); return 0; }
   phase_ils(inits, alpha, edge_matters, rng);
