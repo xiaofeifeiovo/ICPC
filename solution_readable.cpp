@@ -1661,62 +1661,6 @@ NOINL VI get_worst_cuts(const State& st, double alpha, int lim) {
 // Directed alternating cycles on cut arcs. Start at the leftmost cut,
 // then follow the reassigned heads. Reaching the suffix before all
 // interior segments were visited means that a subtour was created.
-struct Rewire {
-  State& s;
-  double alpha, limit;
-  int cut[7] = {}, steps = 0;
-
-  bool hit(int n, double gain) {
-    int idx = int(min_element(cut, cut + n) - cut);
-    int a = cut[idx];
-    i64 shift = s.pO[a], dc = 0; int starts[7], stops[7];
-    for (int i = 1; i < n; ++i) {
-      int x = cut[(idx + 1) % n], y = N;
-      for (int j = 0; j < n; ++j) if (cut[j] > x && cut[j] < y) { y = cut[j]; idx = j; }
-      if (y == N) return false;
-      starts[i] = x; stops[i] = y;
-      // Every node in (x,y] experiences the same change in prefix length.
-      dc += (shift - s.pO[x]) * (s.pP[y] - s.pP[x]);
-      shift += s.pO[y] - s.pO[x];
-    }
-    // The tangent to log(Q+G) bounds the true improvement from above.
-    if (gain <= invB * dc || s.cost + dc > B) return false;
-    Arr q; copy_pi(q.data(), s.pi);
-    for (int i = 1; i < n; ++i) for (int j = starts[i] + 1; j <= stops[i]; ++j) q[++a] = s.pi[j];
-    if (!try_best_chk(q.data())) return false;
-    s.init(q.data()); alpha = g_alpha(s.G); return true;
-  }
-
-  NOINL bool rec(int n, double gain) {
-    if ((++steps & 511) == 0 && elapsed_sec() >= limit) return true;
-    int k = cut[n - 1], u = s.pi[k];
-    gain -= e_val(u, s.pi[k + 1], alpha);
-    // An even-length cycle of successor exchanges flips permutation
-    // parity and cannot preserve a single tour through the dummy vertex.
-    if (n >= 5 && (n & 1)) {
-      double d = gain + e_val(u, s.pi[cut[0] + 1], alpha);
-      if (d > 0.0 && hit(n, d)) return true;
-    }
-    if (n >= 7) return false;
-    for (int i = 0; i < min(n < 3 ? 12 : 5, cand_out_cnt[u]); ++i) {
-      int v = cand_out[u][i], b = s.pos[v] - 1;
-      if (!b || find(cut, cut + n, b) != cut + n) continue;
-      double ng = gain + e_val(u, v, alpha);
-      if (ng < 0) continue;
-      cut[n] = b;
-      if (rec(n + 1, ng)) return true;
-    }
-    return false;
-  }
-
-  void run() {
-    for (int k : get_worst_cuts(s, alpha, 160)) {
-      if (elapsed_sec() >= limit) return;
-      cut[0] = k; rec(1, 0.0);
-    }
-  }
-};
-
 NOINL bool try_cand_blk(State& st, double& alpha, bool dr, int a, int b, int c) {
   if (c < 1 || c > N || (c >= a && c <= b)) return false;
   const int* pi = st.pi;
@@ -2048,211 +1992,259 @@ NOINL void soft_feas_sa(State& st, double tcap, Rng& rng) {
   }
 }
 
-NOINL void run_sa(State& st, double tcap, Rng& rng, double t0 = 1.0, double t1 = 1.0, bool pc = false) {
-  double ts = elapsed_sec(), dur = tcap - ts; if (dur <= 0.002 || N <= 2) return;
-  const int *pi = st.pi, *pos = st.pos;
-  auto pci = [&](int u) { return pos[cand_in[u][rng.pick_cand(cand_in_cnt[u])]]; };
-  auto pco = [&](int u) { return pos[cand_out[u][rng.pick_cand(cand_out_cnt[u])]]; };
-  double T0, T1;
-  if (pc) { T0 = max(1.0, 0.02 * B / max(1, N)); T1 = 1e-4; }
-  else {
-    double bt = max(top_edge_gain * 0.55, w_spread * 0.7), f0 = fast_obj(st.G, st.E, st.cost); VD ng;
-    for (int t = 0; t < 350 && ng.size() < 180; ++t) {
-      int a = rng.rr(1, N), u = pi[a], c;
-      if (cand_in_cnt[u] && (t & 1)) { c = pci(u); if (c < a) ++c; }
-      else if (cand_out_cnt[u]) { c = pco(u); if (c > a) --c; }
-      else c = rng.rr(L[u], R[u]);
-      if (c == a || c < L[u] || c > R[u]) continue;
-      int x, y, z; sh_rng(a, a, c, x, y, z); i64 dg, de, dc; ev_shift_r(st, x, y, z, dg, de, dc);
-      double df = fast_obj(st.G + dg, st.E + de, st.cost + dc) - f0;
-      if (df < -1e-9 && df > -0.2) ng.push_back(-df);
+// Main optimizer: threshold annealing over 3-cut block exchanges, then a
+// large-step chain (small double bridge, local repair, accept or undo).
+// Arc weights are int16 multiples of 1/sc after a Sinkhorn dual shift, which
+// leaves the order of permutations intact and keeps the scans inside L2.
+struct Arc { int w, v; };
+static int16_t WS[MAXN + 1][MAXN + 3];
+static Arc cands[2][MAXN + 1][8];
+static int cand_n[2][MAXN + 1];
+static float log_tab[4096];
+struct Eng {
+  struct Pre { double o, p; };
+  int pi[MAXN + 2], pos[MAXN + 1], sv[MAXN + 1]; Pre pre[MAXN + 2];
+  i64 cost = 0, es = 0; double al = 0, h0 = 0, pen = 1.0, sc = 0, th = 0;
+  int pb[8], sl = 0, cnt = 0, ba = 0, bb = 0, bc = 0, qh = 0, qt = 0, jn = -1;
+  bool best_mode = false, sw = false, pc = false, inq[MAXN + 1];
+  int q[2048], jr[3000];
+  Rng& rng;
+  explicit Eng(Rng& r) : rng(r) { memset(inq, 0, sizeof(inq)); memset(pb, 0, sizeof(pb)); for (int i = 0; i < 4096; ++i) log_tab[i] = (float)log((i + 0.5) / 4096); }
+  inline double lgr() { return log_tab[rng.u64n() >> 52]; }
+  inline double h(double c) const { c *= invB; return (c + max(0.0, c - 1.0) * pen) * sc; }
+  inline double val() const { return (double)es - h((double)cost); }
+
+  // The duals sum to a constant along any full route. They only rescale the
+  // partial sums that the scans prune on.
+  NOINL void weights(double a, bool full) {
+    static double km[MAXN + 1][MAXN + 1], rmx[MAXN + 1], du[MAXN + 1], dv[MAXN + 1];
+    al = a;
+    auto ew = [&](int u, int v) { return pc ? 0.0 : e_val(u, v, al); };
+    if (full) {
+      double cb = max(dag_pair_lb, has_best ? best_cost : dag_pair_lb) * invB, s1 = 0, s2 = 0, m = 1e-9; int cn = 0;
+      double cp = (cb > 0.10) ? min(3.5, sqrt(1.0 + max(mu_lam, cb > 0.85 ? 6.0 : 0.0))) : 0.02;
+      for (int u = 0; u < N; ++u) {
+        double mx = -1e30;
+        for (int v = 0; v < N; ++v) if (!forbid_adj[u][v]) { double w = ew(u, v) - cp * cmix[u][v]; km[u][v] = w; mx = max(mx, w); s1 += w; s2 += w * w; ++cn; }
+        else km[u][v] = -1e30;
+        rmx[u] = mx;
+      }
+      du[N] = dv[N] = 0;
+      if (pc || !sinkhorn_duals(N, km, rmx, s1, s2, cn, du, dv, false)) for (int i = 0; i < N; ++i) du[i] = dv[i] = 0;
+      for (int i = 0; i < N; ++i) { du[N] += du[i] / N; dv[N] += dv[i] / N; }
+      for (int u = 0; u < N; ++u) for (int v = 0; v < N; ++v) if (!forbid_adj[u][v]) m = max(m, fabs(ew(u, v) - du[u] - dv[v]));
+      sc = 16000.0 / m;
     }
-    if (ng.size() >= 16) { int q = vsz(ng) / 2; nth_element(ng.begin(), ng.begin() + q, ng.end()); bt = ng[q] * 0.55; }
-    // Each move changes several edges. Spend more iterations near
-    // the temperature at which a single new arc can still be accepted.
-    bt = clamp(bt, 8e-5, 0.04); T0 = bt * t0 * 0.68; T1 = min(T0 * 0.4, max(1.5e-7, bt * 0.035 * t1));
+    for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v)
+      WS[u][v] = (int16_t)max(-32000.0, ((u == N || v == N ? 0.0 : (forbid_adj[u][v] ? -1.0 : ew(u, v))) - du[u] - dv[v]) * sc);
+    for (int d = 0; d < 2; ++d) for (int u = 0; u < N; ++u) {
+      int k = 0; Arc* c = cands[d][u];
+      for (int m = min(6, d ? cand_in_cnt[u] : cand_out_cnt[u]); k < m; ++k) { int v = (d ? cand_in : cand_out)[u][k]; c[k] = {d ? WS[v][u] : WS[u][v], v}; }
+      c[k++] = {d ? WS[N][u] : WS[u][N], N}; cand_n[d][u] = k;
+    }
+    resv();
   }
-  // Exact linear penalty on overspend only. Its weight follows the share of
-  // infeasible samples, so the walk may cross a tight budget and come back.
-  double pen = st.cost > B ? 8.0 + 2.0 * mu_lam : 1.0 + mu_lam, lg = 0.0, iq = 0.0;
-  auto slg = [&]() { i64 q = Q_s + st.G; lg = q > 0 ? log((double)q) : -30.0; iq = q > 0 ? 1.0 / q : 0.0; };
-  slg();
-  auto ep = [&](i64 g, i64 e, i64 c) -> double {
-    if (pc) return -(double)c;
-    double x = (g - st.G) * iq, lf = (iq > 0.0 && fabs(x) < 0.04) ? (lg + x * (1.0 - x * (0.5 - x / 3.0))) : (Q_s + g > 0 ? log((double)(Q_s + g)) : -30.0);
-    return lf - invB * c - 2.0e-6 * e - (c > B ? pen * (c - B) * invB : 0.0);
-  };
-  double cf = ep(st.G, st.E, st.cost), T = T0, lr = log(T1 / T0), gs = 0.0; int gc = 0, tn = 0, ta = 0; bool td = pc || dur <= 1.0;
-  i64 bc = st.cost; static int ba[MAXN + 2]; if (pc) copy_pi(ba, pi);
-  // log(u) for the Metropolis test comes from a table with linear
-  // interpolation; moves below -12T are rejected without a draw.
-  static double lgt[1025];
-  if (lgt[1] == 0.0) for (int q = 1; q <= 1024; ++q) lgt[q] = log(q / 1024.0);
-  auto acc = [&](i64 dg, i64 de, i64 dc) -> bool {
-    double d = ep(st.G + dg, st.E + de, st.cost + dc) - cf;
-    if (d >= 0.0) return true;
-    if (d < -12.0 * T) return false;
-    u64 x = rng.u64n(); int q = (int)(x >> 54); double f = (x & 0xFFFFFFFFULL) * 2.3283064365386963e-10;
-    return (q ? lgt[q] + f * (lgt[q + 1] - lgt[q]) : log((f + 1e-12) / 1024.0)) * T < d;
-  };
-  auto done = [&]() {
-    if (!td) ++ta;
-    if (pc) { cf = -(double)st.cost; if (st.cost < bc) { bc = st.cost; copy_pi(ba, pi); } }
-    else { slg(); cf = ep(st.G, st.E, st.cost); }
-    try_st(st);
-  };
-  auto tsh = [&](int a, int b, int c) {
-    if (c < 1 || c > N || (c >= a && c <= b) || (c > b ? c > R[pi[b]] : c < L[pi[a]])) return;
-    int x, y, z; sh_rng(a, b, c, x, y, z); i64 dg, de, dc; ev_shift_r(st, x, y, z, dg, de, dc);
-    if (acc(dg, de, dc) && st.can_shift_r(x, y, z)) { st.app_shift_r(x, y, z, dg, de, dc); done(); }
-  };
-  bool uc = !pc && has_ew();
-  // Long anneals favour block shifts over swaps; reversals of asymmetric
-  // routes are almost never accepted.
-  int c1 = 350, c2 = pinned_cnt >= max(3, N / 25) ? 600 : 900, c3 = 960, c4 = c3 + (sym_ratio > 0.65 ? 240 : (sym_ratio > 0.35 ? 80 : 0));
-  int wt = c4 + (uc && !dense_pins ? 330 : 0);
-  i64 og = st.G; int nu = vsz(unpinned_pos);
-  auto pu = [&]() { return (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N); };
-  auto drg = [&](int u, int& lo, int& hi) {
-    lo = L[u]; hi = R[u];
-    if (has_dag && no_win) { for (int w : tin[u]) lo = max(lo, pos[w] + 1); for (int w : tout[u]) hi = min(hi, pos[w] - 1); }
-  };
-  VI bad = uc ? get_worst_cuts(st, g_alpha(st.G), 44) : VI{};
-  for (u64 i = 0; ; ++i) {
-    if (!td) ++tn;
-    if (pc && st.cost <= B) break;
-    if (!pc && (i & 63) == 0) { gs += st.cost > B; ++gc; }
-    if ((i & 4095) == 0) {
-      double nw = elapsed_sec(); if (nw >= tcap) break;
-      double pr = (nw - ts) / dur;
-      if (!td && tn >= 16384) {
-        if (pr < 0.08 && ta < tn * 0.06 && T0 < 0.04) { T0 = min(0.04, T0 * 1.65); lr = log(T1 / T0); }
-        else td = true;
-        tn = ta = 0;
+  void resv() { es = 0; for (int k = 0; k <= N; ++k) es += sv[pi[k]] = WS[pi[k]][pi[k + 1]]; }
+  NOINL void load(const int* a) { i64 g, e; copy_pi(pi, a); eval_raw(pi, g, e, cost); pre[0] = {0, 0}; pos[N] = 0; fix(1, N); resv(); }
+  inline void fix(int lo, int hi) {
+    double x = pre[lo - 1].o, y = pre[lo - 1].p;
+    for (int k = lo; k <= hi; ++k) { int a = pi[k]; pos[a] = k; x += (double)O[a]; y += (double)P[a]; pre[k] = {x, y}; }
+  }
+  inline void push(int u) { if (u < N && !inq[u]) { inq[u] = true; q[qt++ & 2047] = u; } }
+  // Some node of [a, b] precedes a node of [c, d], or the reverse for in-arcs.
+  inline bool hit(const VI* t, int a, int b, int c, int d) const {
+    for (int k = a; k <= b; ++k) for (int w : t[pi[k]]) if (pos[w] >= c && pos[w] <= d) return true;
+    return false;
+  }
+  // Exchange the adjacent blocks [a, b] and [b + 1, c].
+  bool can(int a, int b, int c) const {
+    if (no_constraints) return true;
+    int lx = b - a + 1, ly = c - b;
+    for (int k = a; k <= b; ++k) if (k + ly > R[pi[k]]) return false;
+    for (int k = b + 1; k <= c; ++k) if (k - lx < L[pi[k]]) return false;
+    return lx <= ly ? !hit(tout, a, b, b + 1, c) : !hit(tin, b + 1, c, a, b);
+  }
+  // Exchange the equal-length blocks at a and c. Nothing between them moves.
+  bool can_eq(int a, int l, int c) const {
+    if (no_constraints) return true;
+    for (int k = 0; k < l; ++k) if (c + k > R[pi[a + k]] || a + k < L[pi[c + k]]) return false;
+    return !hit(tout, a, a + l - 1, a + l, c + l - 1) && !hit(tin, c, c + l - 1, a, c - 1);
+  }
+  inline double dc(int i, int j, int k) const { const Pre &a = pre[i], &b = pre[j], &c = pre[k]; return (c.o - b.o) * (b.p - a.p) - (b.o - a.o) * (c.p - b.p); }
+  NOINL void app(int a, int b, int c, bool ps) {
+    int x = pi[a - 1], y = pi[a], z = pi[b], w = pi[b + 1], p = pi[c], r = pi[c + 1];
+    cost += (i64)dc(a - 1, b, c);
+    es -= sv[x] + sv[p] + sv[z]; sv[x] = WS[x][w]; sv[p] = WS[p][y]; sv[z] = WS[z][r]; es += sv[x] + sv[p] + sv[z];
+    rotate(pi + a, pi + b + 1, pi + c + 1); fix(a, c);
+    if (ps) for (int v : {x, y, z, w, p, r}) push(v);
+    if (jn >= 0 && jn < 2997) { jr[jn++] = a; jr[jn++] = a + c - b - 1; jr[jn++] = c; }
+  }
+  void undo() { int n = jn; jn = -1; while (n > 0) { n -= 3; app(jr[n], jr[n + 1], jr[n + 2], false); } }
+  void go(bool ps) {
+    app(ba, sw ? ba + bb - 1 : bb, sw ? bc + bb - 1 : bc, ps);
+    if (sw) app(ba, bc - 1 - bb, bc - 1, ps);
+  }
+  // Keep one qualifying move: the best one, or a uniform pick while annealing.
+  inline bool take(double f) { if (!best_mode && cnt && rng.ri(cnt + 1)) return false; if (best_mode) th = f; ++cnt; return true; }
+  inline void ev(int g, int i, int j, int k, bool ok) {
+    double f = g + h0 - h((double)cost + dc(i, j, k));
+    if ((f > th) & ok) if (can(i + 1, j, k) && take(f)) { ba = i + 1; bb = j; bc = k; sw = false; }
+  }
+  // d = 0 adds an arc u -> y, d = 1 an arc y -> u. The end losing its
+  // neighbour picks the next arc, or a third cut right beside the first two.
+  inline void scan(int u, int d) {
+    int p1 = pos[u] - d, a = pi[p1], z = pi[p1 + 1], o1 = sv[a] + sl, s1[8], n1 = 0;
+    const Arc* c = cands[d][u];
+    for (int k = 0, n = cand_n[d][u]; k < n; ++k) { s1[n1] = k; n1 += c[k].w - pb[k] > o1; }
+    for (int x = 0; x < n1; ++x) {
+      int k = s1[x], y = c[k].v, p2 = d ? pos[y] : (y == N ? N : pos[y] - 1), t = pi[p2 + d];
+      if (p2 == p1 || t == N) continue;
+      int g2 = c[k].w - pb[k] - sv[a] - sv[pi[p2]], o2 = sl - g2, s2[8], n2 = 0, lo = min(p1, p2), hi = max(p1, p2); bool out = (p1 < p2) != (d == 1);
+      const Arc* e = cands[d][t];
+      for (int m = 0, n = cand_n[d][t]; m < n; ++m) { s2[n2] = m; n2 += e[m].w - pb[m] > o2; }
+      for (int r = 0; r < n2; ++r) {
+        int m = s2[r], w = e[m].v, p3 = d ? pos[w] : (w == N ? N : pos[w] - 1), v = pi[p3], i = min(lo, p3), j = max(hi, p3);
+        bool ok = out ? (p3 < lo) | (p3 > hi) : (p3 > lo) & (p3 < hi);
+        ev(g2 + e[m].w - pb[m] - sv[v] + (d ? WS[a][pi[p3 + 1]] : WS[v][z]), i, p1 + p2 + p3 - i - j, j, ok);
       }
-      T = T0 * exp(lr * pr);
-      if (!pc && gc > 0) {
-        double fr = gs / gc; gs = 0.0; gc = 0;
-        if (pr > 0.88 ? (fr > 0.0 || st.cost > B) : fr > 0.3) pen = min(1e6, pen * (pr > 0.88 ? 1.6 : 1.25));
-        else if (fr < 0.08 && st.cost >= fB(0.97)) pen = max(0.25, pen * 0.85);
-        cf = ep(st.G, st.E, st.cost);
-      }
-      if (uc && (i & 16383) == 0) bad = get_worst_cuts(st, g_alpha(st.G), 44);
-      if (!pc && (i & 65535) == 0 && llabs(st.G - og) > max(5000LL, (Q_s + og) / 25)) { og = st.G; rebuild_candidates(g_alpha(st.G)); }
-    }
-    int m = rng.ri(wt);
-    if (m < c1) {
-      int a = pu(), u = pi[a], lo, hi, c; drg(u, lo, hi);
-      if (lo >= hi) continue;
-      if (uc && rng.ri(100) < 88 && (cand_in_cnt[u] || cand_out_cnt[u])) {
-        if ((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[u]) { c = pci(u); if (c < a) ++c; }
-        else { c = pco(u); if (c > a) --c; }
-        if (c < lo || c > hi) c = rng.rr(lo, hi);
-      } else { int d = rng.ri(2) ? N : min(N, max(8, avg_win / 2)); c = rng.rr(max(lo, a - d), min(hi, a + d)); }
-      tsh(a, a, c);
-    } else if (m < c2) {
-      int a, b, c = -1, r = rng.ri(100), s = vsz(bad);
-      if (!no_constraints && !pc && r >= 48) {
-        // Long shifts tend to hit a deadline or a precedence arc.
-        // Rotate local blocks of varying scale, keeping both interiors.
-        int h = rng.rr(2, min(N, 4 << rng.ri(4))), p = rng.rr(1, N - h + 1);
-        tsh(p, rng.rr(p, p + h - 2), p + h - 1);
-        continue;
-      } else if (uc && s && r < 28) {
-        int k = bad[rng.ri(min(s, 18))], x = pi[k]; if (!cand_out_cnt[x]) continue;
-        int p = pco(x);
-        if (p > k + 1) { a = k + 1; b = p - 1; }
-        else if (p < k) { int q = s >= 2 && !rng.ri(2) ? bad[rng.ri(s)] : rng.rr(p, k - 1); a = p; b = (q >= p && q < k) ? q : rng.rr(p, k - 1); c = k; }
-        else continue;
-      } else if (s >= 3 && r < 60) {
-        int l = rng.ri(100) < 70 ? min(s, 18) : s, x = bad[rng.ri(l)], y = bad[rng.ri(l)];
-        if (x == y) continue;
-        if (x > y) swap(x, y);
-        a = x + 1; b = y;
+      const int16_t* wr = WS[d ? a : t]; int cl = d ? t : z;
+      auto one = [&](int p3, int i, int j, int l) { int v = pi[p3]; ev(g2 + wr[pi[p3 + 1]] + WS[v][cl] - sv[v], i, j, l, true); };
+      if (out) {
+        for (int l = hi + 1, f = min(N, hi + 3); l <= f; ++l) one(l, lo, hi, l);
+        for (int l = lo - 1, f = max(0, lo - 3); l >= f; --l) one(l, l, lo, hi);
       } else {
-        int x = rng.ri(100), l = rng.rr(2, max(2, min(N - 1, x < 45 ? 5 : (x < 78 ? 20 : max(2, N / 3)))));
-        a = rng.rr(1, N - l + 1); b = a + l - 1;
+        int f = min(hi - 1, lo + 3); for (int l = lo + 1; l <= f; ++l) one(l, lo, l, hi);
+        for (int l = hi - 1, m = max(f + 1, hi - 3); l >= m; --l) one(l, lo, l, hi);
       }
-      int u = pi[a], v = pi[b];
-      if (c < 1) {
-        if (uc && rng.ri(100) < 88 && (cand_in_cnt[u] || cand_out_cnt[v])) {
-          if ((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[v]) { int p = pci(u); c = p > b ? p : p + 1; }
-          else { int p = pco(v); c = p < a ? p : p - 1; }
-        } else c = (s && !rng.ri(2)) ? bad[rng.ri(s)] : rng.rr(L[u], R[v]);
-      }
-      tsh(a, b, c);
-    } else if (m < c3) {
-      int a = pu(), u = pi[a], lo, hi; drg(u, lo, hi);
-      if (lo >= hi) continue;
-      int b = (!rng.ri(5) && a < hi) ? a + 1 : ((uc && rng.ri(100) < 72 && (cand_in_cnt[u] || cand_out_cnt[u])) ? (((!rng.ri(2) && cand_in_cnt[u]) || !cand_out_cnt[u]) ? pci(u) + 1 : pco(u) - 1) : rng.rr(lo, hi));
-      if (b < lo || b > hi || b == a) continue;
-      if (a > b) swap(a, b);
-      if (b > R[pi[a]] || a < L[pi[b]]) continue;
-      i64 dg, de, dc; ev_swap1(st, a, b, dg, de, dc);
-      if (acc(dg, de, dc) && st.can_swap1(a, b)) { st.app_swap1(a, b, dg, de, dc); done(); }
-    } else if (m < c4) {
-      int a = pu(); if (a >= N) continue; int l = min(N, R[pi[a]]); if (l <= a) continue;
-      int b = (uc && sym_ratio > 0.45 && rng.ri(100) < 70 && a > 1 && cand_out_cnt[pi[a - 1]]) ? pco(pi[a - 1]) : rng.rr(a + 1, rng.ri(2) ? min(l, a + max(4, min(60, avg_win))) : l);
-      if (b <= a || b > l || a < L[pi[b]]) continue;
-      i64 dg, de, dc; ev_rev(st, a, b, dg, de, dc);
-      if (acc(dg, de, dc) && st.can_rev(a, b)) { st.app_rev(a, b, dg, de, dc); done(); }
-    } else {
-      // A cyclic reassignment of three cut heads is a block shift.
-      // Draw two of its new arcs from the candidate graph.
-      int x = rng.rr(1, N - 1);
-      if (!cand_out_cnt[pi[x]]) continue;
-      int y = pco(pi[x]) - 1;
-      if (y == x || !y || !cand_out_cnt[pi[y]]) continue;
-      int z = pco(pi[y]) - 1;
-      if (x < y) {
-        if (z > y) tsh(x + 1, y, z);
-        else if (z < x) tsh(z + 1, x, y);
-      } else if (y < z && z < x) tsh(y + 1, z, x);
     }
   }
-  if (pc) { if (st.cost > bc) st.init(ba); }
-  else if (has_best && best_cost >= fB(0.94)) mu_lam = clamp(0.5 * mu_lam + 0.5 * pen, 0.0, 200.0);
-  else mu_lam *= 0.5;
+  // Same first arc, closed by exchanging two equal blocks of up to 3 nodes.
+  // This is the move that works between fixed positions.
+  void scan_eq(int u, int d) {
+    int x = d ? pos[u] - 1 : pos[u] + 1; if (x < 1 || x > N) return;
+    const Arc* e = cands[d][u]; int o1 = sv[d ? pi[x] : u] + sl;
+    for (int k = 0, n = cand_n[d][u]; k < n; ++k) if (e[k].w - pb[k] > o1 && e[k].v != N) {
+      int y = pos[e[k].v];
+      for (int l = 1; l < 4; ++l) {
+        int a = min(x, y) - d * (l - 1), c = max(x, y) - d * (l - 1), f = a + l - 1, i = c + l - 1; if (c - a <= l || a < 1 || i > N) break;
+        int w = WS[pi[a - 1]][pi[c]] + WS[pi[i]][pi[f + 1]] + WS[pi[c - 1]][pi[a]] + WS[pi[f]][pi[i + 1]] - sv[pi[a - 1]] - sv[pi[f]] - sv[pi[c - 1]] - sv[pi[i]] - pb[k];
+        const Pre &A = pre[a - 1], &E = pre[f], &C = pre[c - 1], &D = pre[i];
+        double oa = E.o - A.o, pa = E.p - A.p, om = C.o - E.o, pm = C.p - E.p, oc = D.o - C.o, pd = D.p - C.p;
+        double v = w + h0 - h((double)cost + oc * (pm + pa) + om * pa - oa * (pm + pd) - om * pd);
+        if (v > th && can_eq(a, l, c) && take(v)) { ba = a; bb = l; bc = c; sw = true; }
+      }
+    }
+  }
+  // What the best candidate arc offers over the arc now in use.
+  inline int regret(int u, int d) const { return cands[d][u][0].w - sv[d ? pi[pos[u] - 1] : u]; }
+  bool rot(double t) { // random rotation of at most 32 consecutive nodes
+    int l = rng.rr(2, min(N, 32)), p = rng.rr(1, N - l + 1), b = rng.rr(p, p + l - 2), c = p + l - 1, x = pi[p - 1], z = pi[b], y = pi[c];
+    double g = WS[x][pi[b + 1]] + WS[y][pi[p]] + WS[z][pi[c + 1]] - sv[x] - sv[z] - sv[y] + h((double)cost) - h((double)cost + dc(p - 1, b, c));
+    if (g <= t || !can(p, b, c)) return false;
+    app(p, b, c, false); return true;
+  }
+  void ls() {
+    best_mode = true; sl = 0;
+    while (qh != qt) {
+      int u = q[qh++ & 2047]; inq[u] = false;
+      for (int g = 0; g < 50; ++g) {
+        th = 1e-3; ba = 0; h0 = h((double)cost); scan(u, 0); scan(u, 1);
+        if (dense_pins) { scan_eq(u, 0); scan_eq(u, 1); }
+        if (!ba) break;
+        go(true);
+      }
+    }
+    best_mode = false;
+  }
+};
+
+NOINL double temp_scale(State& st, Rng& rng) {
+  const int *pi = st.pi, *pos = st.pos; VD ng;
+  double bt = max(top_edge_gain * 0.55, w_spread * 0.7), f0 = fast_obj(st.G, st.E, st.cost);
+  for (int t = 0; t < 350 && ng.size() < 180; ++t) {
+    int a = rng.rr(1, N), u = pi[a], c;
+    if (cand_in_cnt[u] && (t & 1)) { c = pos[cand_in[u][rng.pick_cand(cand_in_cnt[u])]]; if (c < a) ++c; }
+    else if (cand_out_cnt[u]) { c = pos[cand_out[u][rng.pick_cand(cand_out_cnt[u])]]; if (c > a) --c; }
+    else c = rng.rr(L[u], R[u]);
+    if (c == a || c < L[u] || c > R[u]) continue;
+    int x, y, z; sh_rng(a, a, c, x, y, z); i64 dg, de, dc; ev_shift_r(st, x, y, z, dg, de, dc);
+    double df = fast_obj(st.G + dg, st.E + de, st.cost + dc) - f0;
+    if (df < -1e-9 && df > -0.2) ng.push_back(-df);
+  }
+  if (ng.size() >= 16) { int q = vsz(ng) / 2; nth_element(ng.begin(), ng.begin() + q, ng.end()); bt = ng[q] * 0.55; }
+  return clamp(bt, 8e-5, 0.04);
+}
+
+// Anneal until t1, run the large-step chain until t2. With a start over
+// budget and nothing feasible known, only the cost counts and the first
+// feasible route ends the run.
+NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
+  double ts = elapsed_sec(), dur = max(1e-3, t1 - ts), bt = temp_scale(st, rng), T = 0, lb = -1e30;
+  static Eng o(rng); int gs = 0, gc = 0; i64 og = st.G, g, e, c; Arr sn; bool sd = false;
+  o.pc = !has_best && st.cost > B; o.pen = o.pc ? 0.0 : (st.cost > B ? 8.0 : 1.0 + mu_lam);
+  double Ta = bt * 0.3, Tb = bt * 0.1; if (o.pc) { Ta = 0.02 / N; Tb = 1e-9; }
+  copy_pi(o.pi, st.pi); o.weights(g_alpha(st.G), true); o.load(st.pi);
+  auto flush = [&]() { if (sd) { sd = false; eval_raw(sn.data(), g, e, c); try_best(sn.data(), g, e, c); } };
+  auto snap = [&]() { if (o.cost <= B) { double f = (double)o.es - invB * o.sc * o.cost; if (f > lb) { lb = f; copy_pi(sn.data(), o.pi); sd = true; } } };
+  auto chk = [&]() { // follow the drift of 1 / (Q + G)
+    flush(); eval_raw(o.pi, g, e, c); double a = g_alpha(g);
+    if (llabs(g - og) > max(5000LL, (Q_s + og) / 8)) { og = g; rebuild_candidates(a); o.weights(a, true); lb = -1e30; }
+    else if (fabs(a / o.al - 1) > 0.02) { o.weights(a, false); lb = -1e30; }
+  };
+  for (u32 it = 0;; ++it) {
+    if ((it & 127) == 0) {
+      double nw = elapsed_sec(); flush(); if (nw >= t1 || (o.pc && has_best)) break;
+      double pr = (nw - ts) / dur; T = Ta * pow(Tb / Ta, pr) * o.sc;
+      for (int k = 0; k < 8; ++k) o.pb[k] = (int)(T * log(1.0 + k));
+      if (gc >= 64 && !o.pc) {
+        double fr = (double)gs / gc; gs = gc = 0;
+        if (pr > 0.88 ? (fr > 0.0 || o.cost > B) : fr > 0.3) o.pen = min(1e6, o.pen * (pr > 0.88 ? 1.6 : 1.25));
+        else if (fr < 0.08 && o.cost >= fB(0.97)) o.pen = max(0.25, o.pen * 0.85);
+      }
+      if ((it & 1023) == 0 && !o.pc) chk();
+    }
+    ++gc; gs += o.cost > B;
+    o.th = T * o.lgr(); o.cnt = o.ba = 0; o.h0 = o.h((double)o.cost); o.sl = (int)(o.th - 0.25 * T);
+    int u = rng.ri(N), d = it & 1; // look where arcs are poor first
+    for (int q = 0; q < 3; ++q) { int v = rng.ri(N); if (o.regret(v, d) > o.regret(u, d)) u = v; }
+    if (dense_pins && rng.ri(5)) o.scan_eq(u, d); else o.scan(u, d);
+    bool mv = o.ba > 0; if (mv) o.go(false);
+    mv |= o.rot(T * o.lgr()); if (mv) snap();
+  }
+  if (!has_best || t2 <= t1) { st.init(o.pi); return; }
+  // Chain: swap two short blocks around a third, repair around the six cuts.
+  o.load(best_pi.data()); eval_raw(o.pi, g, e, c); o.weights(g_alpha(g), false);
+  memset(o.pb, 0, sizeof(o.pb)); o.pen = max(o.pen, 4.0);
+  for (int k = 1; k <= N; ++k) o.push(o.pi[k]);
+  o.ls(); lb = -1e30; snap(); ts = elapsed_sec(); dur = max(1e-3, t2 - ts);
+  double cf = o.val();
+  for (u32 it = 0;; ++it) {
+    if ((it & 31) == 0) {
+      double nw = elapsed_sec(); flush(); if (nw >= t2) break;
+      if ((it & 1023) == 0) { chk(); cf = o.val(); }
+      T = Tb * pow(0.3, (nw - ts) / dur) * o.sc;
+    }
+    int x = rng.rr(1, 4), y = rng.rr(1, 4), z = rng.rr(1, 4), n = x + y + z; if (n > N) continue;
+    int a = rng.rr(1, N - n + 1), a2 = rng.rr(1, N - n + 1);
+    auto cut = [&](int k) { return (o.pi[k] == N ? 0 : o.regret(o.pi[k], 0)); };
+    auto poor = [&](int k) { return cut(k - 1) + cut(k + x - 1) + cut(k + x + y - 1) + cut(k + n - 1); };
+    if (poor(a2) > poor(a)) a = a2;
+    int b = a + n - 1; if (!o.can(a, a + x - 1, b)) continue;
+    o.jn = 0; o.app(a, a + x - 1, b, true); // x y z -> y z x -> z y x
+    if (!o.can(a, a + y - 1, a + y + z - 1)) { o.undo(); while (o.qh != o.qt) o.inq[o.q[o.qh++ & 2047]] = false; continue; }
+    o.app(a, a + y - 1, a + y + z - 1, true); o.ls();
+    double nf = o.val();
+    if (o.jn >= 2997 || nf >= cf || nf - cf > T * o.lgr()) { cf = nf; o.jn = -1; snap(); } else o.undo();
+  }
 }
 
 NOINL void repair_budget(State& st, double tcap, Rng& rng) {
   if (st.cost <= B) return;
   run_vnd(st, true, cap_add(tcap, 0.14), true); if (st.cost <= B) return;
   run_lns(st, true, cap_add(tcap, 0.14), rng, true); if (st.cost <= B) return;
-  run_sa(st, tcap, rng, 1.0, 1.0, true);
-  if (st.cost <= B) { try_st(st); return; }
-  if (elapsed_sec() < tcap) run_vnd(st, true, tcap, true);
-}
-
-NOINL void perturb(State& st, Rng& rng, int str) {
-  if (N < 8 || str <= 0) return;
-  if (no_constraints && sym_ratio > 0.5 && N >= 16 && rng.ri(3) != 0) {
-    int p1 = rng.rr(2, N / 3), p2 = rng.rr(p1 + 2, 2 * N / 3), p3 = rng.rr(p2 + 2, N - 2);
-    static int tpi[MAXN + 2]; tpi[0] = tpi[N + 1] = N; int q = 1;
-    for (int k = 1; k <= p1; ++k) tpi[q++] = st.pi[k];
-    for (int k = p3 + 1; k <= N; ++k) tpi[q++] = st.pi[k];
-    for (int k = p2 + 1; k <= p3; ++k) tpi[q++] = st.pi[k];
-    for (int k = p1 + 1; k <= p2; ++k) tpi[q++] = st.pi[k];
-    i64 ng, ne, nc; bool ok; eval_orig(tpi, ng, ne, nc, ok);
-    if (ok && nc <= fB(1.04)) { st.init(tpi); try_st(st); return; }
-  }
-  int app = 0, nu = vsz(unpinned_pos); i64 limc = fB(1.04);
-  for (int t = 0; t < str * 14 && app < str; ++t) {
-    i64 dg, de, dc;
-    if (!dense_pins && !rng.ri(2)) {
-      int len = rng.rr(1, min(max(1, N / 6), 30)), a = rng.rr(1, N - len + 1), b = a + len - 1, c = rng.rr(L[st.pi[a]], R[st.pi[b]]);
-      if (c >= a && c <= b) continue;
-      int x, y, z; sh_rng(a, b, c, x, y, z);
-      if (st.can_shift_r(x, y, z)) { ev_shift_r(st, x, y, z, dg, de, dc); if (st.cost + dc <= limc) { st.app_shift_r(x, y, z, dg, de, dc); try_st(st); ++app; } }
-    } else {
-      int a = (pinned_cnt > 0 && nu > 0) ? unpinned_pos[rng.ri(nu)] : rng.rr(1, N - 1);
-      int u = st.pi[a], hi = min(N, R[u]);
-      if (has_dag) for (int w : tout[u]) if (st.pos[w] - 1 < hi) hi = st.pos[w] - 1;
-      if (a >= N || is_pinned[u] || hi <= a) continue;
-      int b = rng.rr(a + 1, hi); if (is_pinned[st.pi[b]]) continue;
-      if (st.can_swap1(a, b)) { ev_swap1(st, a, b, dg, de, dc); if (st.cost + dc <= limc) { st.app_swap1(a, b, dg, de, dc); try_st(st); ++app; } }
-    }
-  }
+  run_eng(st, tcap, tcap, rng);
+  if (st.cost <= B) try_st(st);
+  else if (!has_best && elapsed_sec() < tcap) run_vnd(st, true, tcap, true);
 }
 
 NOINL void print_sol(const int* pi) {
@@ -2501,6 +2493,7 @@ NOINL void phase_beam_p0(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   static int tpi[MAXN + 2], bpi[MAXN + 2];
   double tcap = cap_add(TL * 0.56, max_active <= 64 ? min(0.95, TL * 0.25) : min(1.32, TL * 0.34));
   bool do_bm = (!no_constraints && (em || (cost_matters && max_active <= 64))) || (no_constraints && em && cost_matters);
+  if (has_best && !dense_pins && max_active > 64) do_bm = false;
   if (do_bm && elapsed_sec() < tcap) {
     double ba = has_best ? g_alpha(best_G) : alpha, ldt = 0.02;
     i64 g = 0, e = 0, c = 0; bool unc = false;
@@ -2673,28 +2666,10 @@ NOINL bool partition_crossover(const int* pA, const int* pB, double alpha) {
 // Reoptimize a full route within a moving band around the incumbent.
 // A common radius preserves the order of releases and deadlines on DAG
 // edges. At most 2*radius+1 agents are live at any layer.
-NOINL void refine_band(int pass, double tcap) {
-  Arr ref = best_pi, out, lo, hi, rank;
-  int radius = pass < 2 ? 13 : 22;
-  bool rev = pass & 1;
-  for (int k = 1; k <= N; ++k) {
-    int u = ref[k]; rank[u] = rev ? N + 1 - k : k;
-    lo[u] = L[u]; hi[u] = R[u];
-    L[u] = max(L[u], k - radius); R[u] = min(R[u], k + radius);
-  }
-  i64 g, e, c; double al = g_alpha(best_G);
-  double mu = rev && best_cost > fB(0.99) ? min(cur_mu(), 5 * invB) : invB;
-  bool ok = frontier_beam(al, 2e-6, mu, pass < 2 ? 480 : 300, false, out.data(), g, e, c, tcap,
-                          nullptr, 0.0, 0, rev, nullptr, rank.data(), top_edge_gain * (pass < 2 ? 0.12 : 0.23));
-  for (int u = 0; u < N; ++u) { L[u] = lo[u]; R[u] = hi[u]; }
-  if (ok) partition_crossover(out.data(), ref.data(), al);
-}
-
 NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   if (prop2_chg) cmix = meet_cost;
   else if (em && has_best && cmix == meet_cost && elapsed_sec() < TL * 0.65) prepare_mix(cap_add(TL * 0.68, 0.065));
   if (em) rebuild_candidates(has_best ? g_alpha(best_G) : alpha);
-  int bt = (!inits.empty() && inits[0].feas) ? inits[0].tag : 0;
   vector<Arr> stv;
   if (has_best) stv.push_back(best_pi);
   for (const auto& cs : inits) {
@@ -2704,87 +2679,15 @@ NOINL void phase_ils(vector<CS>& inits, double alpha, bool em, Rng& rng) {
     if (ok) { stv.push_back(cs.pi); if (stv.size() >= 4) break; }
   }
   if (stv.empty()) stv.push_back(inits[0].pi);
-  vector<pair<long double, Arr>> el;
-  auto reg = [&](const State& st) {
-    if (st.cost > B) return;
-    double a = g_alpha(st.G); for (const auto& e : el) partition_crossover(st.pi, e.second.data(), a);
-    long double pts = compute_pts(st.G, st.E, st.cost);
-    int md = max(6, N / 15), cl = -1, bd = N + 1, wr = -1;
-    for (int i = 0; i < vsz(el); ++i) {
-      int d = 0; for (int k = 1; k <= N; ++k) d += (el[i].second[k] != st.pi[k]);
-      if (d < bd) { bd = d; cl = i; }
-      if (wr < 0 || el[i].first < el[wr].first) wr = i;
-    }
-    auto mk = [&]() { Arr x; copy_pi(x.data(), st.pi); return make_pair(pts, x); };
-    if (bd < md) { if (cl >= 0 && pts > el[cl].first + 1e-12L) el[cl] = mk(); }
-    else if (vsz(el) < 6) el.push_back(mk());
-    else if (wr >= 0 && pts > el[wr].first + 1e-12L) el[wr] = mk();
-  };
   double tcap = cap_add(TL * 0.54, 0.24);
   for (int i = 0; i < vsz(stv) && elapsed_sec() < tcap; ++i) {
     double s = cap_add(tcap, i ? 0.045 : 0.12); State st; st.init(stv[i].data());
-    if (st.cost <= B) { run_vnd(st, false, elapsed_sec() + (s - elapsed_sec()) * 0.55, false); run_lns(st, false, s, rng, false); reg(st); }
+    if (st.cost <= B) { run_vnd(st, false, elapsed_sec() + (s - elapsed_sec()) * 0.55, false); run_lns(st, false, s, rng, false); }
   }
   if (has_best && em) rebuild_candidates(g_alpha(best_G));
-  bool apw = ((bt >= 20 && bt < 60) || (bt >= 120 && bt < 180)) && no_constraints && !cost_matters && sym_ratio <= 0.70;
-  bool rzb = (dag_pair_lb >= fB(0.997)) || (pinned_cnt > N / 2);
-  if (has_best && ((!apw && !dense_pins && !rzb) || sym_ratio > 0.65) && elapsed_sec() < TL * 0.72) {
-    bool h = (sym_ratio > 0.65);
-    // One slow anneal beats restarts and the ILS loop on structured gains.
-    // It ends warm: a colder finish only freezes it, and VND polishes after.
-    double u = h ? min(1.57, (TL - elapsed_sec()) * 0.75) : min(2.38, (TL - elapsed_sec()) * 0.81);
-    if (u > 0.04) {
-      State st; st.init(best_pi.data()); run_sa(st, elapsed_sec() + u, rng, h ? 0.65 : 0.55, h ? 0.15 : 1.5);
-      if (st.cost > B && st.cost <= fB(1.04)) { ratio_repair(st.pi); st.rebuild_all(); }
-      if (st.cost <= B && elapsed_sec() < TL - 0.05) { run_vnd(st, false, cap_add(TL - 0.04, 0.08), false); reg(st); }
-      if (em) rebuild_candidates(g_alpha(best_G));
-    }
-  }
-  double sf = (apw || rzb) ? 0.06 : (dense_pins ? 0.16 : 0.22), sr = (apw || rzb) ? 0.12 : (dense_pins ? 0.28 : 0.45);
-  tcap = TL - 0.01;
-  State cur; cur.init(has_best ? best_pi.data() : inits[0].pi.data());
-  i64 lg = best_G; long double lp = best_pts; int sg = 0, rd = 0;
-  double tt[] = {0.25, 0.25, 0.25}; int tp[] = {0, 0, 0};
-  while (elapsed_sec() < tcap) {
-    ++rd;
-    if (em && has_best && N >= 40 && elapsed_sec() + 0.14 < tcap) {
-      if (!no_constraints && max_active > 25 && rd % 4 == 2 && rd < 16)
-        refine_band(rd / 4, cap_add(tcap, 0.26));
-      if (avg_win >= 50 && rd % 5 == 1 && rd < 18 && (no_constraints || rd > 1)) {
-        cur.init(best_pi.data());
-        Rewire{cur, g_alpha(best_G), cap_add(tcap, 0.065)}.run();
-      }
-    }
-    double lf = tcap - elapsed_sec(); if (lf < 0.012) break;
-    double s = min(0.24, lf), se = elapsed_sec() + s;
-    if (sg >= 2 && rd % 3 == 2 && el.size() >= 2) {
-      VI g; for (int i = 0; i < vsz(el); ++i) if (!has_best || el[i].first >= best_pts * 0.985L) g.push_back(i);
-      if (g.size() >= 2) cur.init(el[g[rng.ri(vsz(g))]].second.data());
-      else if (has_best) cur.init(best_pi.data());
-    } else if (has_best) cur.init(best_pi.data());
-    int k = (rd - 1) % 3, ps = tp[k] + (sg >= 3 ? min(10, sg) : 0);
-    if (ps > 0 && rd > 1) perturb(cur, rng, min(ps, max(4, min(20, N / 8))));
-    double es = (sg >= 3 && rd % 3 == 0) ? max(sr, 0.42) : sr; long double p0 = best_pts;
-    if (es > 0.04) run_sa(cur, elapsed_sec() + s * es, rng, tt[k], 0.25);
-    bool si = has_best && best_pts > p0 + 1e-12L; p0 = best_pts;
-    if (cur.cost > B && cur.cost <= fB(1.04)) { ratio_repair(cur.pi); cur.rebuild_all(); }
-    if (cur.cost <= B && elapsed_sec() < se) { run_vnd(cur, false, elapsed_sec() + (se - elapsed_sec()) * 0.50, sg >= 2 || rd == 1); run_lns(cur, false, se, rng, true); reg(cur); }
-    else if (has_best && elapsed_sec() < se) { cur.init(best_pi.data()); run_lns(cur, false, se, rng, true); reg(cur); }
-    bool vi = has_best && best_pts > p0 + 1e-12L;
-    if (si || (es >= 0.12 && vi && ps > 0)) sr = min(0.65, sr * 1.25 + 0.06);
-    else if (es > 0.04) sr = max(sf, sr * 0.78);
-    if (vi && !si && !ps) sr = max(sf, sr * 0.88);
-    if (has_best && best_pts > lp + 1e-12L) {
-      lp = best_pts; sg = 0;
-      if (em && llabs(best_G - lg) > max(2000LL, (Q_s + lg) / 50)) { lg = best_G; rebuild_candidates(g_alpha(best_G)); }
-    } else {
-      ++sg;
-      if (has_best && elapsed_sec() < tcap) {
-        cur.init(best_pi.data()); run_vnd(cur, false, cap_add(tcap, 0.05), sg % 2 == 0); run_lns(cur, false, cap_add(tcap, 0.06), rng, true);
-        if (best_pts > lp + 1e-12L) { lp = best_pts; sg = 0; }
-      }
-      if (sg >= 8) sg = 0;
-    }
+  if (has_best && elapsed_sec() < TL - 0.02) {
+    State st; st.init(best_pi.data()); double t = elapsed_sec(), e = TL - 0.005;
+    run_eng(st, t + (e - t) * 0.7, e, rng);
   }
   static int tpi[MAXN + 2];
   if (no_constraints && has_best) { copy_pi(tpi, best_pi.data()); best_cyclic_rot(tpi); try_best_chk(tpi); }

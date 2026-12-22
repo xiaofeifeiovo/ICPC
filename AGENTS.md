@@ -1,6 +1,8 @@
 # AGENTS.md — Codeforces 2291A 工作区指南
 
-本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。**当前源码与评测基准为 v20**（按 [v19 后续研究计划](v19_improvement_plan.md) 推进并完成双封存与双编译器工程验证，完整报告见 [tmp/v20_plan/REPORT.md](tmp/v20_plan/REPORT.md)）。截至 2026-12-20 的归档，[线上预评测 #402958995](https://codeforces.com/contest/2291/submission/402958995) 显示 **904.804**，协议合计 **904.8045**，较 v19（904.6013）高 **+0.2031**，14/25 组刷新历史最高，是目前记录的最后一次正分提交。归档 [FINAL_v20.cpp](tmp/v20_plan/FINAL_v20.cpp) 与根目录提交版逐字节一致，SHA-256 `18523c0b5c5683ec1e5fb73f151ebba940f7d3f5d07381c6ffdb813da31588c0`，64,499 B LF / 65,049 B CRLF，最多还能增加 486 B（距上限 487 B）。
+本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。**当前源码为 v21**（2026-12-22，未记录线上成绩）：在 v20 上用新的阈值退火引擎替换大退火与 ILS 循环，全新封存集上提交版比 v20 高 **+6.62**/25 组（200 组，标准误 0.27，173 胜 8 负），六层全正，详见第 7 节 v21。提交文件为 [FINAL_v21.cpp](tmp/v21/FINAL_v21.cpp)，与根目录 `solution.cpp` 逐字节一致，SHA-256 `80ff24664222e61469a3efb66dd1fe1e432d700d20ee50dc9b3e306ea0005327`，63,551 B LF / 64,082 B CRLF。
+
+**线上基线为 v20**（按 [v19 后续研究计划](v19_improvement_plan.md) 推进并完成双封存与双编译器工程验证，完整报告见 [tmp/v20_plan/REPORT.md](tmp/v20_plan/REPORT.md)）。截至 2026-12-20 的归档，[线上预评测 #402958995](https://codeforces.com/contest/2291/submission/402958995) 显示 **904.804**，协议合计 **904.8045**，较 v19（904.6013）高 **+0.2031**，14/25 组刷新历史最高，是目前记录的最后一次正分提交。归档 [FINAL_v20.cpp](tmp/v20_plan/FINAL_v20.cpp)，SHA-256 `18523c0b5c5683ec1e5fb73f151ebba940f7d3f5d07381c6ffdb813da31588c0`，64,499 B LF / 65,049 B CRLF，最多还能增加 486 B（距上限 487 B）。
 
 **下一轮研究重点**：v20 线上在非 `sp10` 的 23 组上合计大涨 **+1.1118**（`F2 +0.6706`、`F3 +0.3216` 4/4 全创新高、`F1 +0.1616`），但 `sp10` 两例（第 10 组 −0.6703、第 23 组 −0.2384）合计回撤 **−0.9087**，与 `sel2014`（−0.153）及 `sealB`（−0.058）的弱负方向一致；22 次提交虚拟合并总分已跃升至 **906.320**（+1.058）。下一轮应优先定位阻尼 BP / 束搜索 `cmix` 在 `sp10` 稀疏宽窗高方差实例上拖累的原因（以及是否与 `has_pav_diff` 或前置 BP 权重耦合），并继续保持新种子独立验证与零重叠封存。
 

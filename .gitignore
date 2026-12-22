@@ -184,6 +184,22 @@ tmp/v19_r2_work/*
 tmp/v19_r2_work/edge_tests/*
 !tmp/v19_r2_work/edge_tests/*.in
 
+!tmp/v21/
+tmp/v21/*
+!tmp/v21/*.md
+!tmp/v21/*.py
+!tmp/v21/*.sh
+!tmp/v21/*.inc
+!tmp/v21/FINAL_v21*.cpp
+!tmp/v21/res/
+tmp/v21/res/*
+!tmp/v21/res/*.json
+!tmp/v21/data/
+tmp/v21/data/*
+!tmp/v21/data/*/
+tmp/v21/data/*/*
+!tmp/v21/data/*/manifest.json
+
 !tmp/v20_work/
 tmp/v20_work/*
 !tmp/v20_work/kept_perms.tar.gz
