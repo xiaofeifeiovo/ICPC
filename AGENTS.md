@@ -2,14 +2,14 @@
 
 本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。**当前源码为 v24**（2026-12-22，未记录线上成绩）。v21 用新的阈值退火引擎替换大退火与 ILS 循环，[线上 #403154918](https://codeforces.com/contest/2291/submission/403154918) 得 906.844，第 3 组因跳过束搜索掉了 2.05 分。v23 加入与最优解的分段交叉，并对平均窗口不超过 0.6N 的实例恢复束搜索，[线上 #403158476](https://codeforces.com/contest/2291/submission/403158476) 得 **909.73**，比 v20 高 **+4.93**，是目前记录的最后一次正分提交。v24 在更接近线上的链状 DAG 模拟集上重调了引擎的邻域宽度与温度，全新种子上比 v23 高 +1.88/25 组（标准误 0.19）。详见第 7 节。提交文件为 [FINAL_v24.cpp](tmp/v21/FINAL_v24.cpp)，与根目录 `solution.cpp` 逐字节一致，SHA-256 `b4b5bdabba4f97017bb07560fc4bb5437fae863fd16c32e716da5ce21e5047b7`，63,754 B LF / 64,287 B CRLF。v21–v23 归档在同一目录。
 
-**线上基线为 v20**（按 [v19 后续研究计划](v19_improvement_plan.md) 推进并完成双封存与双编译器工程验证，完整报告见 [tmp/v20_plan/REPORT.md](tmp/v20_plan/REPORT.md)）。截至 2026-12-20 的归档，[线上预评测 #402958995](https://codeforces.com/contest/2291/submission/402958995) 显示 **904.804**，协议合计 **904.8045**，较 v19（904.6013）高 **+0.2031**，14/25 组刷新历史最高，是目前记录的最后一次正分提交。归档 [FINAL_v20.cpp](tmp/v20_plan/FINAL_v20.cpp)，SHA-256 `18523c0b5c5683ec1e5fb73f151ebba940f7d3f5d07381c6ffdb813da31588c0`，64,499 B LF / 65,049 B CRLF，最多还能增加 486 B（距上限 487 B）。
+**线上基线为 v23**（[#403158476](https://codeforces.com/contest/2291/submission/403158476)，909.73，协议合计 909.7299，15/25 组创历次最高）。如果 v24 线上回退，重新提交 [FINAL_v23b.cpp](tmp/v21/FINAL_v23b.cpp)：它只把输出缓冲常数 `1<<16` 改为 `1<<17`，行为与 v23 相同，用来避免被判重复。
 
-**下一轮研究重点**：v20 线上在非 `sp10` 的 23 组上合计大涨 **+1.1118**（`F2 +0.6706`、`F3 +0.3216` 4/4 全创新高、`F1 +0.1616`），但 `sp10` 两例（第 10 组 −0.6703、第 23 组 −0.2384）合计回撤 **−0.9087**，与 `sel2014`（−0.153）及 `sealB`（−0.058）的弱负方向一致；22 次提交虚拟合并总分已跃升至 **906.320**（+1.058）。下一轮应优先定位阻尼 BP / 束搜索 `cmix` 在 `sp10` 稀疏宽窗高方差实例上拖累的原因（以及是否与 `has_pav_diff` 或前置 BP 权重耦合），并继续保持新种子独立验证与零重叠封存。
+**下一轮研究重点**：本地模拟集要先对齐线上结构。v20 及以前的 DAG 生成器用随机边，高估了 v21 的收益（预测 +6.6，实得 +2.04），也没有暴露第 3 组的回退。`tmp/v21/hyp.py` 的假设 `N`（互不相交的链、隐藏可行解的成本接近 `B`）与线上各版本的分差更接近，后续调参以它为主，随机边数据只作回退检查。见第 7 节 v23、v24。
 
 <details>
 <summary>v12–v20 版本沿革（逐版实验见第 7 节）</summary>
 
-v20（2026-12-20，[线上 #402958995](https://codeforces.com/contest/2291/submission/402958995) 得 **904.804**，协议合计 **904.8045**，较 v19 高 **+0.2031**，14/25 组创新高，为当前最后一次正分提交）按 [v19_improvement_plan.md](v19_improvement_plan.md) 执行 P0 固定规模校准（标记非锚点 F2/F3 同分外推风险）、淘汰 P1 运行内共识边与 P3 备选 2 短片段弹射链后，实施 E-next 路线 `B4_pav`：将 `prepare_mix` 升级为 `1/sqrt(deg)` 阻尼多跳拓扑前后向置信传播，前移至 `phase_beam_p0` 之前并接入 `build_reduced_w`（在 `flip_problem` 中同步镜像转置 `alt_mc`，`prop2_chg` 触发时立刻回退），同时在 `has_pav_diff` 束搜索分支启用 `cmix`（`mc1=0.50, mc2=0.75`）。它在 100 组主分布封存集 `sealA100_2007` 上按 25 组折算比 v19 高 **+0.8545**（3 种子，位置固定 95% CI `[+0.524, +1.204]`，z=+4.95，0 例 `< −0.20`）、无钩子正式版高 **+0.4890**（z=+2.09）、偏移封存集 `sealB100_2008` 上高 **+0.9775**（3 种子，CI `[+0.648, +1.303]`，z=+5.80）、旧集 87 组高 **+0.6206**（三子集全正），详见第 7 节 v20。
+v20（2026-12-20，[线上 #402958995](https://codeforces.com/contest/2291/submission/402958995) 得 **904.804**，协议合计 **904.8045**，较 v19 高 **+0.2031**，14/25 组创新高，之后由 v21、v23 接替为最后一次正分提交）按 [v19_improvement_plan.md](v19_improvement_plan.md) 执行 P0 固定规模校准（标记非锚点 F2/F3 同分外推风险）、淘汰 P1 运行内共识边与 P3 备选 2 短片段弹射链后，实施 E-next 路线 `B4_pav`：将 `prepare_mix` 升级为 `1/sqrt(deg)` 阻尼多跳拓扑前后向置信传播，前移至 `phase_beam_p0` 之前并接入 `build_reduced_w`（在 `flip_problem` 中同步镜像转置 `alt_mc`，`prop2_chg` 触发时立刻回退），同时在 `has_pav_diff` 束搜索分支启用 `cmix`（`mc1=0.50, mc2=0.75`）。它在 100 组主分布封存集 `sealA100_2007` 上按 25 组折算比 v19 高 **+0.8545**（3 种子，位置固定 95% CI `[+0.524, +1.204]`，z=+4.95，0 例 `< −0.20`）、无钩子正式版高 **+0.4890**（z=+2.09）、偏移封存集 `sealB100_2008` 上高 **+0.9775**（3 种子，CI `[+0.648, +1.303]`，z=+5.80）、旧集 87 组高 **+0.6206**（三子集全正），详见第 7 节 v20。
 
 早期线上基线 v12，[线上预评测 #402707027](https://codeforces.com/contest/2291/submission/402707027) 得分 **900.283**，比 v11（`d4160a0`，[#402687822](https://codeforces.com/contest/2291/submission/402687822)，900.106）高 0.177。v13 只改了 `run_sa` 的预算罚项和锚点实例的移动权重，[线上 #402731767](https://codeforces.com/contest/2291/submission/402731767) 得 900.224，比 v12 低 0.059，属噪声范围，但第 23 组明显下降，见第 7 节。v12、v13 在 2026-12-19 的检查点中分别提交 Git。
 
@@ -43,19 +43,19 @@ v14 在 v13 上为大退火加了可行接受率恒温器，经 [PR #3](https://
 | 路径 | 用途及修改约定 |
 |---|---|
 | [v19_improvement_plan.md](v19_improvement_plan.md) | v19→v20 研究计划（已按该计划完成 P0/P1/P3/E-next 与双封存验证，报告见 `tmp/v20_plan/REPORT.md`） |
-| `solution_readable.cpp` | 唯一可读源码，v20 为 145,623 B、2,898 行（v19 为 144,238 B、2,876 行） |
-| `solution.cpp` | 压缩生成的提交版，v20 为 64,499 B LF、65,049 B CRLF、550 行（余量 487 B） |
+| `solution_readable.cpp` | 唯一可读源码，v24 为 142,934 B、2,812 行（v20 为 145,623 B、2,898 行） |
+| `solution.cpp` | 压缩生成的提交版，v24 为 63,754 B LF、64,287 B CRLF、533 行（余量 1,249 B） |
 | `solution`、`local_scorer` | 本机构建产物，Git 忽略。修改源码后重编对应程序 |
 | `bench/compress.py` | 生成提交版，检查 CRLF 体积及预处理后的 token 双射 |
 | `bench/gen.py`、`bench/manifest.json`、`bench/cases/` | 基准生成器、受版本控制的清单和 Git 忽略的 32 组输入 |
 | `bench/run.py`、`bench/*.json` | 评测程序与已保留的基线。试验日志写入 `tmp/`，新基线用新文件名 |
 | `samples/`、`files/local_scorer.cpp`、`problem-a-local_scorer.zip` | 官方样例和评分器原件，只读，严禁修改或删除 |
 | `Problem - A - Codeforces.html`、`Problem - A - Codeforces_files/` | 本地题面和资源，只读，严禁修改或删除 |
-| `tmp/`（部分入库，见下） | 试验工具与数据：`tmp/v12_tools/ab.py` 交错 A/B（`--cfg NAME=BIN`、`--seeds`、`--sets bench,hold,mixed,<目录>`，配合在 `Rng` 行接入 `SEED` 环境变量的可设种子构建），`tmp/v13/rgen.py` 域随机生成器，`tmp/v13/feat/features.py` 实例特征，`tmp/v13/protocols.json` 历次线上逐点成绩，`tmp/v13/sub/` 线上诊断用变体，`tmp/neon2/` Neon 独立求解器与定向压力集，`tmp/v14/` v14 提交批次（`probe/` 正分探针生成与解码、`FINAL.cpp`、`ablate/` 消融、`gemini_headroom/` 余量研究、`sprobe/` 第四代标准 C++ 内存探针、线上协议 `online.json` 与线上形态生成器 `ogen.py`），`tmp/v15/` v15 研究（交错多配置运行器 `run_pool.py`、解剖 `anatomy.py`、稀疏收益与第 13 组形态生成器 `sgen.py`、`exp/` 参数扫描、`helium/` 独立求解器与上界、`helium2/` ILS 与时间分配研究、`helium3/` 热路径提速与新邻域研究、提交版 `FINAL_v15.cpp`、`FINAL_v16.cpp`、`FINAL_v17.cpp`，说明见 `tmp/v15/README.md`），以及 `tmp/v18_plan/` v18 实验体系（按 25 位置分层校准生成器 `strat_gen.py`、带 `os.wait4` 精确计时与自助法 CI 的配对评测器 `harness.py`、Sinkhorn/4C 原型与各阶段结果 `res/*.json`、数据集清单 `data/*/manifest.json`、归档提交版 `FINAL_v18.cpp` 及完整报告 `REPORT.md`）与 `tmp/v19_plan/` v18→v19 实验归档（首轮 B/H/C/D 脚本与 `REPORT.md`，及第二轮按 `v18_improvement_plan_round2.md` 执行的 E/F 脚本 `build_e.py`/`build_f.py`/`analyze_r2.py`、各阶段结果 `res/*.json`、清单 `data/*/manifest.json`、归档提交版 `FINAL_v19.cpp` 及完整报告 `REPORT_r2.md`），以及 `tmp/v20_plan/` v19→v20 实验归档（固定规模生成器 `family.py`、配对分析 `analyze.py`、E-next 构建脚本 `build_bp.py`/`build_bp2.py`/`build_sel2014.py`、9 份 900 例零重叠清单 `data/*/manifest.json`、全阶段结果 `res/*.json`、归档提交版 `FINAL_v20.cpp` 及完整报告 `REPORT.md`） |
+| `tmp/`（部分入库，见下） | 试验工具与数据：`tmp/v12_tools/ab.py` 交错 A/B（`--cfg NAME=BIN`、`--seeds`、`--sets bench,hold,mixed,<目录>`，配合在 `Rng` 行接入 `SEED` 环境变量的可设种子构建），`tmp/v13/rgen.py` 域随机生成器，`tmp/v13/feat/features.py` 实例特征，`tmp/v13/protocols.json` 历次线上逐点成绩，`tmp/v13/sub/` 线上诊断用变体，`tmp/neon2/` Neon 独立求解器与定向压力集，`tmp/v14/` v14 提交批次（`probe/` 正分探针生成与解码、`FINAL.cpp`、`ablate/` 消融、`gemini_headroom/` 余量研究、`sprobe/` 第四代标准 C++ 内存探针、线上协议 `online.json` 与线上形态生成器 `ogen.py`），`tmp/v15/` v15 研究（交错多配置运行器 `run_pool.py`、解剖 `anatomy.py`、稀疏收益与第 13 组形态生成器 `sgen.py`、`exp/` 参数扫描、`helium/` 独立求解器与上界、`helium2/` ILS 与时间分配研究、`helium3/` 热路径提速与新邻域研究、提交版 `FINAL_v15.cpp`、`FINAL_v16.cpp`、`FINAL_v17.cpp`，说明见 `tmp/v15/README.md`），以及 `tmp/v18_plan/` v18 实验体系（按 25 位置分层校准生成器 `strat_gen.py`、带 `os.wait4` 精确计时与自助法 CI 的配对评测器 `harness.py`、Sinkhorn/4C 原型与各阶段结果 `res/*.json`、数据集清单 `data/*/manifest.json`、归档提交版 `FINAL_v18.cpp` 及完整报告 `REPORT.md`）与 `tmp/v19_plan/` v18→v19 实验归档（首轮 B/H/C/D 脚本与 `REPORT.md`，及第二轮按 `v18_improvement_plan_round2.md` 执行的 E/F 脚本 `build_e.py`/`build_f.py`/`analyze_r2.py`、各阶段结果 `res/*.json`、清单 `data/*/manifest.json`、归档提交版 `FINAL_v19.cpp` 及完整报告 `REPORT_r2.md`），以及 `tmp/v20_plan/` v19→v20 实验归档（固定规模生成器 `family.py`、配对分析 `analyze.py`、E-next 构建脚本 `build_bp.py`/`build_bp2.py`/`build_sel2014.py`、9 份 900 例零重叠清单 `data/*/manifest.json`、全阶段结果 `res/*.json`、归档提交版 `FINAL_v20.cpp` 及完整报告 `REPORT.md`），以及 `tmp/v21/` v21–v24 引擎与实验（引擎源码 `engine_*.inc`、移植脚本 `port.py`、多机配对评测 `exp.py`、结构假设生成器 `hyp.py`、检查脚本 `check.sh`、结果 `res/*.json`、归档提交版 `FINAL_v21.cpp`–`FINAL_v24.cpp` 与 `FINAL_v23b.cpp`，说明见 `tmp/v21/README.md`） |
 
 `tmp/` 的入库范围由 `.gitignore` 白名单决定（自 `3391822` 起），以该文件为准：
 
-- 只跟踪白名单目录中的指定类型：`tmp/v12_tools/` 的 `.md`、`.py`、`.cpp`；`tmp/neon2/` 的 `.md`、`.py`、`.cpp`、`.json`；`tmp/v13/` 的 `.py`、`.sh`、`.json` 和 `local_features.txt`、`anchored.txt`、`anchored_list.txt`，其子目录只放行 `feat/` 的 `.py`、`.json`，`sub/` 与 `subsrc/` 的 `.cpp`，`probe/` 的 `.py`、`.cpp`；`tmp/v14/` 的 `.md`、`.cpp`，其子目录只放行 `probe/` 的 `.py` 与 `p1.cpp`–`p5.cpp`，`ablate/` 的 `.json`，`gemini_headroom/` 的 `.md`、`.py`、`.json`、`.patch`，`sprobe/` 的 `.md`、`.py`、`online.json`、`s0.cpp`–`s8.cpp` 与 `FINAL_v14b.cpp`（生成的 `_readable.cpp` 不入库），`sprobe/helium/` 的 `.md`、`.py`、`.json`；`tmp/v15/` 的 `.md`、`.py`、`.cpp`、`.json`，其子目录只放行 `helium/`、`helium2/`、`helium3/` 的 `.md`、`.py`、`.cpp`、`.json` 与 `exp/` 的 `.py`、`.cpp`、`.json`，`bin/` 与 `helium/proto/` 的 `.cpp`，以及 `helium3/diag_*.py` 读取的 `out_cpool/`、`out_headroom/`、`out_spool/`；`tmp/v18_plan/` 的 `.md`、`.py`、`FINAL_v18.cpp`、`res/*.json`、`data/*/manifest.json`，以及 `bin/`、`frozen/` 的 `.cpp`（`diag/`、`data/*/*.in` 与二进制不入库）；`tmp/v19_plan/` 的 `.md`、`.py`、`FINAL_v19.cpp`、`res/*.json` 与 `data/*/manifest.json`；`tmp/v20_plan/` 的 `.md`、`.py`、`FINAL_v20.cpp`、`res/*.json` 与 `data/*/manifest.json`。
+- 只跟踪白名单目录中的指定类型：`tmp/v12_tools/` 的 `.md`、`.py`、`.cpp`；`tmp/neon2/` 的 `.md`、`.py`、`.cpp`、`.json`；`tmp/v13/` 的 `.py`、`.sh`、`.json` 和 `local_features.txt`、`anchored.txt`、`anchored_list.txt`，其子目录只放行 `feat/` 的 `.py`、`.json`，`sub/` 与 `subsrc/` 的 `.cpp`，`probe/` 的 `.py`、`.cpp`；`tmp/v14/` 的 `.md`、`.cpp`，其子目录只放行 `probe/` 的 `.py` 与 `p1.cpp`–`p5.cpp`，`ablate/` 的 `.json`，`gemini_headroom/` 的 `.md`、`.py`、`.json`、`.patch`，`sprobe/` 的 `.md`、`.py`、`online.json`、`s0.cpp`–`s8.cpp` 与 `FINAL_v14b.cpp`（生成的 `_readable.cpp` 不入库），`sprobe/helium/` 的 `.md`、`.py`、`.json`；`tmp/v15/` 的 `.md`、`.py`、`.cpp`、`.json`，其子目录只放行 `helium/`、`helium2/`、`helium3/` 的 `.md`、`.py`、`.cpp`、`.json` 与 `exp/` 的 `.py`、`.cpp`、`.json`，`bin/` 与 `helium/proto/` 的 `.cpp`，以及 `helium3/diag_*.py` 读取的 `out_cpool/`、`out_headroom/`、`out_spool/`；`tmp/v18_plan/` 的 `.md`、`.py`、`FINAL_v18.cpp`、`res/*.json`、`data/*/manifest.json`，以及 `bin/`、`frozen/` 的 `.cpp`（`diag/`、`data/*/*.in` 与二进制不入库）；`tmp/v19_plan/` 的 `.md`、`.py`、`FINAL_v19.cpp`、`res/*.json` 与 `data/*/manifest.json`；`tmp/v20_plan/` 的 `.md`、`.py`、`FINAL_v20.cpp`、`res/*.json` 与 `data/*/manifest.json`；`tmp/v21/` 的 `.md`、`.py`、`.sh`、`.inc`、`FINAL_v2*.cpp`、`res/*.json` 与 `data/*/manifest.json`。
 - 计划和报告按路径引用、且没有现成命令可重建的证据也入库：`tmp/v19_r2_work/` 与 `tmp/v20_work/` 的最终排列归档 `kept_perms.tar.gz`（报告写作时仍被忽略），`tmp/v19_r2_work/` 的原型源码 `src_e/`、`src_f/` 和对抗边缘输入 `edge_tests/*.in`，以及 v18 两份计划引用的 `tmp/check.VGm5VbPx/`、`tmp/check.ECAdDXjO/` 中的脚本、源码、JSON 与日志。
 - 其余内容一律忽略，包括其他 `tmp/check.*` 任务目录、二进制、生成的输入集（如 `tmp/v12_tools/hold`、`mixed`，`tmp/neon2/targeted`，`tmp/v18_plan/data/*/*.in`）。新建的顶层子目录或子目录默认不入库，需要保留时同步修改 `.gitignore`。
 - 输入集需要时重新生成：`python3 tmp/v12_tools/mksets.py tmp/v12_tools`（hold/mixed）、`python3 tmp/v12_tools/mkfresh.py OUTDIR SEED`、`python3 tmp/v13/rgen.py OUTDIR COUNT SEED`、`tmp/neon2/gen_targeted.py`（Neon 定向压力集）、`python3 tmp/v18_plan/strat_gen.py OUTDIR --copies K --seed S --profile cal|shiftB`（v18 分层池，如 `dev50` seed 201、`sel100` seed 301、`sealA100` seed 401、`sealB100` seed 501 `shiftB`，可与 `manifest.json` 校验 SHA-256）。完整参数见下方“重建输入集”。
@@ -137,7 +137,7 @@ fi
 
 ### 重新生成与编译
 
-压缩器先写文件再检查。仅当命令成功退出并打印 `Bijection VERIFIED` 时才使用新文件。v20 升级阻尼拓扑 BP `prepare_mix` 并接入束搜索后，CRLF 体积为 65,049 B，距离上限 **487 B**，严格小于上限意味着最多还能增加 **486 B**（新增换行也要计入）。
+压缩器先写文件再检查。仅当命令成功退出并打印 `Bijection VERIFIED` 时才使用新文件。v24 的 CRLF 体积为 64,287 B，距离上限 **1,249 B**，严格小于上限意味着最多还能增加 **1,248 B**（新增换行也要计入）。
 
 ```bash
 (
@@ -204,7 +204,19 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 - `refine_band` 对所有位置使用同一半径，活跃点数不超过 64。反向搜索或超时后也必须恢复原问题和窗口。参考前缀差异只影响剪枝。`Rewire` 重接 5 或 7 条边时必须排除子环并通过 `try_best_chk`。
 - 退火按有向循环顺序重接三个切点，经 `tsh` 计算代价并检查窗口与 DAG。`lns_supernode` 多跳选切点时固定最外侧切边之外的前后缀，`supernode_lns` 只做至多 13 段的精确 DP。旧束搜索分支已移除，曾因 `oke/rw` 循环缺少 `j != W` 而越界读取 `en[W]`。
 
-### 退火参数与候选势（v12–v18）
+### 阈值退火引擎（v21–v24）
+
+`port.py` 用 `struct Eng`、`temp_scale`、`run_eng` 替换了 v20 的 `run_sa`、`perturb`、`refine_band`、`Rewire` 和 ILS 循环，这些函数已不在源码中。下一小节 v12–v17 关于 `run_sa` 与 ILS 循环的条目只作历史参考。`rebuild_candidates`、`prepare_mix`、束搜索、VND 与 `run_lns` 仍然有效。
+
+- **流程**：`phase_ils` 对至多 4 个起点做短 VND 与 LNS，再从最优解调用 `run_eng`。余时的前 70% 退火，后 30% 做大步链（小双桥扰动、队列式最优改进修复、按 Metropolis 接受或撤销）。`repair_budget` 用同一引擎的 `pc` 模式，只降成本。
+- **扫描**：每次迭代先抽一个公共阈值 `T·ln(u)`，在 4 个随机节点中取“候选弧优势”最大的一个，枚举它的前 9 条候选弧，再用失去邻居一端的候选弧或前两个切点旁 6 个位置以内的切点闭合，得到相邻两块交换。通过阈值的移动中均匀抽一个。候选弧的顺序必须是计入成本的顺序（`cand_out`、`cand_in`），改用纯收益顺序会差约 1 分。
+- **名次罚项** `pb[k] = T·ln(1+k)` 同时计入剪枝和接受判定，去掉接受中的一项会差约 1.6。
+- **权重**：`WS` 是减去 Sinkhorn 对偶势后的 `int16_t` 矩阵。对偶势沿整条路线的和是常数，只影响剪枝。`alpha` 漂移超过 2% 才刷新，`G` 漂移超过 12.5% 才重建候选。旧的 0.2% 阈值会让刷新占掉一半时间。
+- **`h()`** 用 `fabs` 写成无分支形式。预算附近超支与否接近随机，分支预测失败会让 F3 的扫描慢约 26%–30%。
+- **交叉与回到最优解**：每 8192 次迭代用 `partition_crossover` 把当前解中更好的分段并入最优解。退火进度超过 20% 后，每 10% 重新从最优解出发。
+- **束搜索的开关**：只有窗口实例的平均原始宽度大于 `0.6N`、已有可行解、非 `dense_pins`、`max_active > 64` 时才跳过束搜索。**不要为了省时间扩大跳过范围**：v21 对所有 `max_active > 64` 的实例跳过，线上第 3 组从 35.03 掉到 32.99。本地随机边数据完全测不出这类回退（400 组中最差 −0.09），链状 DAG 与 `rgen.py` 的 `r101_19`、`r101_21` 能测出。反过来，宽窗口实例加回束搜索在链状数据上约 −1.2/25。
+
+### 退火参数与候选势（v12–v18，历史）
 
 - `phase_ils` 中束搜索之后的大退火是主要改进来源。在 78 组用例上做单种子阶段归因（块移动权重为中间值，非最终配置），大退火贡献约 17.1 分，退火前多起点的 VND 与 3-opt 约 13.6 分，退火后 ILS 循环各模块合计约 2.2 分。时长为 `h ? min(1.57, 余时 × 0.75) : min(2.38, 余时 × 0.81)`。即 v11 的余时比例乘 2.2、上限乘 2.8。在 70 组触发大退火的用例上，比例放大 1.6、1.9、2.2、2.6 倍中 2.2 倍最好，再加长会挤掉 ILS 循环。
 - v13 的预算罚项只惩罚超支部分，形如 `pen * (c - B) / B`，可行状态不受罚。每 64 次迭代采样一次是否超支，按超支占比调整 `pen`：前 88% 进度内占比超过 30% 时乘 1.25，低于 8% 且当前成本不低于 `0.97B` 时乘 0.85（下限 0.25）。末 12% 只要有超支就乘 1.6（上限 1e6）。v12 的增广拉格朗日 `rho` 只在 `gb < -0.015` 时下降，`B < 1.015 C_min` 时 `rho` 会在约 25 ms 内单向涨到 1e7，退火无法暂时越过预算再回来，还会惩罚接近 `B` 的可行状态。不要恢复该写法。
@@ -237,6 +249,8 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
   - 在 `phase_beam_p0` 的 `has_pav_diff` 束搜索两轮中启用 `cmix`（`mc1 = cmix == alt_mc ? 0.50 : 0.0`，`mc2 = cmix == alt_mc ? 0.75 : 0.0`），补齐 `has_pav_diff` 原先硬置 `mc1=mc2=0` 的位置势盲区。
 
 ### 避免重引入的回退
+
+- v21–v24 期间淘汰的方向（随机边 DAG 数据，除非另注）：按当前位置动态重建候选（−2.5 到 −5）、每次只取最优移动（−1.0）、按成本剪枝的 CW 顺序、退火中反复重载最优解（−0.24 到 −0.42）、更大的末温（`TB=0.17` −0.12）、`-O3`/AVX 编译属性（无收益）。区间反转与反向插入在 12 个终解（含 8 组 `ssq`）上穷举，0 个改进。链状数据上非锚点实例加入等长块交换 −0.14，候选 20 条且邻近切点 16 个时回到持平。
 
 - 不用 `std(w)` 替代 `top_edge_gain`，在 `14_risk_planted_safe` 上会低估约 10 倍。不放大 `win_pen`，不把无约束 AP 的 7 轮二分用于受约束场景，以免耗尽 `ap_cap`。
 - 遍历 `inits` 时不要向其追加候选，避免迭代器失效。`run_cand_3opt` 保留 `p < a` 分支。避免 `(cond ? arr1 : arr2)[expr]`，先选指针再下标，规避 GCC 13 UBSan 下曾出现的异常。
@@ -307,6 +321,41 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 5. **完整评测**。预热后运行第 3 节的默认 34 组，要求 `34/34` 合法且 `maxT ≤ 4.4 s`。Linux 上 `run.py` 用 `--workers 2`。比较算法收益时同时查看 `--holdout`、`--mixed` 的逐例变化，记录编译器、时间预算、并发数和轮数。保留正式基线，清理本次创建的临时目录。
 
 ## 7. 当前基线与已知差距
+
+### v24（2026-12-22，待线上结果）
+
+- 只改引擎的 5 个常数：候选弧 6→9 条，邻近切点 ±3→±6，初温系数 0.30→0.50，末温系数 0.13→0.15，回到最优解的间隔 5%→10%。63,754 B LF、64,287 B CRLF、533 行，SHA-256 `b4b5bdabba4f97017bb07560fc4bb5437fae863fd16c32e716da5ce21e5047b7`。
+- 调参用 `hyp.py` 的假设 `N`（种子 11–13，各 108 组），结论用未参与调参的种子 21 复核。评测在 3 台 Colab（EPYC 7B12 与 Xeon 2.00 GHz，GCC 13.3，每台 4 并发），折算为 25 组：
+
+| 测试集 | 组数 | v23 → v24 | 标准误 | 胜 / 负 | 结果文件 |
+|---|---:|---:|---:|---:|---|
+| **链状 DAG，种子 21（未参与调参）** | 108 | **+1.879** | 0.19 | 80 / 25 | `res/v24_chain_seal.json` |
+| 随机边 `sealB2202` | 100 | +0.309 | 0.18 | 48 / 38 | `res/v24_sealB2202.json` |
+| 旧集（`hold` 30 + `rgen` 40） | 70 | +1.194（原始合计） | — | — | `res/v24_legacy70.json` |
+
+- 链状数据的收益按层：F1 +0.100/组、F2 0.000、`sp10` +0.348、`ssq` +0.289。链状集不含 F3、锚点组与 `corr`。
+- 第 6 节清单 1–4 在本机 GCC 13.3 通过，UBSan 与 ASan 同时开启。0.12 s 下 `24`、`27` 超预算，v20 在本机相同，不算回退。默认 34 组 34/34 合法，最长 4.380 s，总分 1226.0856（2 并发，`res/bench34_v24_local.json`）。Clang 未复测。
+
+### v23（2026-12-22，已上线，当前线上基线）
+
+- 在 v22 上恢复束搜索，条件见第 5 节“束搜索的开关”。63,750 B LF、64,283 B CRLF，SHA-256 `4721ec4dc24a9bd9860d7366c850e351e50158485d128132b9964e865e034217`。
+- **线上**：[#403158476](https://codeforces.com/contest/2291/submission/403158476)，C++23，**909.73**（协议合计 909.7299），最长 CPU 4296 ms，42 MB。逐点数据由用户截图抄录，源码未做线上哈希比对。提交到出分约 25 分钟。
+  - 比 v20 高 +4.93：F1 +1.26、`sp10` +2.85、`ssq` +0.57、`corr` +0.02、F2 +0.12、F3 +0.10。第 10 组 +1.51，第 23 组 +1.34。最大下降是第 4 组 −0.06（CPU 2781 ms）。
+  - 比 v21 高 +2.89，其中第 3 组 +2.05。最大下降是第 19 组 −0.15（CPU 3078 ms）与第 6 组 −0.11。
+  - 15/25 组创历次最高，逐组取最高的虚拟合并分为 910.121。
+- 本地随机边数据上，F2、F3 部分比 v22 低 0.262/25 组（标准误 0.08，112 组），这是束搜索占用时间的代价。旧集 70 组合计比 v22 高 +0.75。
+- **为什么随机边数据不可靠**。线上 F2 的 8 个非锚点组里 v18 与 v19 有 5 组得分完全相同，本地只有约 4%。`hyp.py` 对 F2、F3 各生成 10 种结构，用 v18、v19、v20、v21、v23 复跑（`res/chain_hyp.json`）。只有“互不相交的链”（`E`、`L`、`M`）能复现同分率（16 组中 4–7 组），以及 v21 相对 v20 接近 0 且偶有大跌（最差 −0.46）的规律。窗口宽度、成本分布和隐藏可行解的假设都不能单独复现。F3 用多层链会过度约束（全部同分），仍用随机边。
+
+### v22（2026-12-22）
+
+- 在 v21 上加入与最优解的分段交叉、周期性回到最优解、无分支 `h()`，末温系数 0.10→0.13。63,706 B LF，SHA-256 前缀 `206c4575`。封存集 `sealA2201` + `sealB2202`（200 组，正式版，三版本同场）：比 v21 +0.845（标准误 0.12，131 胜 37 负），比 v20 +7.02。用户反馈线上分数很低，未提供数值。它与 v21 一样跳过束搜索。
+
+### v21（2026-12-22，已上线）
+
+- 阈值退火引擎首版，见第 5 节。63,551 B LF、64,082 B CRLF，SHA-256 `80ff24664222e61469a3efb66dd1fe1e432d700d20ee50dc9b3e306ea0005327`。
+- 本地封存集 `sealA2101` + `sealB2102`（200 组，正式版）比 v20 高 +6.62（标准误 0.27，173 胜 8 负）。带种子版本两套各 2 粒种子为 +6.20 与 +6.04，最长 4.396 s。
+- 极紧预算（最低成本的 1.0001–1.01 倍，19 组）全部合法，1.001 倍以下得分略低于 v20。无窗口长链 `27_dag_long_chains` 约 −1，v23 恢复束搜索后回到 27.11（同机 v14 为 27.26）。
+- **线上**：[#403154918](https://codeforces.com/contest/2291/submission/403154918)，C++23，**906.844**，最长 CPU 4281 ms。比 v20 高 +2.04：F1 +0.85、`sp10` +2.63、`ssq` +0.82、`corr` +0.06、F2 −2.10、F3 −0.22。第 3 组 35.034→32.988，第 9、12、18 组各降 0.09–0.16，都是被跳过束搜索的组。
 
 ### v20（2026-12-20，已上线）
 
@@ -581,7 +630,13 @@ python3 bench/run.py "$TMPDIR/fast" --filter 21_cost --json "$TMPDIR/fast.json"
 | `--holdout` 30 组 | 1287.2806 | 1288.5476 | +1.2670 | 9 / 7 / 14 | 4.359 s |
 | `--mixed` 25 组 | 891.1800 | 892.9678 | +1.7878 | 14 / 1 / 10 | 4.347 s |
 
-### v19 之后的研究顺序
+### v24 之后的研究顺序
+
+1. 先看 v24 的逐点结果，重点是 F1、`sp10`、`ssq` 是否如链状数据预测的那样上涨。单次提交总分的噪声约 ±0.4，判断回退要看单组是否掉 0.3 以上。
+2. 继续校准生成器：用 `hyp.py` 扩展 F3 与锚点组的结构，以各版本间的同分率和逐层分差作为对齐目标，再用它筛选改动。
+3. F2 在所有调参下都没有变化，要么已接近最优，要么需要不同的移动（例如沿链整体平移）。
+
+### v19 之后的研究顺序（历史）
 
 以 [v19 后续研究计划](v19_improvement_plan.md) 的配置、止损条件和配对统计为准。已复算旧数据并在独立冒烟批次验证了生成与评测流程。首批用 `2001 cal mid`，保留 2007、2008 给冻结后的两套新验证。
 
