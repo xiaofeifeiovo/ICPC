@@ -47,7 +47,7 @@ struct Eng {
       WS[u][v] = (int16_t)max(-32000.0, ((u == N || v == N ? 0.0 : (forbid_adj[u][v] ? -1.0 : ew(u, v))) - du[u] - dv[v]) * sc);
     for (int d = 0; d < 2; ++d) for (int u = 0; u < N; ++u) {
       int k = 0; Arc* c = cands[d][u];
-      static int TK = (int)PRM(TK, 6); for (int m = min(TK, d ? cand_in_cnt[u] : cand_out_cnt[u]); k < m; ++k) { int v = (d ? cand_in : cand_out)[u][k]; c[k] = {d ? WS[v][u] : WS[u][v], v}; }
+      static int TK = (int)PRM(TK, 9); for (int m = min(TK, d ? cand_in_cnt[u] : cand_out_cnt[u]); k < m; ++k) { int v = (d ? cand_in : cand_out)[u][k]; c[k] = {d ? WS[v][u] : WS[u][v], v}; }
       c[k++] = {d ? WS[N][u] : WS[u][N], N}; cand_n[d][u] = k;
     }
     resv();
@@ -101,7 +101,7 @@ struct Eng {
   // d = 0 adds an arc u -> y, d = 1 an arc y -> u. The end losing its
   // neighbour picks the next arc, or a third cut right beside the first two.
   inline void scan(int u, int d) {
-    static int XR = (int)PRM(XR, 3);
+    static int XR = (int)PRM(XR, 6);
     int p1 = pos[u] - d, a = pi[p1], z = pi[p1 + 1], o1 = sv[a] + sl, s1[24], n1 = 0;
     const Arc* c = cands[d][u];
     for (int k = 0, n = cand_n[d][u]; k < n; ++k) { s1[n1] = k; n1 += c[k].w - pb[k] > o1; }
@@ -191,7 +191,7 @@ NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
   double ts = elapsed_sec(), dur = max(1e-3, t1 - ts), bt = temp_scale(st, rng), T = 0, lb = -1e30;
   static Eng o(rng); int gs = 0, gc = 0; i64 og = st.G, g, e, c; Arr sn; bool sd = false;
   o.pc = !has_best && st.cost > B; o.pen = o.pc ? 0.0 : (st.cost > B ? 8.0 : 1.0 + mu_lam);
-  double Ta = bt * PRM(TA, 0.3), Tb = bt * PRM(TB, 0.13); if (o.pc) { Ta = 0.02 / N; Tb = 1e-9; }
+  double Ta = bt * PRM(TA, 0.5), Tb = bt * PRM(TB, 0.15); if (o.pc) { Ta = 0.02 / N; Tb = 1e-9; }
   copy_pi(o.pi, st.pi); o.weights(g_alpha(st.G), true); o.load(st.pi);
   auto flush = [&]() { if (sd) { sd = false; eval_raw(sn.data(), g, e, c); try_best(sn.data(), g, e, c); } };
   auto snap = [&]() { if (o.cost <= B) { double f = (double)o.es - o.ib * o.cost; if (f > lb) { lb = f; copy_pi(sn.data(), o.pi); sd = true; } } };
@@ -214,7 +214,7 @@ NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
         if (pr > 0.88 ? (fr > 0.0 || o.cost > B) : fr > 0.3) o.pen = min(1e6, o.pen * (pr > 0.88 ? 1.6 : 1.25));
         else if (fr < 0.08 && o.cost >= fB(0.97)) o.pen = max(0.25, o.pen * 0.85);
       }
-      if (pr > rl && has_best && !o.pc) { rl += PRM(RLS, 0.05); o.load(best_pi.data()); lb = -1e30; } // restart from the best route
+      if (pr > rl && has_best && !o.pc) { rl += PRM(RLS, 0.1); o.load(best_pi.data()); lb = -1e30; } // restart from the best route
       if ((it & 1023) == 0 && !o.pc) chk();
     }
     ++gc; gs += o.cost > B;

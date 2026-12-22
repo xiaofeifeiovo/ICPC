@@ -8,7 +8,7 @@
 |---|---|
 | `engine_final.inc` | 当前引擎（`struct Eng`、`temp_scale`、`run_eng`） |
 | `engine_v21.inc` | v21 冻结时的引擎 |
-| `engine_prm.inc` | v23 引擎的调参版，`PRM(名字, 默认值)` 在带种子的构建里替换为读环境变量。`TK=9 XR=6 TA=0.5 TB=0.15 RLS=0.1` 即 v24 |
+| `engine_prm.inc` | v24 引擎的调参版，`PRM(名字, 默认值)` 在带种子的构建里替换为读环境变量。设 `TK=6 XR=3 TA=0.3 TB=0.13 RLS=0.05` 即 v23 |
 | `port.py IN OUT` | 移植脚本，环境变量 `ENG` 可指定引擎文件。`IN` 必须是 v20 的可读版：`git show 3d8a327:solution_readable.cpp > tmp/v21/src/v20_readable.cpp` |
 | `comp.py SRC DST` | 对任意文件运行 `bench/compress.py` 的压缩与双射校验 |
 | `check.sh 可读版 提交版` | `AGENTS.md` 第 6 节第 1–4 项，另加 ASan。0.12 s 下 `24`、`27` 超预算在慢机器上与 v20 相同，不算回退 |
@@ -20,7 +20,7 @@
 
 输入集用 `python3 tmp/v20_plan/family.py OUT SEED PROFILE mid` 重建：`dev2002` 2002 cal，`dev2011` 2011 cal，`sealA2101` 2101 cal，`sealB2102` 2102 shiftB，`sealA2201` 2201 cal，`sealB2202` 2202 shiftB。
 
-链状 DAG 数据用 `python3 tmp/v21/hyp.py OUT SEED 6 1,2,3,4,6,8,9,10,11,14,15,16,17,19,21,22,23,24 N` 生成：种子 11、12、13 用于调参（`res/chain_n1.json`、`n3` 用 11，`n2`、`n5` 用 12，`n4` 用 13），种子 21 用于复核 v24（`res/v24_chain_seal.json`）。
+链状 DAG 数据用 `python3 tmp/v21/hyp.py OUT SEED 6 1,2,3,4,6,8,9,10,11,14,15,16,17,19,21,22,23,24 N` 生成：种子 11、12、13 用于调参（`res/chain_n1.json`、`n3` 用 11，`n2`、`n5` 用 12，`n4` 用 13，`n6` 用 14），种子 21 用于复核 v24（`res/v24_chain_seal.json`）。
 十种结构假设的对照用 `hyp.py OUT 1 2 3,4,8,9,16,17,21,22,5,12,18,25 A B C D E G J K L M`，结果为 `res/chain_hyp.json`。
 
 各版本的结论、线上结果和淘汰的方向见根目录 `AGENTS.md` 第 5、7 节。
