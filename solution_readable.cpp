@@ -2501,7 +2501,10 @@ NOINL void phase_beam_p0(vector<CS>& inits, double alpha, bool em, Rng& rng) {
   static int tpi[MAXN + 2], bpi[MAXN + 2];
   double tcap = cap_add(TL * 0.56, max_active <= 64 ? min(0.95, TL * 0.25) : min(1.32, TL * 0.34));
   bool do_bm = (!no_constraints && (em || (cost_matters && max_active <= 64))) || (no_constraints && em && cost_matters);
-  if (has_best && !dense_pins && max_active > 64) do_bm = false;
+  // Wide windows leave the annealer free to reach anything the beam finds.
+  // Narrower ones do not: online test 3 loses 2 points without the beam.
+  double ww = 0; for (int i = 0; i < N; ++i) ww += origR[i] - origL[i] + 1;
+  if (has_best && !dense_pins && max_active > 64 && !no_win && ww > 0.6 * N * N) do_bm = false;
   if (do_bm && elapsed_sec() < tcap) {
     double ba = has_best ? g_alpha(best_G) : alpha, ldt = 0.02;
     i64 g = 0, e = 0, c = 0; bool unc = false;

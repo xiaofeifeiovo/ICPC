@@ -190,8 +190,7 @@ tmp/v21/*
 !tmp/v21/*.py
 !tmp/v21/*.sh
 !tmp/v21/*.inc
-!tmp/v21/FINAL_v21*.cpp
-!/tmp/v21/FINAL_v22*.cpp
+!tmp/v21/FINAL_v2[1-9]*.cpp
 !tmp/v21/res/
 tmp/v21/res/*
 !tmp/v21/res/*.json
