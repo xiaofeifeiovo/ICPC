@@ -1,6 +1,6 @@
 # AGENTS.md — Codeforces 2291A 工作区指南
 
-本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。**当前源码为 v21**（2026-12-22，未记录线上成绩）：在 v20 上用新的阈值退火引擎替换大退火与 ILS 循环，全新封存集上提交版比 v20 高 **+6.62**/25 组（200 组，标准误 0.27，173 胜 8 负），六层全正，详见第 7 节 v21。提交文件为 [FINAL_v21.cpp](tmp/v21/FINAL_v21.cpp)，与根目录 `solution.cpp` 逐字节一致，SHA-256 `80ff24664222e61469a3efb66dd1fe1e432d700d20ee50dc9b3e306ea0005327`，63,551 B LF / 64,082 B CRLF。
+本目录维护 [Multi-Agent Collaboration Routing](https://codeforces.com/contest/2291/problem/A) 的单文件 C++17 求解器。**当前源码为 v22**（2026-12-22，未记录线上成绩）。v21 用新的阈值退火引擎替换大退火与 ILS 循环，v22 在同一引擎里加入与最优解的分段交叉和周期性回到最优解。提交版在全新封存集上（200 组，三个版本同场配对），v22 比 v21 高 **+0.845**/25 组（标准误 0.12，131 胜 37 负），比 v20 高 **+7.02**，六层全正，详见第 7 节 v21、v22。提交文件为 [FINAL_v22.cpp](tmp/v21/FINAL_v22.cpp)，与根目录 `solution.cpp` 逐字节一致，SHA-256 `206c4575295fdb1297d2ad02af7c81240aceca2b76039f25908499ebc9686bf4`，63,706 B LF / 64,239 B CRLF。上一版 v21 归档为 [FINAL_v21.cpp](tmp/v21/FINAL_v21.cpp)（SHA-256 前缀 `80ff2466`）。
 
 **线上基线为 v20**（按 [v19 后续研究计划](v19_improvement_plan.md) 推进并完成双封存与双编译器工程验证，完整报告见 [tmp/v20_plan/REPORT.md](tmp/v20_plan/REPORT.md)）。截至 2026-12-20 的归档，[线上预评测 #402958995](https://codeforces.com/contest/2291/submission/402958995) 显示 **904.804**，协议合计 **904.8045**，较 v19（904.6013）高 **+0.2031**，14/25 组刷新历史最高，是目前记录的最后一次正分提交。归档 [FINAL_v20.cpp](tmp/v20_plan/FINAL_v20.cpp)，SHA-256 `18523c0b5c5683ec1e5fb73f151ebba940f7d3f5d07381c6ffdb813da31588c0`，64,499 B LF / 65,049 B CRLF，最多还能增加 486 B（距上限 487 B）。
 

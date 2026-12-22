@@ -1992,6 +1992,7 @@ NOINL void soft_feas_sa(State& st, double tcap, Rng& rng) {
   }
 }
 
+bool partition_crossover(const int* pA, const int* pB, double alpha);
 // Main optimizer: threshold annealing over 3-cut block exchanges, then a
 // large-step chain (small double bridge, local repair, accept or undo).
 // Arc weights are int16 multiples of 1/sc after a Sinkhorn dual shift, which
@@ -2004,14 +2005,15 @@ static float log_tab[4096];
 struct Eng {
   struct Pre { double o, p; };
   int pi[MAXN + 2], pos[MAXN + 1], sv[MAXN + 1]; Pre pre[MAXN + 2];
-  i64 cost = 0, es = 0; double al = 0, h0 = 0, pen = 1.0, sc = 0, th = 0;
+  i64 cost = 0, es = 0; double al = 0, h0 = 0, pen = 1.0, sc = 0, ib = 0, th = 0;
   int pb[8], sl = 0, cnt = 0, ba = 0, bb = 0, bc = 0, qh = 0, qt = 0, jn = -1;
   bool best_mode = false, sw = false, pc = false, inq[MAXN + 1];
   int q[2048], jr[3000];
   Rng& rng;
   explicit Eng(Rng& r) : rng(r) { memset(inq, 0, sizeof(inq)); memset(pb, 0, sizeof(pb)); for (int i = 0; i < 4096; ++i) log_tab[i] = (float)log((i + 0.5) / 4096); }
   inline double lgr() { return log_tab[rng.u64n() >> 52]; }
-  inline double h(double c) const { c *= invB; return (c + max(0.0, c - 1.0) * pen) * sc; }
+  // Branch-free: near the budget the sign of c - sc is a coin flip.
+  inline double h(double c) const { c *= ib; double x = c - sc; return c + (x + fabs(x)) * 0.5 * pen; }
   inline double val() const { return (double)es - h((double)cost); }
 
   // The duals sum to a constant along any full route. They only rescale the
@@ -2033,7 +2035,7 @@ struct Eng {
       if (pc || !sinkhorn_duals(N, km, rmx, s1, s2, cn, du, dv, false)) for (int i = 0; i < N; ++i) du[i] = dv[i] = 0;
       for (int i = 0; i < N; ++i) { du[N] += du[i] / N; dv[N] += dv[i] / N; }
       for (int u = 0; u < N; ++u) for (int v = 0; v < N; ++v) if (!forbid_adj[u][v]) m = max(m, fabs(ew(u, v) - du[u] - dv[v]));
-      sc = 16000.0 / m;
+      sc = 16000.0 / m; ib = invB * sc;
     }
     for (int u = 0; u <= N; ++u) for (int v = 0; v <= N; ++v)
       WS[u][v] = (int16_t)max(-32000.0, ((u == N || v == N ? 0.0 : (forbid_adj[u][v] ? -1.0 : ew(u, v))) - du[u] - dv[v]) * sc);
@@ -2182,16 +2184,20 @@ NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
   double ts = elapsed_sec(), dur = max(1e-3, t1 - ts), bt = temp_scale(st, rng), T = 0, lb = -1e30;
   static Eng o(rng); int gs = 0, gc = 0; i64 og = st.G, g, e, c; Arr sn; bool sd = false;
   o.pc = !has_best && st.cost > B; o.pen = o.pc ? 0.0 : (st.cost > B ? 8.0 : 1.0 + mu_lam);
-  double Ta = bt * 0.3, Tb = bt * 0.1; if (o.pc) { Ta = 0.02 / N; Tb = 1e-9; }
+  double Ta = bt * 0.3, Tb = bt * 0.13; if (o.pc) { Ta = 0.02 / N; Tb = 1e-9; }
   copy_pi(o.pi, st.pi); o.weights(g_alpha(st.G), true); o.load(st.pi);
   auto flush = [&]() { if (sd) { sd = false; eval_raw(sn.data(), g, e, c); try_best(sn.data(), g, e, c); } };
-  auto snap = [&]() { if (o.cost <= B) { double f = (double)o.es - invB * o.sc * o.cost; if (f > lb) { lb = f; copy_pi(sn.data(), o.pi); sd = true; } } };
+  auto snap = [&]() { if (o.cost <= B) { double f = (double)o.es - o.ib * o.cost; if (f > lb) { lb = f; copy_pi(sn.data(), o.pi); sd = true; } } };
+  bool ls = false; u32 it = 0; double rl = 0.2;
   auto chk = [&]() { // follow the drift of 1 / (Q + G)
-    flush(); eval_raw(o.pi, g, e, c); double a = g_alpha(g);
+    flush();
+    // The current route is often better in some segments than the best one.
+    if (has_best && (ls || (it & 8191) == 0) && partition_crossover(o.pi, best_pi.data(), g_alpha(best_G)) && ls) { o.load(best_pi.data()); lb = -1e30; }
+    eval_raw(o.pi, g, e, c); double a = g_alpha(g);
     if (llabs(g - og) > max(5000LL, (Q_s + og) / 8)) { og = g; rebuild_candidates(a); o.weights(a, true); lb = -1e30; }
     else if (fabs(a / o.al - 1) > 0.02) { o.weights(a, false); lb = -1e30; }
   };
-  for (u32 it = 0;; ++it) {
+  for (;; ++it) {
     if ((it & 127) == 0) {
       double nw = elapsed_sec(); flush(); if (nw >= t1 || (o.pc && has_best)) break;
       double pr = (nw - ts) / dur; T = Ta * pow(Tb / Ta, pr) * o.sc;
@@ -2201,6 +2207,7 @@ NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
         if (pr > 0.88 ? (fr > 0.0 || o.cost > B) : fr > 0.3) o.pen = min(1e6, o.pen * (pr > 0.88 ? 1.6 : 1.25));
         else if (fr < 0.08 && o.cost >= fB(0.97)) o.pen = max(0.25, o.pen * 0.85);
       }
+      if (pr > rl && has_best && !o.pc) { rl += 0.05; o.load(best_pi.data()); lb = -1e30; } // restart from the best route
       if ((it & 1023) == 0 && !o.pc) chk();
     }
     ++gc; gs += o.cost > B;
@@ -2218,7 +2225,8 @@ NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
   for (int k = 1; k <= N; ++k) o.push(o.pi[k]);
   o.ls(); lb = -1e30; snap(); ts = elapsed_sec(); dur = max(1e-3, t2 - ts);
   double cf = o.val();
-  for (u32 it = 0;; ++it) {
+  ls = true;
+  for (it = 0;; ++it) {
     if ((it & 31) == 0) {
       double nw = elapsed_sec(); flush(); if (nw >= t2) break;
       if ((it & 1023) == 0) { chk(); cf = o.val(); }
