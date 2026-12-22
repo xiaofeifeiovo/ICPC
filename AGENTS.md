@@ -66,7 +66,7 @@ v14 在 v13 上为大退火加了可行接受率恒温器，经 [PR #3](https://
 入库的 `manifest.json` 只用于校验，其中的 `path` 是原机器（macOS 或 Colab）的绝对路径，`harness.py` 会直接打开它，换机器后不能传给 `--manifest`。先生成到新目录，再使用该目录里新写出的 `manifest.json`。不要生成到 `tmp/v*_plan/data/` 下，那会改写入库清单，`family.py` 也要求输出目录不存在。
 
 ```bash
-D="$TMPDIR/data"; mkdir -p "$D"   # 约 1.5 GB，全部重建单线程约 3.5 分钟
+D="$TMPDIR/data"; mkdir -p "$D"   # v18–v20 约 3.3 GB，旧集另约 0.6 GB，单线程共约 3.5 分钟
 sg() { python3 tmp/v18_plan/strat_gen.py "$D/$1" --copies "$2" --seed "$3" --profile "$4" --prefix "$5"; }
 fam() { python3 tmp/v20_plan/family.py "$D/$1" "$2" "$3" "$4"; }
 # v18
