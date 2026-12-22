@@ -1,0 +1,7 @@
+Generated 50 cases (2 x 25) into /Users/feifeixiao/Desktop/ICPC/tmp/check.VGm5VbPx/dev50 [profile=cal, seed=1901]
+  F1    n=12  N=331.2  Cs/B=0.561  ch=[6,15]  win=0.633  M/N=1.02  corrSR=-0.000
+  sp10  n= 4  N=500.0  Cs/B=0.559  ch=[6,29]  win=0.647  M/N=0.85  corrSR=+0.000
+  ssq   n= 4  N=413.5  Cs/B=0.577  ch=[6,14]  win=0.652  M/N=0.96  corrSR=+0.000
+  corr  n= 2  N=500.0  Cs/B=0.560  ch=[7,8]  win=0.638  M/N=1.18  corrSR=+0.954
+  F2    n=20  N=318.2  Cs/B=0.858  ch=[6,78]  win=0.415  M/N=1.49  corrSR=-0.003
+  F3    n= 8  N=471.9  Cs/B=0.947  ch=[43,96]  win=0.407  M/N=7.78  corrSR=-0.001

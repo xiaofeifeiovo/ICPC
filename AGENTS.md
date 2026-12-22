@@ -53,12 +53,44 @@ v14 在 v13 上为大退火加了可行接受率恒温器，经 [PR #3](https://
 
 `tmp/` 的入库范围由 `.gitignore` 白名单决定（自 `3391822` 起），以该文件为准：
 
-- 只跟踪白名单目录中的指定类型：`tmp/v12_tools/` 的 `.md`、`.py`、`.cpp`；`tmp/neon2/` 的 `.md`、`.py`、`.cpp`、`.json`；`tmp/v13/` 的 `.py`、`.sh`、`.json` 和 `local_features.txt`、`anchored.txt`、`anchored_list.txt`，其子目录只放行 `feat/` 的 `.py`、`.json`，`sub/` 与 `subsrc/` 的 `.cpp`，`probe/` 的 `.py`、`.cpp`；`tmp/v14/` 的 `.md`、`.cpp`，其子目录只放行 `probe/` 的 `.py` 与 `p1.cpp`–`p5.cpp`，`ablate/` 的 `.json`，`gemini_headroom/` 的 `.md`、`.py`、`.json`、`.patch`，`sprobe/` 的 `.md`、`.py`、`online.json`、`s0.cpp`–`s8.cpp` 与 `FINAL_v14b.cpp`（生成的 `_readable.cpp` 不入库），`sprobe/helium/` 的 `.md`、`.py`、`.json`；`tmp/v15/` 的 `.md`、`.py`、`.cpp`、`.json`，其子目录只放行 `helium/`、`helium2/`、`helium3/` 的 `.md`、`.py`、`.cpp`、`.json` 与 `exp/` 的 `.py`、`.cpp`、`.json`；`tmp/v18_plan/` 的 `.md`、`.py`、`FINAL_v18.cpp`，以及 `res/*.json` 与 `data/*/manifest.json`（`bin/`、`diag/`、`frozen/`、`data/*/*.in` 与各输出目录不入库）；`tmp/v19_plan/` 的 `.md`、`.py`、`FINAL_v19.cpp`、`res/*.json` 与 `data/*/manifest.json`；`tmp/v20_plan/` 的 `.md`、`.py`、`FINAL_v20.cpp`、`res/*.json` 与 `data/*/manifest.json`。
-- 其余内容一律忽略，包括 `tmp/check.*` 等任务目录、二进制、生成的输入集（如 `tmp/v12_tools/hold`、`mixed`，`tmp/neon2/targeted`，`tmp/v18_plan/data/*/*.in`）。新建的顶层子目录或子目录默认不入库，需要保留时同步修改 `.gitignore`。
-- 输入集需要时重新生成：`python3 tmp/v12_tools/mksets.py tmp/v12_tools`（hold/mixed）、`python3 tmp/v12_tools/mkfresh.py OUTDIR SEED`、`python3 tmp/v13/rgen.py OUTDIR COUNT SEED`、`tmp/neon2/gen_targeted.py`（Neon 定向压力集）、`python3 tmp/v18_plan/strat_gen.py OUTDIR --copies K --seed S --profile cal|shiftB`（v18 分层池，如 `dev50` seed 201、`sel100` seed 301、`sealA100` seed 401、`sealB100` seed 501 `shiftB`，可与 `manifest.json` 校验 SHA-256）。
-- 部分脚本写死了原 macOS 路径 `/Users/feifeixiao/Desktop/ICPC`：`tmp/neon2/gen_targeted.py`、`decompose.py`、`eval.py`，`tmp/v13/csize.py`、`probe/decode.py`、`probe/decode2.py`，`tmp/v14/sprobe/helium/analyze_features.py`（另需 NumPy）。`tmp/v14/gemini_headroom/` 的 `ab.py`、`build_pool.py`、`compute_bounds.py`、`run_sweep.py`、`analyze_headroom.py` 写死了 Linux 路径 `/home/feifeishomeserver/ICPC`。在其他机器上使用前先改为本机项目路径。
+- 只跟踪白名单目录中的指定类型：`tmp/v12_tools/` 的 `.md`、`.py`、`.cpp`；`tmp/neon2/` 的 `.md`、`.py`、`.cpp`、`.json`；`tmp/v13/` 的 `.py`、`.sh`、`.json` 和 `local_features.txt`、`anchored.txt`、`anchored_list.txt`，其子目录只放行 `feat/` 的 `.py`、`.json`，`sub/` 与 `subsrc/` 的 `.cpp`，`probe/` 的 `.py`、`.cpp`；`tmp/v14/` 的 `.md`、`.cpp`，其子目录只放行 `probe/` 的 `.py` 与 `p1.cpp`–`p5.cpp`，`ablate/` 的 `.json`，`gemini_headroom/` 的 `.md`、`.py`、`.json`、`.patch`，`sprobe/` 的 `.md`、`.py`、`online.json`、`s0.cpp`–`s8.cpp` 与 `FINAL_v14b.cpp`（生成的 `_readable.cpp` 不入库），`sprobe/helium/` 的 `.md`、`.py`、`.json`；`tmp/v15/` 的 `.md`、`.py`、`.cpp`、`.json`，其子目录只放行 `helium/`、`helium2/`、`helium3/` 的 `.md`、`.py`、`.cpp`、`.json` 与 `exp/` 的 `.py`、`.cpp`、`.json`，`bin/` 与 `helium/proto/` 的 `.cpp`，以及 `helium3/diag_*.py` 读取的 `out_cpool/`、`out_headroom/`、`out_spool/`；`tmp/v18_plan/` 的 `.md`、`.py`、`FINAL_v18.cpp`、`res/*.json`、`data/*/manifest.json`，以及 `bin/`、`frozen/` 的 `.cpp`（`diag/`、`data/*/*.in` 与二进制不入库）；`tmp/v19_plan/` 的 `.md`、`.py`、`FINAL_v19.cpp`、`res/*.json` 与 `data/*/manifest.json`；`tmp/v20_plan/` 的 `.md`、`.py`、`FINAL_v20.cpp`、`res/*.json` 与 `data/*/manifest.json`。
+- 计划和报告按路径引用、且没有现成命令可重建的证据也入库：`tmp/v19_r2_work/` 与 `tmp/v20_work/` 的最终排列归档 `kept_perms.tar.gz`（报告写作时仍被忽略），`tmp/v19_r2_work/` 的原型源码 `src_e/`、`src_f/` 和对抗边缘输入 `edge_tests/*.in`，以及 v18 两份计划引用的 `tmp/check.VGm5VbPx/`、`tmp/check.ECAdDXjO/` 中的脚本、源码、JSON 与日志。
+- 其余内容一律忽略，包括其他 `tmp/check.*` 任务目录、二进制、生成的输入集（如 `tmp/v12_tools/hold`、`mixed`，`tmp/neon2/targeted`，`tmp/v18_plan/data/*/*.in`）。新建的顶层子目录或子目录默认不入库，需要保留时同步修改 `.gitignore`。
+- 输入集需要时重新生成：`python3 tmp/v12_tools/mksets.py tmp/v12_tools`（hold/mixed）、`python3 tmp/v12_tools/mkfresh.py OUTDIR SEED`、`python3 tmp/v13/rgen.py OUTDIR COUNT SEED`、`tmp/neon2/gen_targeted.py`（Neon 定向压力集）、`python3 tmp/v18_plan/strat_gen.py OUTDIR --copies K --seed S --profile cal|shiftB`（v18 分层池，如 `dev50` seed 201、`sel100` seed 301、`sealA100` seed 401、`sealB100` seed 501 `shiftB`，可与 `manifest.json` 校验 SHA-256）。完整参数见下方“重建输入集”。
+- 部分脚本写死了原 macOS 路径 `/Users/feifeixiao/Desktop/ICPC`：`tmp/neon2/gen_targeted.py`、`decompose.py`、`eval.py`，`tmp/v13/csize.py`、`probe/decode.py`、`probe/decode2.py`，`tmp/v14/sprobe/helium/analyze_features.py`（另需 NumPy），以及 `tmp/v15/helium/`、`helium2/`、`helium3/` 的 21 个脚本（用 `git grep -l /Users/feifeixiao/Desktop/ICPC -- '*.py'` 列出）。`tmp/v14/gemini_headroom/` 的 `ab.py`、`build_pool.py`、`compute_bounds.py`、`run_sweep.py`、`analyze_headroom.py` 写死了 Linux 路径 `/home/feifeishomeserver/ICPC`。在其他机器上使用前先改为本机项目路径。
 - `tmp/v14/gemini_headroom/` 的输入集 `pool/`（48 组，其中 27 组为指向 `bench/cases/` 的符号链接）、`ab_chains/`、`ab_fresh_chains/` 不入库，可用 `build_pool.py` 重建。`run_sweep.py` 依赖的 `bin/v13_435`、`bin/v13_30s`、`bin/neon2` 已清理，复跑前按 `REPORT.md` 第 8 节重新编译。`tmp/v14/probe/decode.py` 把结果写到当前目录的 `decoded_v14.json`，应在 `$TMPDIR` 中运行。
 - `tmp/v12_tools/ab.py` 的汇总只按用例名首字符分组：数字开头算 `bench`，`h`、`y` 开头算 `hold`，其余都算 `mixed`。用 `--sets` 传入的其他目录（如 `rgen.py` 生成的 `r909_*`）会并入 `mixed`，各集合的分项需从输出 JSON 的 `res` 字段自行统计。
+
+### 重建输入集
+
+入库的 `manifest.json` 只用于校验，其中的 `path` 是原机器（macOS 或 Colab）的绝对路径，`harness.py` 会直接打开它，换机器后不能传给 `--manifest`。先生成到新目录，再使用该目录里新写出的 `manifest.json`。不要生成到 `tmp/v*_plan/data/` 下，那会改写入库清单，`family.py` 也要求输出目录不存在。
+
+```bash
+D="$TMPDIR/data"; mkdir -p "$D"   # 约 1.5 GB，全部重建单线程约 3.5 分钟
+sg() { python3 tmp/v18_plan/strat_gen.py "$D/$1" --copies "$2" --seed "$3" --profile "$4" --prefix "$5"; }
+fam() { python3 tmp/v20_plan/family.py "$D/$1" "$2" "$3" "$4"; }
+# v18
+sg cal_raw 2 101 raw cr; sg cal_v2 2 103 cal cv; sg v18_dev50 2 201 cal d
+sg sel100 4 301 cal s; sg sealA100 4 401 cal a; sg sealB100 4 501 shiftB b
+# v19（dev58 = 1921 全部 50 例 + 1922 的 8 例 sp10、ssq）
+sg v19_dev50 2 1901 cal d; sg v19_d1921 2 1921 cal d; sg v19_d1922 2 1922 cal d
+sg sel100_1924 4 1924 cal s; sg sealA100_1925 4 1925 cal a; sg sealB100_1926 4 1926 shiftB b
+# v20
+fam cal100_2001 2001 cal mid; fam dev100_2002 2002 cal mid; fam sel100_2004 2004 cal mid
+fam low2005 2005 cal low; fam high2006 2006 cal high; fam sealA100_2007 2007 cal mid
+fam sealB100_2008 2008 shiftB mid; fam dev2011 2011 cal mid; fam sel2014 2014 cal mid
+# v13、v15 旧集
+python3 tmp/v13/rgen.py tmp/v13/rand 40 101
+for x in "pool 1501" "pool_h 1701" "pool_h2 1801" "pool_h3 1901"; do
+  python3 tmp/v14/sprobe/ogen.py "tmp/v15/${x% *}" 48 "${x#* }"
+done
+for x in "spool2 1603" "spool3 1803" "spool4 1903"; do
+  python3 tmp/v15/sgen.py "tmp/v15/${x% *}" 8 "${x#* }" sp10,ssq
+done
+python3 tmp/v15/sgen.py tmp/v15/cpool 2 1602 cn10q,cn25q,mx50q,mx30q,cmq   # 变体顺序影响随机流
+```
+
+2026-12-22 在全新克隆上（Python 3.13.7、NumPy 2.3.2、macOS arm64）复核：`bench/cases/`、上述全部输入集、`mksets.py`、`mkfresh.py`（31337、4242）和 `gen_targeted.py` 的输出都与原文件逐字节一致。两套旧输入无法重建，也不再需要：`tmp/v18_plan/data/cal_cal`（seed 102，生成器校准前的中间版本，由 `cal_v2` 取代），以及 `tmp/v15/spool`（seed 1601）中的 6 例 `geoq`、`ssq`（生成器后来有改动，另 15 例一致）。
 
 ## 3. 构建与评测命令
 

@@ -1,0 +1,2 @@
+Compressed solution_readable.cpp -> solution.cpp: {'lf': 63381, 'crlf': 63917, 'lines': 536, 'kw_macros': 50, 'loop_macros': 7, 'phrase_macros': 239, 'total_macros': 297, 'max_depth': 3}
+Bijection VERIFIED: 55549 readable tokens <-> 56385 compressed tokens (842 renamed user ids, 418 safe loop-bound paren wraps)
