@@ -1999,14 +1999,14 @@ bool partition_crossover(const int* pA, const int* pB, double alpha);
 // leaves the order of permutations intact and keeps the scans inside L2.
 struct Arc { int w, v; };
 static int16_t WS[MAXN + 1][MAXN + 3];
-static Arc cands[2][MAXN + 1][8];
+static Arc cands[2][MAXN + 1][16];
 static int cand_n[2][MAXN + 1];
 static float log_tab[4096];
 struct Eng {
   struct Pre { double o, p; };
   int pi[MAXN + 2], pos[MAXN + 1], sv[MAXN + 1]; Pre pre[MAXN + 2];
   i64 cost = 0, es = 0; double al = 0, h0 = 0, pen = 1.0, sc = 0, ib = 0, th = 0;
-  int pb[8], sl = 0, cnt = 0, ba = 0, bb = 0, bc = 0, qh = 0, qt = 0, jn = -1;
+  int pb[16], sl = 0, cnt = 0, ba = 0, bb = 0, bc = 0, qh = 0, qt = 0, jn = -1;
   bool best_mode = false, sw = false, pc = false, inq[MAXN + 1];
   int q[2048], jr[3000];
   Rng& rng;
@@ -2041,7 +2041,7 @@ struct Eng {
       WS[u][v] = (int16_t)max(-32000.0, ((u == N || v == N ? 0.0 : (forbid_adj[u][v] ? -1.0 : ew(u, v))) - du[u] - dv[v]) * sc);
     for (int d = 0; d < 2; ++d) for (int u = 0; u < N; ++u) {
       int k = 0; Arc* c = cands[d][u];
-      for (int m = min(6, d ? cand_in_cnt[u] : cand_out_cnt[u]); k < m; ++k) { int v = (d ? cand_in : cand_out)[u][k]; c[k] = {d ? WS[v][u] : WS[u][v], v}; }
+      for (int m = min(9, d ? cand_in_cnt[u] : cand_out_cnt[u]); k < m; ++k) { int v = (d ? cand_in : cand_out)[u][k]; c[k] = {d ? WS[v][u] : WS[u][v], v}; }
       c[k++] = {d ? WS[N][u] : WS[u][N], N}; cand_n[d][u] = k;
     }
     resv();
@@ -2095,13 +2095,13 @@ struct Eng {
   // d = 0 adds an arc u -> y, d = 1 an arc y -> u. The end losing its
   // neighbour picks the next arc, or a third cut right beside the first two.
   inline void scan(int u, int d) {
-    int p1 = pos[u] - d, a = pi[p1], z = pi[p1 + 1], o1 = sv[a] + sl, s1[8], n1 = 0;
+    int p1 = pos[u] - d, a = pi[p1], z = pi[p1 + 1], o1 = sv[a] + sl, s1[16], n1 = 0;
     const Arc* c = cands[d][u];
     for (int k = 0, n = cand_n[d][u]; k < n; ++k) { s1[n1] = k; n1 += c[k].w - pb[k] > o1; }
     for (int x = 0; x < n1; ++x) {
       int k = s1[x], y = c[k].v, p2 = d ? pos[y] : (y == N ? N : pos[y] - 1), t = pi[p2 + d];
       if (p2 == p1 || t == N) continue;
-      int g2 = c[k].w - pb[k] - sv[a] - sv[pi[p2]], o2 = sl - g2, s2[8], n2 = 0, lo = min(p1, p2), hi = max(p1, p2); bool out = (p1 < p2) != (d == 1);
+      int g2 = c[k].w - pb[k] - sv[a] - sv[pi[p2]], o2 = sl - g2, s2[16], n2 = 0, lo = min(p1, p2), hi = max(p1, p2); bool out = (p1 < p2) != (d == 1);
       const Arc* e = cands[d][t];
       for (int m = 0, n = cand_n[d][t]; m < n; ++m) { s2[n2] = m; n2 += e[m].w - pb[m] > o2; }
       for (int r = 0; r < n2; ++r) {
@@ -2112,11 +2112,11 @@ struct Eng {
       const int16_t* wr = WS[d ? a : t]; int cl = d ? t : z;
       auto one = [&](int p3, int i, int j, int l) { int v = pi[p3]; ev(g2 + wr[pi[p3 + 1]] + WS[v][cl] - sv[v], i, j, l, true); };
       if (out) {
-        for (int l = hi + 1, f = min(N, hi + 3); l <= f; ++l) one(l, lo, hi, l);
-        for (int l = lo - 1, f = max(0, lo - 3); l >= f; --l) one(l, l, lo, hi);
+        for (int l = hi + 1, f = min(N, hi + 6); l <= f; ++l) one(l, lo, hi, l);
+        for (int l = lo - 1, f = max(0, lo - 6); l >= f; --l) one(l, l, lo, hi);
       } else {
-        int f = min(hi - 1, lo + 3); for (int l = lo + 1; l <= f; ++l) one(l, lo, l, hi);
-        for (int l = hi - 1, m = max(f + 1, hi - 3); l >= m; --l) one(l, lo, l, hi);
+        int f = min(hi - 1, lo + 6); for (int l = lo + 1; l <= f; ++l) one(l, lo, l, hi);
+        for (int l = hi - 1, m = max(f + 1, hi - 6); l >= m; --l) one(l, lo, l, hi);
       }
     }
   }
@@ -2184,7 +2184,7 @@ NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
   double ts = elapsed_sec(), dur = max(1e-3, t1 - ts), bt = temp_scale(st, rng), T = 0, lb = -1e30;
   static Eng o(rng); int gs = 0, gc = 0; i64 og = st.G, g, e, c; Arr sn; bool sd = false;
   o.pc = !has_best && st.cost > B; o.pen = o.pc ? 0.0 : (st.cost > B ? 8.0 : 1.0 + mu_lam);
-  double Ta = bt * 0.3, Tb = bt * 0.13; if (o.pc) { Ta = 0.02 / N; Tb = 1e-9; }
+  double Ta = bt * 0.5, Tb = bt * 0.15; if (o.pc) { Ta = 0.02 / N; Tb = 1e-9; }
   copy_pi(o.pi, st.pi); o.weights(g_alpha(st.G), true); o.load(st.pi);
   auto flush = [&]() { if (sd) { sd = false; eval_raw(sn.data(), g, e, c); try_best(sn.data(), g, e, c); } };
   auto snap = [&]() { if (o.cost <= B) { double f = (double)o.es - o.ib * o.cost; if (f > lb) { lb = f; copy_pi(sn.data(), o.pi); sd = true; } } };
@@ -2201,13 +2201,13 @@ NOINL void run_eng(State& st, double t1, double t2, Rng& rng) {
     if ((it & 127) == 0) {
       double nw = elapsed_sec(); flush(); if (nw >= t1 || (o.pc && has_best)) break;
       double pr = (nw - ts) / dur; T = Ta * pow(Tb / Ta, pr) * o.sc;
-      for (int k = 0; k < 8; ++k) o.pb[k] = (int)(T * log(1.0 + k));
+      for (int k = 0; k < 10; ++k) o.pb[k] = (int)(T * log(1.0 + k));
       if (gc >= 64 && !o.pc) {
         double fr = (double)gs / gc; gs = gc = 0;
         if (pr > 0.88 ? (fr > 0.0 || o.cost > B) : fr > 0.3) o.pen = min(1e6, o.pen * (pr > 0.88 ? 1.6 : 1.25));
         else if (fr < 0.08 && o.cost >= fB(0.97)) o.pen = max(0.25, o.pen * 0.85);
       }
-      if (pr > rl && has_best && !o.pc) { rl += 0.05; o.load(best_pi.data()); lb = -1e30; } // restart from the best route
+      if (pr > rl && has_best && !o.pc) { rl += 0.1; o.load(best_pi.data()); lb = -1e30; } // restart from the best route
       if ((it & 1023) == 0 && !o.pc) chk();
     }
     ++gc; gs += o.cost > B;
